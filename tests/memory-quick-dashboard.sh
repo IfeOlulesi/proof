@@ -212,7 +212,7 @@ writeFileSync('$T/fork/b.jsonl', [1, 2, 3].map(i => row(i, t0 + i * 60e3)).join(
 expect "a resumed session's copied lines are counted once" "node --input-type=module -e \"import { loadSessions } from '$S/timeline.mjs'; const ss = loadSessions(['$T/fork']); process.exit(ss.reduce((n, s) => n + s.prompts.length, 0) === 4 ? 0 : 1)\""
 
 echo "== the monitor"
-export PROOF_DASHBOARD_PORT=47399 CLAUDE_CONFIG_DIR=$T/cc
+MPORT=$(free_port); export PROOF_DASHBOARD_PORT=$MPORT CLAUDE_CONFIG_DIR=$T/cc
 SID=11111111-2222-3333-4444-555555555555; PD=$T/cc/projects/-x-repo; mkdir -p "$PD/$SID/subagents"
 node --input-type=module -e "
 import { writeFileSync } from 'fs';
@@ -235,34 +235,34 @@ writeFileSync('$PD/$SID/subagents/agent-ag1.jsonl', [
 url=$(node "$S/monitor.mjs" --ensure)
 MP=$(node -e 'console.log(require(process.argv[1]).pid)' "$T/data/monitor.json" 2>/dev/null)
 trap '[ -n "${MP:-}" ] && kill "$MP" 2>/dev/null' EXIT   # never leave the monitor running, even if a check fails
-expect "--ensure starts it and prints the address" "[ \"\$url\" = 'http://127.0.0.1:47399/' ]"
-expect "it answers /health" "curl -s http://127.0.0.1:47399/health | grep -q '\"proof\":true'"
-expect "it refuses other host names (DNS rebinding)" "[ \$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:47399/data.json) = 403 ]"
-sleep 2; curl -s 'http://127.0.0.1:47399/data.json?hours=1' > "$T/d.json"
+expect "--ensure starts it and prints the address" "[ \"\$url\" = 'http://127.0.0.1:$MPORT/' ]"
+expect "it answers /health" "curl -s http://127.0.0.1:$MPORT/health | grep -q '\"proof\":true'"
+expect "it refuses other host names (DNS rebinding)" "[ \$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:$MPORT/data.json) = 403 ]"
+sleep 2; curl -s "http://127.0.0.1:$MPORT/data.json?hours=1" > "$T/d.json"
 expect "the session is there, with its title and the agent mid-work" "node -e 'const d=require(\"$T/d.json\");const v=d.sessions[0];process.exit(v&&v.title===\"Build the settings screen\"&&v.status.state===\"agents\"&&v.now.some(n=>/Lane A/.test(n.who)&&n.cat===\"test\")?0:1)'"
 expect "memory is sampled" "node -e 'const d=require(\"$T/d.json\");process.exit(typeof d.machine.system.pct===\"number\"&&d.machine.samples.length>0?0:1)'"
-expect "the page is served" "curl -s http://127.0.0.1:47399/ | grep -q 'proof · live'"
+expect "the page is served" "curl -s http://127.0.0.1:$MPORT/ | grep -q 'proof · live'"
 printf '{"pid":%s,"mode":"stop","start":%s,"checks":[{"name":"types","state":"running"},{"name":"test","state":"passed"}]}' $$ "$(date +%s)000" > "$T/data/live/gate-$SID.json"
-sleep 2; curl -s 'http://127.0.0.1:47399/data.json?hours=1' > "$T/d2.json"
+sleep 2; curl -s "http://127.0.0.1:$MPORT/data.json?hours=1" > "$T/d2.json"
 expect "a running gate shows as the main thread's status" "node -e 'const v=require(\"$T/d2.json\").sessions[0];process.exit(v.status.cat===\"gate\"&&/proof gate: types \\(1 of 2 done\\)/.test(v.status.label)?0:1)'"
 rm -f "$T/data/live/gate-$SID.json"
 kill -STOP "$MP"; sleep 23; kill -CONT "$MP"; sleep 3
-curl -s 'http://127.0.0.1:47399/data.json?hours=1' > "$T/d3.json"
+curl -s "http://127.0.0.1:$MPORT/data.json?hours=1" > "$T/d3.json"
 expect "a frozen stretch (like the Mac sleeping) is recorded" "node -e 'const a=require(\"$T/d3.json\").machine.asleep;process.exit(a.length===1&&a[0][1]-a[0][0]>=20000?0:1)'"
 node "$S/monitor.mjs" --stop; sleep 0.5
-expect "--stop stops it" "! curl -s --max-time 1 http://127.0.0.1:47399/health >/dev/null"
+expect "--stop stops it" "! curl -s --max-time 1 http://127.0.0.1:$MPORT/health >/dev/null"
 
 echo "== a monitor whose plugin folder moved (an update, or the old install sent to the Trash)"
 monitor_pid() { node -e 'console.log(require(process.argv[1]).pid)' "$T/data/monitor.json" 2>/dev/null; }
-page_code() { curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:47399/; }
+page_code() { curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$MPORT/; }
 cp -R "$S" "$T/install"; node "$T/install/monitor.mjs" --ensure >/dev/null; MP=$(monitor_pid)
 mv "$T/install" "$T/trashed"
-expect "it still serves the page after its folder moves" "curl -s http://127.0.0.1:47399/ | grep -q 'proof · live'"
+expect "it still serves the page after its folder moves" "curl -s http://127.0.0.1:$MPORT/ | grep -q 'proof · live'"
 node "$S/monitor.mjs" --stop; sleep 0.5
 cp -R "$S" "$T/broken"; rm "$T/broken/dashboard.html"; node "$T/broken/monitor.mjs" --ensure >/dev/null; MP=$(monitor_pid)
 expect "(setup) a monitor that can't read its page answers 500" "[ \$(page_code) = 500 ]"
 node "$S/monitor.mjs" --ensure >/dev/null; MP=$(monitor_pid)
-expect "--ensure replaces a monitor whose page fails" "curl -s http://127.0.0.1:47399/ | grep -q 'proof · live'"
+expect "--ensure replaces a monitor whose page fails" "curl -s http://127.0.0.1:$MPORT/ | grep -q 'proof · live'"
 node "$S/monitor.mjs" --stop; sleep 0.5
 
 finish

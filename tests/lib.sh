@@ -23,6 +23,9 @@ mkdir -p "$R" && cd "$R" && git init -q && git config user.email t@t && git conf
 pass=0; fail=0
 expect() { if eval "$2"; then echo "  ok    $1"; pass=$((pass+1)); else echo "  FAIL  $1"; fail=$((fail+1)); fi; }
 now_ms() { node -e 'console.log(Date.now())'; }
+# A port nothing listens on, for a monitor this run starts: runs of the suite overlap (a background check and the commit
+# gate), so a fixed port would put two runs' monitors on one address.
+free_port() { node -e 'const s = require("net").createServer().listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close(); })'; }
 # Live (non-zombie) processes whose command line contains $1.
 alive() { ps -A -o stat=,args= | awk -v a="$1" '$1 !~ /^Z/ && index($0, a) {n++} END {print n+0}'; }
 finish() { echo; echo "$pass passed, $fail failed"; cd /; rm -rf "$T"; [ "$fail" -eq 0 ]; }

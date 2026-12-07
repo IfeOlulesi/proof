@@ -136,7 +136,7 @@ st=$(node --input-type=module -e "import { loadSessions } from '$S/timeline.mjs'
 expect "a step started a minute ago is still working (state: $st)" "[ '$st' = working ]"
 
 echo "== the monitor lists Claude and other agents' sessions together, from one data folder"
-export PROOF_DASHBOARD_PORT=47398
+DP=$(free_port); export PROOF_DASHBOARD_PORT=$DP
 mkdir -p "$T/cc/projects/app"
 cp "$T/l5/s5.jsonl" "$T/cc/projects/app/s5.jsonl"
 # The opencode session is written by proof's own hooks, in a process that shares no environment with the monitor:
@@ -146,12 +146,12 @@ env -i PATH="$PATH" HOME="$HOME" PROOF_BACKFILL=0 node "$S/gate.mjs" --prompt --
 CLAUDE_CONFIG_DIR="$T/cc" node "$S/monitor.mjs" --ensure >/dev/null
 MP=$(node -e 'console.log(require(process.argv[1]).pid)' "$T/data/monitor.json" 2>/dev/null)
 trap '[ -n "${MP:-}" ] && kill "$MP" 2>/dev/null' EXIT
-sleep 2; curl -s 'http://127.0.0.1:47398/data.json?hours=2' > "$T/mix.json"
+sleep 2; curl -s "http://127.0.0.1:$DP/data.json?hours=2" > "$T/mix.json"
 expect "data.json has the Claude session and the opencode one, each with its agent" "node -e 'const d=require(\"$T/mix.json\");const a=d.sessions.map(s=>s.agent+\":\"+s.id).sort().join(\",\");process.exit(a===\"claude:s5,opencode:ses_oc\"?0:(console.log(a),1))'"
 # A turn-end gate the agent killed (its hook timed out) leaves its live file behind with no process.
 node -e 'process.exit(0)' & DEAD=$!; wait $DEAD
 mkdir -p "$T/data/live"; printf '{"pid":%s,"mode":"stop","start":%s,"checks":[{"name":"e2e","state":"running"}]}' "$DEAD" "$(now_ms)" > "$T/data/live/gate-ses_oc.json"
-sleep 2; curl -s 'http://127.0.0.1:47398/data.json?hours=2' > "$T/mix2.json"
+sleep 2; curl -s "http://127.0.0.1:$DP/data.json?hours=2" > "$T/mix2.json"
 expect "a gate killed by the agent's timeout shows as timed out" "node -e 'const v=require(\"$T/mix2.json\").sessions.find(s=>s.id===\"ses_oc\");process.exit(v.events.some(e=>/proof gate timed out: opencode stopped it/.test(e.text))?0:1)'"
 node "$S/monitor.mjs" --stop >/dev/null; sleep 0.5
 
