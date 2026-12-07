@@ -3,6 +3,7 @@
 // `git merge --no-ff --no-commit <branch>` is let through: it stages the merged tree, and the `git commit` that
 // follows runs the full checks on it like any other commit.
 import { spawnSync } from 'node:child_process';
+import { shellCode } from './lib.mjs';
 
 // Branches subagents work on: Claude Code's worktree isolation names them worktree-agent-*; proof's own are proof/*.
 // Other branches are the user's, merged however they like.
@@ -11,9 +12,11 @@ const AGENT_BRANCH = /^(?:[\w.-]+\/)?(?:worktree-agent-[\w.-]+|proof\/[\w./-]+)$
 // The refusal message for a shell command that merges a subagent branch the ungated way, or null.
 export function mergeRefusal(cmd, config) {
   if (!config || config.supervisor === false || typeof cmd !== 'string') return null;   // on by default, as in session-start
-  const re = /(?:^|[\s;&|(])git(?:\s+-{1,2}[\w-]+(?:[= ](?!merge\b|pull\b)\S+)?)*\s+(merge|pull)(?![\w-])([^;&|\n]*)/g;
-  for (let m; (m = re.exec(cmd));) {
-    const args = m[2].trim().split(/\s+/).filter(Boolean);
+  // Merges in the command's code, not in text it only carries (shellCode); their arguments are read from the command.
+  const code = shellCode(cmd);
+  const re = /(?:^|[\s;&|("'`])git(?:\s+-{1,2}[\w-]+(?:[= ](?!merge\b|pull\b)\S+)?)*\s+(merge|pull)(?![\w-])([^;&|\n]*)/g;
+  for (let m; (m = re.exec(code));) {
+    const end = m.index + m[0].length, args = cmd.slice(end - m[2].length, end).trim().split(/\s+/).filter(Boolean);
     const branch = args.find(a => !a.startsWith('-') && AGENT_BRANCH.test(a.replace(/^["']|["']$/g, '')));
     if (!branch) continue;
     if (m[1] === 'merge' && args.includes('--no-ff') && args.includes('--no-commit')) continue;

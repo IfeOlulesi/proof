@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 (2026-12-07)
+
+- **One chat, several agents.** Give the chat a big build and it supervises: it splits the work into units and hands each to a background agent in its own git worktree, with a time budget. The agents read their brief and report through a mailbox, and one that runs over its budget gets a nudge. When an agent stops, the checks run in its worktree and a failure goes back to that agent. The chat merges each finished unit without committing, then commits on its own, so the full checks run on the merged result and a red merge doesn't land. Agents started together take turns for memory. On by default; `"supervisor": false` in `.claude/proof.json` turns it off.
+- **Slow checks don't hold up the reply.** A check that takes over a minute runs in the background after a reply, and its result comes with your next message. A commit waits for it. Set `background` on a check to choose.
+- **Fewer checks per reply.** A reply that only changes prose runs no checks, `skipWhen` names files a check can't be affected by, a renamed file no longer forces a full run, and `/proof:setup` writes a quicker per-reply command for more test runners.
+- **A new dashboard layout and a Mailbox.** A rail on the left with every session, an Overview the dashboard opens on, and a Mailbox showing each supervised unit's messages and time against its budget, as lanes or a conversation. A session's Timeline, Where the time went and Log are now tabs.
+- **Fixes.** The commit gate no longer refuses a command that only mentions `git commit` in quoted text or a heredoc (a pull request body, a file being written), and a commit run through `bash -c` is now checked. A unit whose session ended stops showing as over budget and stops getting nudged.
+
 ## 0.9.1 (2026-11-21)
 
 - **Fixes.** On the dashboard, long text no longer spills out of its card: a long tool error ends in "…" (hover shows all of it), long step names stay inside their bars, and the activity chart's last time label isn't cut off. In a short window the page scrolls instead of squeezing the bottom row until its contents overlap the footer.

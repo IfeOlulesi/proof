@@ -23,7 +23,7 @@ import os from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  cacheGet, cachePut, dataDir, git, gitRoot, loadConfig, loadState, protectedSnapshot, saveState, sha, treeFingerprint,
+  cacheGet, cachePut, dataDir, git, gitRoot, loadConfig, loadState, protectedSnapshot, saveState, sha, shellCode, treeFingerprint,
 } from './lib.mjs';
 import { hookInput } from './agents/index.mjs';
 import { mergeAbortNote, mergeRefusal } from './merge.mjs';
@@ -71,12 +71,17 @@ if (MODE === 'commit') {
   const cmd = ev.tool?.input.command;
   const refused = mergeRefusal(cmd, loadConfig(gitRoot(ev.cwd || process.cwd()) || ev.cwd || process.cwd()).config);
   if (refused) { reply({ block: { reason: refused } }); process.exit(process.exitCode); }
-  const at = commitIndex(cmd);
+  // Found in the command's code, not in text it only carries (a PR body, a heredoc written to a file): see shellCode.
+  const code = shellCode(cmd), at = commitIndex(code);
   if (at < 0) process.exit(0);
   // This hook runs before the command does, so it can't see files the same command writes before committing.
   // Only cd and git steps that leave the files alone (add, status, diff…) may come before the commit; anything else,
-  // a merge included, has to run as its own step first.
-  const before = cmd.slice(0, at).split(/&&|\|\||[;|\n]/).map(s => s.trim()).filter(Boolean)
+  // a merge included, has to run as its own step first. Steps split where the code does, not inside quotes.
+  const steps = [];
+  let from = 0;
+  for (const m of code.slice(0, at).matchAll(/&&|\|\||[;|\n]/g)) { steps.push(cmd.slice(from, m.index)); from = m.index + m[0].length; }
+  steps.push(cmd.slice(from, at));
+  const before = steps.map(s => s.trim()).filter(Boolean)
     .filter(s => !/^(?:[A-Za-z_]\w*=\S*\s*)+$/.test(s) && !/^(?:[A-Za-z_]\w*=\S*\s+)*(?:cd|pushd|true|:)(?:\s|$)/.test(s)
       && !/^(?:[A-Za-z_]\w*=\S*\s+)*git(?:\s+-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|\s+--?[\w-]+(?:=\S+)?)*\s+(?:add|stage|status|diff|log|show|config|rev-parse|branch|tag|ls-files|fetch|remote|notes)(?:\s|$)/.test(s));
   if (before.length) {
@@ -467,8 +472,9 @@ function loosened(before) {
 // Index where a `git … commit` starts in a shell command, or -1.
 function commitIndex(cmd) {
   if (typeof cmd !== 'string') return -1;
-  // Option values may be quoted (-C "my dir"); `-c commit.gpgsign=false` is an option, not the commit.
-  const m = /(^|[\s;&|(])git(?:\s+-{1,2}[\w-]+(?:[= ](?:"[^"]*"|'[^']*'|(?!commit(?:\s|$))\S+))?)*\s+commit(?![\w.=-])/.exec(cmd);
+  // Option values may be quoted (-C "my dir"); `-c commit.gpgsign=false` is an option, not the commit. A quote
+  // or backtick before git is a shell running it (bash -c "git commit", `git commit`): shellCode keeps only those.
+  const m = /(^|[\s;&|("'`])git(?:\s+-{1,2}[\w-]+(?:[= ](?:"[^"]*"|'[^']*'|(?!commit(?:\s|$))\S+))?)*\s+commit(?![\w.=-])/.exec(cmd);
   return m ? m.index + m[1].length : -1;
 }
 

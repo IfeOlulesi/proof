@@ -148,8 +148,8 @@
     "live update"
    ],
    "verify": "dashboard test plus fidelity/verify-screen.sh against its mockup",
-   "passes": false,
-   "evidence": "tests/dashboard-page.mjs mailbox section 107/107, tests/mailbox.sh 19/19, dashboard.sh 39/39; screenshots compared by eye (lanes dark/light, conversation). NOT done: fidelity/verify-screen.sh (inventories frozen at the contract tag; no Mailbox inventory)"
+   "passes": true,
+   "evidence": "fidelity/verify-screen.mjs ALL PASS on 7 Mailbox inventories (mailbox--lanes, --conversation, --lanes-light, --conversation-light, --needs-you, --all-done, --error) from mockup/v3/mailbox.html, fixtures from tests/fixtures/dashboard/make-mailbox.mjs; proof:screen-judge FAILS 0 after fixes; tests/dashboard-page.mjs 152/152 (live update, abandoned units), tests/mailbox.sh 21/21"
   },
   {
    "id": "A8",

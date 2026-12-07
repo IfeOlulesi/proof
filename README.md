@@ -24,6 +24,7 @@ Your agent checks its own work, before you ever see it. Each time your agent fin
 
 - **Fails go back to your agent.** Your agent gets the error and keeps working. You see the reply once the checks pass.
 - **Commits are gated.** Before every git commit the full checks run. A failure blocks the commit.
+- **Slow checks don't hold up the reply.** A check that takes over a minute runs in the background. Its result comes with your next message, and a commit waits for it.
 - **Checks can't be loosened.** If your agent edits `proof.json`, proof stops it and asks you first.
 
 <picture>
@@ -232,8 +233,9 @@ Walk away for an hour. See what happened at a glance. `/proof:watch` shows every
 
 <p align="center"><sub>A session's home on the dashboard, in dark mode. Sample data.</sub></p>
 
-- **Needs you, in coral.** A session that stopped on a question stands out from the ones still working.
+- **Needs you, in coral.** A session that stopped on a question, or a merge a check blocked, stands out from the ones still working.
 - **Every agent in one run view.** Lanes, verifiers and explorers, with timers and commits.
+- **A Mailbox for supervised builds.** Each unit's messages, its time against its budget, and whether it merged, as lanes or as a conversation.
 - **Local only.** Listens on 127.0.0.1.
 
 ## Running several sessions at once
@@ -245,6 +247,17 @@ Run three agents at once. Your laptop keeps up. proof keeps an eye on memory and
 - **Your apps are never closed.** proof tells you which ones are using the most.
 
 On macOS it also keeps the machine from idle-sleeping while your agent is working.
+
+## One chat, several agents
+
+Give the chat a big build and it supervises instead of building. It splits the work into units and hands each one to a background agent in its own git worktree, with a time budget. You keep talking to the chat while they work.
+
+- **They talk through a mailbox.** Each agent reads its brief there, posts progress and reports when it's done. The chat sees every unit's time against its budget, and an agent that runs over gets a nudge.
+- **Each agent's work is checked where it was made.** When an agent stops, the checks run in its worktree, and a failure goes back to that agent, not to the chat.
+- **Merges go through the gate.** The chat merges a finished unit without committing, then commits on its own, so the full checks run on the merged result. A red merge doesn't land, and the dashboard shows it as needing you.
+- **Agents started together take turns for memory**, so a burst of them can't freeze the machine.
+
+It's on by default. Small fixes stay in the chat. Turn it off with `"supervisor": false` in `.claude/proof.json`.
 
 ## Roadmap
 
@@ -285,6 +298,8 @@ Per check:
 - `fast`: a quicker command for after each reply. `{files}` becomes the changed files that match `files`.
 - `fullWhen`: changed files that force the full command anyway.
 - `when`: only run the check when files under these paths changed.
+- `skipWhen`: changed files this check can't be affected by, so a reply that only touches them doesn't run it. Prose files are skipped already by checks that run a test or lint tool.
+- `background`: `true` runs the check in the background after a reply, `false` never does. Unset, a check whose last run took over a minute goes to the background.
 - `cache: false`: for checks that depend on more than the code, like a running app. Otherwise a pass is cached against the exact code for 12 hours.
 - `timeout`: seconds.
 
@@ -295,6 +310,7 @@ Top level:
 - `maxMemoryMB` / `maxProcessMemoryMB`: memory limits for a run and for one process. Default: half and a quarter of RAM.
 - `testRunTimeout` (900), `buildTimeout` (1800), `waitTimeout` (300): seconds before a run Claude started is treated as hung.
 - `quick`: `{ "maxFiles": 3, "maxLines": 100 }`, the size limit for `/proof:quick`.
+- `supervisor` (true): the chat hands big builds to background agents (see [One chat, several agents](#one-chat-several-agents)). `false` keeps all the work in the chat.
 
 To add the spec and design checks to the gate, see the [discover](plugins/proof/skills/discover/SKILL.md#check) and [design](plugins/proof/skills/design/SKILL.md#check) skills.
 

@@ -45,6 +45,8 @@ body { background: #71717a; font-family: var(--font); padding: 40px 0 80px; -web
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
 [data-screen] { width: 1280px; flex-shrink: 0; min-height: 720px; background: var(--background); color: var(--foreground); font-size: var(--fs); padding: var(--s6); display: grid; gap: var(--s4); align-content: start; }
+/* one task's block (the fidelity inventories are measured from it: the app draws it inside its own page) */
+.task { display: grid; gap: var(--s4); align-content: start; min-width: 0; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-xs); min-width: 0; }
 .mono { font-family: var(--mono); font-size: 12px; }
 .muted { color: var(--muted-foreground); }
@@ -215,7 +217,7 @@ function conversation(units, sel = 0) {
     </div></div>`;
 }
 function frame(id, theme, view, units, body, caption) {
-  document.write(`<div class="caption">${caption}</div><div class="theme-${theme}" data-screen="${id}">${header(id, view, units)}${body}</div>`);
+  document.write(`<div class="caption">${caption}</div><div class="theme-${theme}" data-screen="${id}"><div class="task">${header(id, view, units)}${body}</div></div>`);
 }
 
 // ---- frames ---------------------------------------------------------------------------------------------------

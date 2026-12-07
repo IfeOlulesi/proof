@@ -1,0 +1,586 @@
+{
+  "screen": "mailbox--conversation",
+  "source": "mockup/v3/mailbox.html",
+  "scope": "[data-screen=\"mailbox--conversation\"] > .task",
+  "route": "/plugins/proof/scripts/dashboard.html?data=/tests/fixtures/dashboard/mailbox.json&theme=dark&mailbox=conversation#s=checkout&v=mail",
+  "device": {
+    "viewport": {
+      "width": 1544,
+      "height": 900
+    },
+    "deviceScaleFactor": 2,
+    "isMobile": true,
+    "hasTouch": true,
+    "timezoneId": "UTC"
+  },
+  "items": [
+    {
+      "id": "task-title",
+      "text": "proof 1.0 · A2–A6",
+      "box": {
+        "x": 0,
+        "y": 9,
+        "w": 122,
+        "h": 19
+      },
+      "style": {
+        "font": "Geist 600 15px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "task-state",
+      "text": "3 units · 1 merged",
+      "box": {
+        "x": 134,
+        "y": 6,
+        "w": 131,
+        "h": 24
+      },
+      "style": {
+        "font": "Geist 500 12px/normal",
+        "color": "rgb(74, 222, 128)",
+        "bg": "rgb(5, 46, 22)",
+        "radius": "6px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "task-elapsed",
+      "text": "34m",
+      "box": {
+        "x": 277,
+        "y": 10,
+        "w": 22,
+        "h": 16
+      },
+      "style": {
+        "font": "\"Geist Mono\" 400 12px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "unit-1",
+      "text": "A2+A3 · supervisor mode\nworking · 22m of 30m",
+      "box": {
+        "x": 9,
+        "y": 61,
+        "w": 282,
+        "h": 58
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "background 0.12s cubic-bezier(0.2, 0, 0, 1)",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "unit-2",
+      "text": "A4+A5 · mail & time\nover budget · 34m of 30m",
+      "box": {
+        "x": 9,
+        "y": 123,
+        "w": 282,
+        "h": 58
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "background 0.12s cubic-bezier(0.2, 0, 0, 1)",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "unit-3",
+      "text": "A6 · merge gate\nmerged · 18m of 30m",
+      "box": {
+        "x": 9,
+        "y": 185,
+        "w": 282,
+        "h": 58
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "background 0.12s cubic-bezier(0.2, 0, 0, 1)",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "thread",
+      "text": null,
+      "box": {
+        "x": 316,
+        "y": 52,
+        "w": 916,
+        "h": 560
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(17, 17, 19)",
+        "radius": "10px",
+        "shadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "thread-name",
+      "text": "A4+A5 · mail & time",
+      "box": {
+        "x": 337,
+        "y": 76,
+        "w": 126,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "thread-state",
+      "text": "over budget",
+      "box": {
+        "x": 475,
+        "y": 73,
+        "w": 87,
+        "h": 24
+      },
+      "style": {
+        "font": "Geist 500 12px/normal",
+        "color": "rgb(251, 191, 36)",
+        "bg": "rgb(31, 22, 6)",
+        "radius": "6px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "thread-budget",
+      "text": "",
+      "box": {
+        "x": 947,
+        "y": 81,
+        "w": 180,
+        "h": 8
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(38, 38, 43)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "thread-time",
+      "text": "34m of 30m",
+      "box": {
+        "x": 1139,
+        "y": 77,
+        "w": 72,
+        "h": 16
+      },
+      "style": {
+        "font": "\"Geist Mono\" 400 12px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-1",
+      "text": null,
+      "box": {
+        "x": 582,
+        "y": 122,
+        "w": 629,
+        "h": 87
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "12px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-1-kind",
+      "text": "DISPATCH",
+      "box": {
+        "x": 595,
+        "y": 133,
+        "w": 67,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(96, 165, 250)",
+        "bg": "color(srgb 0.231373 0.509804 0.964706 / 0.14)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-1-from",
+      "text": "supervisor · 14:02",
+      "box": {
+        "x": 670,
+        "y": 135,
+        "w": 92,
+        "h": 15
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-1-body",
+      "text": "Build A4 and A5 in proof-a45: mail reaches a subagent at its next tool call; the supervisor sees elapsed vs budget.",
+      "box": {
+        "x": 595,
+        "y": 157,
+        "w": 603,
+        "h": 41
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-2",
+      "text": null,
+      "box": {
+        "x": 337,
+        "y": 221,
+        "w": 629,
+        "h": 66
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(17, 17, 19)",
+        "radius": "12px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-2-kind",
+      "text": "PROGRESS",
+      "box": {
+        "x": 350,
+        "y": 232,
+        "w": 74,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-2-from",
+      "text": "A4+A5 · 14:18",
+      "box": {
+        "x": 432,
+        "y": 233,
+        "w": 70,
+        "h": 15
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-2-body",
+      "text": "mail-hook.sh red: \"injected once\" fails, nothing injected yet. Writing mailhook.mjs.",
+      "box": {
+        "x": 350,
+        "y": 256,
+        "w": 603,
+        "h": 20
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-3",
+      "text": null,
+      "box": {
+        "x": 746,
+        "y": 299,
+        "w": 465,
+        "h": 66
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "12px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-3-kind",
+      "text": "NUDGE · AUTO",
+      "box": {
+        "x": 759,
+        "y": 310,
+        "w": 91,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(251, 191, 36)",
+        "bg": "rgb(31, 22, 6)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-3-from",
+      "text": "proof · 14:32",
+      "box": {
+        "x": 857,
+        "y": 311,
+        "w": 65,
+        "h": 15
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-3-body",
+      "text": "Budget passed (32m of 30m). Report where you are, or what's blocking.",
+      "box": {
+        "x": 759,
+        "y": 334,
+        "w": 439,
+        "h": 20
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-4",
+      "text": null,
+      "box": {
+        "x": 337,
+        "y": 377,
+        "w": 629,
+        "h": 66
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(17, 17, 19)",
+        "radius": "12px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-4-kind",
+      "text": "PROGRESS",
+      "box": {
+        "x": 350,
+        "y": 388,
+        "w": 74,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-4-from",
+      "text": "A4+A5 · 14:33",
+      "box": {
+        "x": 432,
+        "y": 390,
+        "w": 73,
+        "h": 15
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "msg-4-body",
+      "text": "Mail injects once. The nudge throttle still sends twice; about 5 more minutes.",
+      "box": {
+        "x": 350,
+        "y": 412,
+        "w": 603,
+        "h": 20
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    }
+  ],
+  "appScope": "[data-testid=\"mailbox\"]"
+}

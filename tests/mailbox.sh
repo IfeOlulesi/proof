@@ -30,6 +30,13 @@ echo "== over budget"
 v=$(mb 10)
 expect "32 minutes into a 30-minute budget is over budget" "[ \$(field 'v.tasks[0].units[0].state' <<<\"\$v\") = '\"over\"' ]"
 
+echo "== abandoned: no report and no word from it for 4x its budget (at least 2 hours)"
+v=$(mb 115)
+expect "two hours without word from a 30-minute unit: abandoned, not over budget" "[ \$(field 'v.tasks[0].units[0].state' <<<\"\$v\") = '\"abandoned\"' ]"
+node -e 'require("fs").writeFileSync(process.argv[1], JSON.stringify({ d1: Date.now() }))' "$R/.proof/mail/.alive.json"
+v=$(mb 115)
+expect "a tool call its subagent made since (.alive.json) is word from it: over budget, not abandoned" "[ \$(field 'v.tasks[0].units[0].state' <<<\"\$v\") = '\"over\"' ]"
+
 echo "== reported, merged, merge blocked"
 put 20 '{"id":"d2","thread":"d2","from":"supervisor","to":"A6","unit":"A6","kind":"dispatch","body":"Build A6","budget_ms":1800000}'
 put 4 '{"thread":"d2","from":"A6","to":"supervisor","unit":"A6","kind":"report","body":"12/12"}'

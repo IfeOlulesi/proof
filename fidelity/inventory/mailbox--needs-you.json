@@ -1,0 +1,1237 @@
+{
+  "screen": "mailbox--needs-you",
+  "source": "mockup/v3/mailbox.html",
+  "scope": "[data-screen=\"mailbox--needs-you\"] > .task",
+  "route": "/plugins/proof/scripts/dashboard.html?data=/tests/fixtures/dashboard/mailbox--needs-you.json&theme=dark&mailbox=lanes#s=checkout&v=mail",
+  "device": {
+    "viewport": {
+      "width": 1544,
+      "height": 900
+    },
+    "deviceScaleFactor": 2,
+    "isMobile": true,
+    "hasTouch": true,
+    "timezoneId": "UTC"
+  },
+  "items": [
+    {
+      "id": "task-title",
+      "text": "proof 1.0 · A2–A6",
+      "box": {
+        "x": 0,
+        "y": 9,
+        "w": 122,
+        "h": 19
+      },
+      "style": {
+        "font": "Geist 600 15px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "task-state",
+      "text": "needs you",
+      "box": {
+        "x": 134,
+        "y": 6,
+        "w": 79,
+        "h": 24
+      },
+      "style": {
+        "font": "Geist 600 12px/normal",
+        "color": "rgb(26, 11, 4)",
+        "bg": "rgb(249, 115, 22)",
+        "radius": "6px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "task-elapsed",
+      "text": "29m",
+      "box": {
+        "x": 224,
+        "y": 10,
+        "w": 22,
+        "h": 16
+      },
+      "style": {
+        "font": "\"Geist Mono\" 400 12px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1",
+      "text": null,
+      "box": {
+        "x": 0,
+        "y": 52,
+        "w": 400,
+        "h": 568
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(17, 17, 19)",
+        "radius": "10px",
+        "shadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-name",
+      "text": "A2+A3 · supervisor mode",
+      "box": {
+        "x": 17,
+        "y": 72,
+        "w": 161,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-state",
+      "text": "working",
+      "box": {
+        "x": 304,
+        "y": 69,
+        "w": 79,
+        "h": 24
+      },
+      "style": {
+        "font": "Geist 500 12px/normal",
+        "color": "rgb(74, 222, 128)",
+        "bg": "rgb(5, 46, 22)",
+        "radius": "6px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-budget",
+      "text": "",
+      "box": {
+        "x": 17,
+        "y": 105,
+        "w": 366,
+        "h": 8
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(38, 38, 43)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-time",
+      "text": "22m of 30m",
+      "box": {
+        "x": 17,
+        "y": 125,
+        "w": 72,
+        "h": 16
+      },
+      "style": {
+        "font": "\"Geist Mono\" 400 12px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-last",
+      "text": "last 14:15",
+      "box": {
+        "x": 311,
+        "y": 125,
+        "w": 72,
+        "h": 16
+      },
+      "style": {
+        "font": "\"Geist Mono\" 400 12px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-msg-1",
+      "text": null,
+      "box": {
+        "x": 17,
+        "y": 153,
+        "w": 366,
+        "h": 105
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-msg-1-kind",
+      "text": "DISPATCH",
+      "box": {
+        "x": 29,
+        "y": 163,
+        "w": 67,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(96, 165, 250)",
+        "bg": "color(srgb 0.231373 0.509804 0.964706 / 0.14)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-msg-1-time",
+      "text": "14:02",
+      "box": {
+        "x": 342,
+        "y": 163,
+        "w": 29,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-msg-1-body",
+      "text": "Build A2 and A3 in proof-a23: supervisor-mode rules, and a SubagentStop gate that checks the worktree. Tests first. Don't commit.",
+      "box": {
+        "x": 29,
+        "y": 187,
+        "w": 342,
+        "h": 61
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-msg-2",
+      "text": null,
+      "box": {
+        "x": 17,
+        "y": 270,
+        "w": 366,
+        "h": 85
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-msg-2-kind",
+      "text": "PROGRESS",
+      "box": {
+        "x": 29,
+        "y": 280,
+        "w": 74,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-msg-2-time",
+      "text": "A2+A3 · 14:15",
+      "box": {
+        "x": 301,
+        "y": 280,
+        "w": 70,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-1-msg-2-body",
+      "text": "supervisor.sh 6/6 green. Starting the SubagentStop gate.",
+      "box": {
+        "x": 29,
+        "y": 304,
+        "w": 342,
+        "h": 41
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2",
+      "text": null,
+      "box": {
+        "x": 416,
+        "y": 52,
+        "w": 400,
+        "h": 568
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(17, 17, 19)",
+        "radius": "10px",
+        "shadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-name",
+      "text": "A4+A5 · mail & time",
+      "box": {
+        "x": 433,
+        "y": 72,
+        "w": 126,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-state",
+      "text": "merge blocked",
+      "box": {
+        "x": 696,
+        "y": 69,
+        "w": 103,
+        "h": 24
+      },
+      "style": {
+        "font": "Geist 500 12px/normal",
+        "color": "rgb(248, 113, 113)",
+        "bg": "rgb(42, 15, 15)",
+        "radius": "6px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-budget",
+      "text": "",
+      "box": {
+        "x": 433,
+        "y": 105,
+        "w": 366,
+        "h": 8
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(38, 38, 43)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-time",
+      "text": "29m of 30m",
+      "box": {
+        "x": 433,
+        "y": 125,
+        "w": 72,
+        "h": 16
+      },
+      "style": {
+        "font": "\"Geist Mono\" 400 12px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-last",
+      "text": "last 14:30",
+      "box": {
+        "x": 727,
+        "y": 125,
+        "w": 72,
+        "h": 16
+      },
+      "style": {
+        "font": "\"Geist Mono\" 400 12px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-1",
+      "text": null,
+      "box": {
+        "x": 433,
+        "y": 153,
+        "w": 366,
+        "h": 105
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-1-kind",
+      "text": "DISPATCH",
+      "box": {
+        "x": 445,
+        "y": 163,
+        "w": 67,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(96, 165, 250)",
+        "bg": "color(srgb 0.231373 0.509804 0.964706 / 0.14)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-1-time",
+      "text": "14:02",
+      "box": {
+        "x": 758,
+        "y": 163,
+        "w": 29,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-1-body",
+      "text": "Build A4 and A5 in proof-a45: mail reaches a subagent at its next tool call; the supervisor sees elapsed vs budget.",
+      "box": {
+        "x": 445,
+        "y": 187,
+        "w": 342,
+        "h": 61
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-2",
+      "text": null,
+      "box": {
+        "x": 433,
+        "y": 270,
+        "w": 366,
+        "h": 85
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-2-kind",
+      "text": "PROGRESS",
+      "box": {
+        "x": 445,
+        "y": 280,
+        "w": 74,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-2-time",
+      "text": "A4+A5 · 14:18",
+      "box": {
+        "x": 717,
+        "y": 280,
+        "w": 70,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-2-body",
+      "text": "mail-hook.sh red: \"injected once\" fails, nothing injected yet. Writing mailhook.mjs.",
+      "box": {
+        "x": 445,
+        "y": 304,
+        "w": 342,
+        "h": 41
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-3",
+      "text": null,
+      "box": {
+        "x": 433,
+        "y": 366,
+        "w": 366,
+        "h": 64
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-3-kind",
+      "text": "REPORT",
+      "box": {
+        "x": 445,
+        "y": 376,
+        "w": 57,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(74, 222, 128)",
+        "bg": "rgb(5, 46, 22)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-3-time",
+      "text": "A4+A5 · 14:28",
+      "box": {
+        "x": 714,
+        "y": 376,
+        "w": 73,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-3-body",
+      "text": "Done: mail-hook.sh 12/12, mail.sh 13/13.",
+      "box": {
+        "x": 445,
+        "y": 400,
+        "w": 342,
+        "h": 20
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-4",
+      "text": null,
+      "box": {
+        "x": 433,
+        "y": 443,
+        "w": 366,
+        "h": 105
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-4-kind",
+      "text": "BLOCKED",
+      "box": {
+        "x": 445,
+        "y": 453,
+        "w": 65,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(248, 113, 113)",
+        "bg": "rgb(42, 15, 15)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-4-time",
+      "text": "proof · 14:30",
+      "box": {
+        "x": 722,
+        "y": 453,
+        "w": 65,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-msg-4-body",
+      "text": "Merge blocked: mail-hook.sh fails on the merged tree (status line sent twice). Back out with git merge --abort, or send it back to the unit.",
+      "box": {
+        "x": 445,
+        "y": 477,
+        "w": 342,
+        "h": 61
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-2-open",
+      "text": "Open the failing check",
+      "box": {
+        "x": 433,
+        "y": 559,
+        "w": 366,
+        "h": 44
+      },
+      "style": {
+        "font": "Geist 600 13.5px/normal",
+        "color": "rgb(26, 11, 4)",
+        "bg": "rgb(249, 115, 22)",
+        "radius": "6px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3",
+      "text": null,
+      "box": {
+        "x": 832,
+        "y": 52,
+        "w": 400,
+        "h": 568
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(17, 17, 19)",
+        "radius": "10px",
+        "shadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-name",
+      "text": "A6 · merge gate",
+      "box": {
+        "x": 849,
+        "y": 72,
+        "w": 101,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-state",
+      "text": "merged",
+      "box": {
+        "x": 1152,
+        "y": 69,
+        "w": 63,
+        "h": 24
+      },
+      "style": {
+        "font": "Geist 500 12px/normal",
+        "color": "rgb(74, 222, 128)",
+        "bg": "rgb(5, 46, 22)",
+        "radius": "6px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-budget",
+      "text": "",
+      "box": {
+        "x": 849,
+        "y": 105,
+        "w": 366,
+        "h": 8
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(38, 38, 43)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-time",
+      "text": "18m of 30m",
+      "box": {
+        "x": 849,
+        "y": 125,
+        "w": 72,
+        "h": 16
+      },
+      "style": {
+        "font": "\"Geist Mono\" 400 12px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-last",
+      "text": "last 14:21",
+      "box": {
+        "x": 1143,
+        "y": 125,
+        "w": 72,
+        "h": 16
+      },
+      "style": {
+        "font": "\"Geist Mono\" 400 12px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-1",
+      "text": null,
+      "box": {
+        "x": 849,
+        "y": 153,
+        "w": 366,
+        "h": 85
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-1-kind",
+      "text": "DISPATCH",
+      "box": {
+        "x": 861,
+        "y": 163,
+        "w": 67,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(96, 165, 250)",
+        "bg": "color(srgb 0.231373 0.509804 0.964706 / 0.14)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-1-time",
+      "text": "14:02",
+      "box": {
+        "x": 1174,
+        "y": 163,
+        "w": 29,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-1-body",
+      "text": "Build A6 in proof-a6: merging a subagent branch must go through the commit gate.",
+      "box": {
+        "x": 861,
+        "y": 187,
+        "w": 342,
+        "h": 41
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-2",
+      "text": null,
+      "box": {
+        "x": 849,
+        "y": 250,
+        "w": 366,
+        "h": 85
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-2-kind",
+      "text": "REPORT",
+      "box": {
+        "x": 861,
+        "y": 260,
+        "w": 57,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(74, 222, 128)",
+        "bg": "rgb(5, 46, 22)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-2-time",
+      "text": "A6 · 14:20",
+      "box": {
+        "x": 1151,
+        "y": 260,
+        "w": 52,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-2-body",
+      "text": "gate-merge.sh 12/12, gate.sh 45/45. Plain merges of agent branches are refused.",
+      "box": {
+        "x": 861,
+        "y": 284,
+        "w": 342,
+        "h": 41
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-3",
+      "text": null,
+      "box": {
+        "x": 849,
+        "y": 346,
+        "w": 366,
+        "h": 64
+      },
+      "style": {
+        "font": "Geist 400 13.5px/normal",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgb(28, 28, 31)",
+        "radius": "8px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-3-kind",
+      "text": "MERGE",
+      "box": {
+        "x": 861,
+        "y": 356,
+        "w": 52,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 600 11px/normal",
+        "color": "rgb(232, 121, 249)",
+        "bg": "color(srgb 0.85098 0.27451 0.937255 / 0.14)",
+        "radius": "4px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-3-time",
+      "text": "14:21",
+      "box": {
+        "x": 1177,
+        "y": 356,
+        "w": 26,
+        "h": 18
+      },
+      "style": {
+        "font": "Geist 400 11.5px/normal",
+        "color": "rgb(161, 161, 170)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    },
+    {
+      "id": "lane-3-msg-3-body",
+      "text": "Merged v1-a6. Full checks passed in 6m 40s.",
+      "box": {
+        "x": 861,
+        "y": 380,
+        "w": 342,
+        "h": 20
+      },
+      "style": {
+        "font": "Geist 400 13.5px/20.25px",
+        "color": "rgb(250, 250, 250)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "motion": {
+        "transition": "all",
+        "animation": "none 0s ease 0s 1 normal none running"
+      }
+    }
+  ],
+  "appScope": "[data-testid=\"mailbox\"]"
+}

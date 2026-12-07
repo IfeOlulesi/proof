@@ -8,7 +8,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { backfillDone, markerPath, progressPath } from './backfill.mjs';
 import { ledgerPath, readLedger, tally } from './ledger.mjs';
-import { mailRoot, tasks as mailTasks } from './mail.mjs';
+import { ABANDON_MIN_MS, mailRoot, tasks as mailTasks } from './mail.mjs';
 import { CATEGORIES, intervals, loadSessions, normCmd, sessionEnd, simplify, sweep } from './timeline.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -211,6 +211,8 @@ export function mailbox(cwd, { now = Date.now() } = {}) {
   if (!cwd) return { tasks: [] };
   const root = rootOf(cwd, now);
   const out = [];
+  let alive = {};
+  try { alive = JSON.parse(readFileSync(join(root, '.proof', 'mail', '.alive.json'), 'utf8')); } catch {}
   for (const task of mailTasks(root)) {
     let lines = [];
     try { lines = readFileSync(join(root, '.proof', 'mail', `${task}.jsonl`), 'utf8').split('\n'); } catch { continue; }
@@ -237,8 +239,13 @@ export function mailbox(cwd, { now = Date.now() } = {}) {
       const merge = u.msgs.findLast(m => m.kind === 'merge' || m.kind === 'blocked');
       u.end = report ? report.t : null;
       const elapsed = (u.end ?? now) - u.started;
+      // As mail.mjs status(): no word from the unit (a message from it, or a tool call its subagent made) for 4x its
+      // budget, at least 2 hours, and it is abandoned (its session ended), not over budget.
+      const heard = Math.max(u.started, Number(alive[u.thread]) || 0, ...u.msgs.filter(m => m.from !== 'supervisor').map(m => m.t));
       u.state = merge && (merge.kind === 'blocked' || BLOCKED.test(merge.body)) ? 'blocked' : merge ? 'merged' : report ? 'reported'
-        : u.msgs.length === 1 && /^\s*queued\b/i.test(u.msgs[0].body) ? 'idle' : elapsed > u.budget_ms ? 'over' : 'working';
+        : u.msgs.length === 1 && /^\s*queued\b/i.test(u.msgs[0].body) ? 'idle'
+        : now - heard > Math.max(4 * u.budget_ms, ABANDON_MIN_MS) ? 'abandoned' : elapsed > u.budget_ms ? 'over' : 'working';
+      if (u.state === 'abandoned') u.heard = heard;
       u.total = u.msgs.length;
       if (u.msgs.length > MAIL_MAX) u.msgs = [u.msgs[0], ...u.msgs.slice(-(MAIL_MAX - 1))];
     }

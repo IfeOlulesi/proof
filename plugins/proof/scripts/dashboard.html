@@ -31,6 +31,8 @@
   --bad: #dc2626; --bad-ink: #b91c1c; --bad-soft: #fef2f2; --bad-line: #fecaca;
   /* activity: 4 hues validated vs #ffffff in this order; waiting on you is neutral, orange means "needs you now" */
   --c-think: #059669; --c-work: #2563eb; --c-cmd: #0891b2; --c-check: #c026d3; --c-you: #d4d4d8; --c-idle: #a1a1aa;
+  /* the Mailbox (mockup/v3/mailbox.html): its budget track, and the dispatch and merge tags */
+  --mb-track: #ececef; --mb-work: #2563eb; --mb-work-ink: #1d4ed8; --mb-check: #c026d3; --mb-check-ink: #a21caf;
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .05); --shadow-lg: 0 16px 48px rgb(0 0 0 / .16);
   --glow-run: rgb(22 163 74 / .06); --glow-you: rgb(234 88 12 / .09); --glow-warn: rgb(217 119 6 / .08);
 }
@@ -45,6 +47,7 @@
   --bad: #ef4444; --bad-ink: #f87171; --bad-soft: #2a0f0f; --bad-line: #7f1d1d;
   /* activity: validated vs #09090b in this order */
   --c-think: #059669; --c-work: #2563eb; --c-cmd: #0891b2; --c-check: #d946ef; --c-you: #3f3f46; --c-idle: #52525b;
+  --mb-track: #26262b; --mb-work: #3b82f6; --mb-work-ink: #60a5fa; --mb-check: #d946ef; --mb-check-ink: #e879f9;
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .4); --shadow-lg: 0 16px 48px rgb(0 0 0 / .6);
   --glow-run: rgb(34 197 94 / .07); --glow-you: rgb(249 115 22 / .10); --glow-warn: rgb(245 158 11 / .08);
 }
@@ -60,6 +63,7 @@
   --bad: #ef4444; --bad-ink: #f87171; --bad-soft: #2a0f0f; --bad-line: #7f1d1d;
   /* activity: validated vs #09090b in this order */
   --c-think: #059669; --c-work: #2563eb; --c-cmd: #0891b2; --c-check: #d946ef; --c-you: #3f3f46; --c-idle: #52525b;
+  --mb-track: #26262b; --mb-work: #3b82f6; --mb-work-ink: #60a5fa; --mb-check: #d946ef; --mb-check-ink: #e879f9;
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .4); --shadow-lg: 0 16px 48px rgb(0 0 0 / .6);
   --glow-run: rgb(34 197 94 / .07); --glow-you: rgb(249 115 22 / .10); --glow-warn: rgb(245 158 11 / .08);
   }
@@ -420,32 +424,35 @@ button.str:hover { background: var(--muted); }
 /* The Mailbox tab (mockup/v3/mailbox.html): a task's units as Lanes (a column per unit) or a Conversation (unit list +
    thread). Colour only for state: green working or done, amber over budget, red a blocked merge, orange only for the
    "needs you" badge and the button that acts on it. Prefixed under .mbx so nothing leaks into the other views. */
-.mbx { display: grid; gap: var(--s4); align-content: start; padding-bottom: var(--s4); }
+.mbx { display: grid; gap: var(--s4); align-content: start; padding-bottom: var(--s4); line-height: normal; --track: var(--mb-track); }
 .mbx .bar-top { display: flex; align-items: center; gap: var(--s3); min-height: 36px; }
 .mbx .bar-top h2 { font-size: 15px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mbx .badge.idle { background: var(--muted); color: var(--muted-foreground); }
-.mbx .badge .dot { width: 6px; height: 6px; }
+.mbx .badge { height: 24px; padding: 0 9px; }
+.mbx .badge .dot { width: 8px; height: 8px; }
+.mbx .dot.live { animation: mb-fade var(--pulse) var(--ease) infinite; }
+@keyframes mb-fade { 50% { opacity: .35; } }
 .mbx .seg, .head .seg { margin-left: auto; display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--radius-md); background: var(--muted); border: 1px solid var(--border); flex-shrink: 0; }
 .mbx .seg button, .head .seg button { height: 28px; min-width: 104px; padding: 0 12px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--muted-foreground); transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
 .mbx .seg button:hover, .head .seg button:hover { color: var(--foreground); }
 .mbx .seg button[aria-pressed="true"], .head .seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-xs); }
 .mbx button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
 .mbx .mk { font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
-.mbx .mk-dispatch { color: var(--c-work); background: color-mix(in srgb, var(--c-work) 14%, transparent); }
+.mbx .mk-dispatch { color: var(--mb-work-ink); background: color-mix(in srgb, var(--mb-work) 14%, transparent); }
 .mbx .mk-progress, .mbx .mk-note { color: var(--muted-foreground); background: var(--muted); }
 .mbx .mk-nudge { color: var(--warn-ink); background: var(--warn-soft); }
 .mbx .mk-report { color: var(--run-ink); background: var(--run-soft); }
-.mbx .mk-merge { color: var(--c-check); background: color-mix(in srgb, var(--c-check) 14%, transparent); }
+.mbx .mk-merge { color: var(--mb-check-ink); background: color-mix(in srgb, var(--mb-check) 14%, transparent); }
 .mbx .mk-blocked { color: var(--bad-ink); background: var(--bad-soft); }
 .mbx .budget { height: 8px; border-radius: 4px; background: var(--track); position: relative; }
 .mbx .budget i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--run); }
-.mbx .budget.over i { background: var(--warn); } .mbx .budget.idle i { background: var(--subtle); } .mbx .budget.blocked i { background: var(--bad); }
+.mbx .budget.over i { background: var(--warn); } .mbx .budget.idle i { background: var(--subtle); }
 .mbx .budget .cap { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--muted-foreground); }
 .mbx .mring { --p: 0; --c: var(--run); --hole: var(--card); width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
   background: radial-gradient(closest-side, var(--hole) 76%, transparent 78%), conic-gradient(var(--c) calc(var(--p) * 1%), var(--track) 0); }
 .mbx .mring.over { --c: var(--warn); } .mbx .mring.blocked { --c: var(--bad); } .mbx .mring.idle { --c: var(--subtle); }
 .mbx .unit.sel .mring { --hole: var(--muted); }
-.mbx .lanes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(360px, 1fr); gap: var(--s4); overflow-x: auto; padding-bottom: 4px; align-items: start; }
+.mbx .lanes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(360px, 1fr); gap: var(--s4); overflow-x: auto; padding-bottom: 4px; }
 .mbx .lane { padding: var(--s4); display: grid; gap: var(--s3); align-content: start; }
 .mbx .lane.over { border-color: var(--warn-line); } .mbx .lane.blocked { border-color: var(--bad-line); }
 .mbx .lane-top { display: flex; gap: var(--s3); align-items: center; min-width: 0; }
@@ -454,8 +461,8 @@ button.str:hover { background: var(--muted); }
 .mbx .where { display: flex; justify-content: space-between; gap: var(--s3); }
 .mbx .over-ink { color: var(--warn-ink); }
 .mbx .note { padding: 10px 12px; border-radius: var(--radius-md); background: var(--muted); display: grid; gap: 6px; min-width: 0; }
-.mbx .note .meta, .mbx .msg .meta { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); font-size: var(--fs-xs); color: var(--muted-foreground); }
-.mbx .msg .meta { justify-content: flex-start; }
+.mbx .note .meta, .mbx .msg .meta { display: flex; justify-content: space-between; gap: var(--s2); font-size: var(--fs-xs); color: var(--muted-foreground); }
+.mbx .msg .meta { justify-content: flex-start; align-items: center; }
 .mbx .note p, .mbx .msg p { line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
 .mbx .clamp p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .mbx .more { justify-self: start; min-height: 44px; padding: 0 2px; font-size: var(--fs-sm); font-weight: 500; color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
@@ -472,7 +479,7 @@ button.str:hover { background: var(--muted); }
 .mbx .thread-head { display: flex; align-items: center; gap: var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--grid); }
 .mbx .thread-head b { font-weight: 600; }
 .mbx .thread-head .budget { width: 180px; margin-left: auto; }
-.mbx .msg { max-width: 72%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: grid; gap: 6px; justify-self: start; }
+.mbx .msg { max-width: 72%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: grid; gap: 6px; }
 .mbx .msg.out { justify-self: end; background: var(--muted); }
 .mbx .msg.nudge { border-color: var(--warn-line); } .mbx .msg.blocked { border-color: var(--bad-line); }
 .mbx .mb-empty { padding: 56px var(--s6); display: grid; gap: var(--s3); justify-items: center; text-align: center; }
@@ -521,6 +528,7 @@ button.str:hover { background: var(--muted); }
   // ---- page parameters --------------------------------------------------------------------------------------------
   // ?data=<same-origin path> reads a fixed feed instead of the live one (fixtures, replays); the clock stops at its `now`.
   // ?theme=light|dark forces a theme. ?simulate=offline|loading shows those states. ?pin=<testid> holds a hover state.
+  // ?mailbox=lanes|conversation picks the Mailbox layout.
   const P = new URLSearchParams(location.search);
   const DATA_URL = (p => (p && p.startsWith('/') && !p.startsWith('//') ? p : null))(P.get('data'));
   const SIM = P.get('simulate');
@@ -1412,12 +1420,14 @@ button.str:hover { background: var(--muted); }
   // ---- the Mailbox tab: supervisor <-> subagent mail per task (v.mail, from dashboard.mjs mailbox()) --------------------
   // Design: mockup/v3/mailbox.html, interactions.json. Lanes (default) or Conversation, the choice kept per browser.
   const MB_KEY = 'proof.mailbox.view';
-  const readMbView = () => { try { const x = localStorage.getItem(MB_KEY); if (x === 'lanes' || x === 'conversation') return x; } catch {} return 'lanes'; };
-  const MB_STATE = { working: ['run', 'working', true], over: ['warn', 'over budget'], merged: ['run', 'merged'], reported: ['run', 'reported'], blocked: ['bad', 'merge blocked'], idle: ['idle', 'waiting'] };
+  // ?mailbox=lanes|conversation opens on that layout without remembering it (fixtures, the fidelity inventories).
+  const readMbView = () => { let x = P.get('mailbox'); try { x = x || localStorage.getItem(MB_KEY); } catch {} return x === 'conversation' ? x : 'lanes'; };
+  const MB_STATE = { working: ['run', 'working', true], over: ['warn', 'over budget'], merged: ['run', 'merged'], reported: ['run', 'reported'], blocked: ['bad', 'merge blocked'], idle: ['idle', 'waiting'], abandoned: ['idle', 'abandoned'] };
   const LANE_TAIL = 6, CLAMP_AT = 220;
   // A unit as the page draws it now: its clock keeps running between polls, so "over budget" can start between them.
+  // An abandoned one (no word from it for 4x its budget: its session ended) stops at the last word, in grey.
   const mbUnit = (u, now) => {
-    const elapsed = Math.max(0, (u.end != null ? u.end : u.state === 'idle' ? u.started : now) - u.started);
+    const elapsed = Math.max(0, (u.end != null ? u.end : u.state === 'idle' ? u.started : u.state === 'abandoned' ? u.heard : now) - u.started);
     const state = u.state === 'working' && elapsed > u.budget_ms ? 'over' : u.state;
     return { ...u, elapsed, state };
   };
@@ -1428,7 +1438,7 @@ button.str:hover { background: var(--muted); }
   const mbAuto = m => m.kind === 'nudge' && (m.from === 'proof' || /^you are over budget/i.test(m.body));
   const MbTag = ({ m, id }) => html`<span class=${`mk mk-${m.kind}`} data-testid=${id}>${m.kind}${mbAuto(m) ? ' · auto' : ''}</span>`;
   const MbBadge = ({ u, id }) => { const [cls, text, live] = MB_STATE[u.state] || MB_STATE.working; return html`<span class=${`badge ${cls}`} data-testid=${id}>${live ? html`<span class="dot live"></span>` : null}${text}</span>`; };
-  const MbBudget = ({ u, id }) => html`<div class=${`budget ${u.state === 'over' || u.state === 'blocked' || u.state === 'idle' ? u.state : ''}`} data-testid=${id}><i style=${`width:${mbPct(u)}%`}></i><span class="cap" style=${`left:${u.state === 'over' ? Math.round(u.budget_ms / u.elapsed * 100) : 100}%`}></span></div>`;
+  const MbBudget = ({ u, id }) => html`<div class=${`budget ${u.state === 'over' || u.state === 'idle' ? u.state : u.state === 'abandoned' ? 'idle' : ''}`} data-testid=${id}><i style=${`width:${mbPct(u)}%`}></i><span class="cap" style=${`left:${u.state === 'over' ? Math.round(u.budget_ms / u.elapsed * 100) : 100}%`}></span></div>`;
   // Which unit Conversation opens on: a blocked merge, then over budget, then the one with the latest message.
   const mbPick = units => units.find(u => u.state === 'blocked') || units.find(u => u.state === 'over') || units.slice().sort((a, b) => ((b.msgs.at(-1) || {}).t || 0) - ((a.msgs.at(-1) || {}).t || 0))[0];
 
@@ -1459,7 +1469,7 @@ button.str:hover { background: var(--muted); }
     const u = units.find(x => x.thread === pick) || mbPick(units);
     return html`<div class="convo">
       <div class="card units" role="list">${units.map((x, i0) => {
-        const i = i0 + 1, cls = ['over', 'blocked', 'idle'].includes(x.state) ? x.state : '';
+        const i = i0 + 1, cls = ['over', 'blocked', 'idle'].includes(x.state) ? x.state : x.state === 'abandoned' ? 'idle' : '';
         return html`<button class=${`unit ${x === u ? 'sel' : ''}`} data-testid=${`unit-${i}`} role="listitem" aria-current=${x === u} key=${x.thread} onClick=${() => setPick(x.thread)}>
           <span class=${`mring ${cls}`} style=${`--p:${mbRing(x)}`}></span>
           <span style="min-width:0"><span class="t">${x.unit}</span><span class=${`s ${cls}`}>${(MB_STATE[x.state] || MB_STATE.working)[1]} · ${mbTime(x)}</span></span></button>`;

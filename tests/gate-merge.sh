@@ -45,6 +45,28 @@ r=$(hook 'git -C "my dir" add . && git -C "my dir" commit -m x'); expect "a quot
 git checkout -q src/a.ts
 r=$(hook 'git -c commit.gpgsign=false status && sed -i "" s/a/b/ f && git commit -m x'); expect "git -c commit.gpgsign=… status isn't the commit: the sed before the real one is refused" "grep -q 'exit=2' <<<\"\$r\" && grep -q 'commit refused' $T/stderr"
 
+echo "== text that only mentions git commit or a merge isn't one (a PR body, a heredoc written to a file)"
+echo 'export const a = "BUG"' > src/a.ts
+r=$(hook 'gh pr create --title t --body "Run git merge --no-ff --no-commit, then git commit on its own"'); expect "a PR body that says git commit and git merge: passes" "[ \"\$r\" = 'exit=0' ]"
+r=$(hook "$(printf "cat > notes.md <<'EOF'\nthen git commit -m x\nEOF")"); expect "a heredoc written to a file that says git commit: passes" "[ \"\$r\" = 'exit=0' ]"
+r=$(hook 'echo "git merge worktree-agent-x"'); expect "echoing a merge of a subagent branch: passes" "[ \"\$r\" = 'exit=0' ]"
+r=$(hook 'git merge "worktree-agent-x"'); expect "a quoted subagent branch is still a plain merge: denied" "grep -q 'exit=2' <<<\"\$r\" && grep -q 'merge refused' $T/stderr"
+r=$(hook 'bash -c "git commit -m x"'); expect "a commit a shell runs from quotes (bash -c) is still gated (refused, so it runs on its own)" "grep -q 'exit=2' <<<\"\$r\" && grep -q 'commit refused' $T/stderr"
+r=$(hook "$(printf "cat <<'EOF' | sh\ngit commit -m x\nEOF")"); expect "a commit in a heredoc piped to sh is still gated" "grep -q 'exit=2' <<<\"\$r\""
+r=$(hook 'git commit -m "say git commit in the message"'); expect "a commit whose message says git commit: gated, blocked on the red change" "grep -q 'exit=2' <<<\"\$r\" && grep -q 'commit blocked' $T/stderr"
+r=$(hook 'git add "a;b" && git commit -m x'); expect "a separator inside quotes doesn't split the steps: git add then the commit, gated" "grep -q 'exit=2' <<<\"\$r\" && grep -q 'commit blocked' $T/stderr"
+# Fail closed: whatever a shell could run is still found (from the verifier: each passed the gate unchecked).
+for c in 'echo "$(git commit -m x)"' 'x="$(git commit -m x)"' 'echo "`git commit -m x`"' 'echo `git commit -m x`' \
+  "$(printf "# don't forget\ngit commit -m x")" "$(printf "ls # it's fine\ngit commit -m x")" "$(printf 'echo $((1<<3))\ngit commit -m x')" \
+  "$(printf "source /dev/stdin <<'EOF'\ngit commit -m x\nEOF")" "$(printf ". /dev/stdin <<'EOF'\ngit commit -m x\nEOF")" \
+  "echo \$'it\\'s' ; git commit -m x" '/bin/bash -c "git commit -m x"' "$(printf 'cat > f <<EOF\n$(git commit -m x)\nEOF')" \
+  'echo "unclosed ; git commit -m x'; do
+  r=$(hook "$c"); expect "still gated: $(tr '\n' '~' <<<"$c")" "grep -q 'exit=2' <<<\"\$r\""
+done
+r=$(hook "$(printf "# merge the agent's branch\ngit merge worktree-agent-x")"); expect "a plain merge after a comment with an apostrophe: denied" "grep -q 'exit=2' <<<\"\$r\" && grep -q 'merge refused' $T/stderr"
+r=$(hook '/bin/sh -c "git merge worktree-agent-x"'); expect "a plain merge run by /bin/sh -c: denied" "grep -q 'exit=2' <<<\"\$r\" && grep -q 'merge refused' $T/stderr"
+git checkout -q src/a.ts
+
 echo "== supervisor mode on by default (no \"supervisor\" key)"
 printf '{"checks":[{"name":"unit","run":"! grep -rq BUG src"}]}' > .claude/proof.json; git commit -qam default
 r=$(hook 'git merge worktree-agent-x'); expect "plain merge of a subagent branch: denied" "grep -q 'exit=2' <<<\"\$r\" && grep -q 'merge refused' $T/stderr"

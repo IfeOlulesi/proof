@@ -409,6 +409,15 @@ console.log('== mailbox');
   await id('error-retry').click();
   await expect('Reload re-reads it now', async () => polls > p1);
 
+  console.log('  -- abandoned');
+  const needBefore = await text('nav-mail-count');
+  writeFileSync(join(dir, '.proof', 'mail', 'old.jsonl'), `${JSON.stringify({ id: 'z', thread: 'z', task: 'old', from: 'supervisor', to: 'unit-1', unit: 'unit-1', kind: 'dispatch', body: 'Build the form.', budget_ms: 20 * 60e3, sent_at: at(-180) })}\n`);
+  const zl = page.locator('.lane', { hasText: 'Build the form.' });
+  await within('a unit with no word for 3 hours (budget 20m) shows as abandoned, in grey, not over budget', 2500, async () => (await zl.locator('.badge').first().innerText()) === 'abandoned' && (await zl.locator('.badge').first().getAttribute('class')).includes('idle') && !(await zl.locator('.dot.live').count()) && !(await zl.getAttribute('class')).includes('over'));
+  await expect('its clock stops at the last word from it, and its bar is grey', async () => (await zl.locator('.where [data-testid$="-time"]').innerText()) === '0s of 20m' && (await zl.locator('.budget').getAttribute('class')).includes('idle'));
+  await expect("it doesn't count as needing you", async () => (await text('nav-mail-count')) === needBefore);
+  writeFileSync(join(dir, '.proof', 'mail', 'old.jsonl'), '');   // an empty task file shows nothing
+
   console.log('  -- empty');
   mailOverride = { tasks: [] };
   await go();
