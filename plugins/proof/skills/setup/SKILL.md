@@ -22,6 +22,6 @@ If the block above shows the command itself rather than a result, run `node "${C
 
 - The file is `.claude/proof.json`, read by the completion gate. The gate runs the checks before Claude stops after a change, and in full before each `git commit`.
 - Checks are only proposed from commands the project already defines (package.json scripts, a Makefile target, or the tool's config). A placeholder `test` script that only prints "no test specified" is skipped.
-- Only jest and vitest get a per-reply `fast` command, which runs just the tests related to the changed files. Every other check runs in full after each reply that changed files, and before each commit. A slow project may want to add `fast` by hand.
+- jest, vitest, pytest and `node --test` get a per-reply `fast` command that runs just the tests related to the changed files (pytest and node --test through proof's `related.mjs`, which runs the full command when it finds no related test). Other checks run in full after each reply that changed files, and before each commit. A slow project may want to add `fast` by hand, the same way.
 - Scripts in watch mode or with `--fix` are skipped, and the detector says so.
 - To add a check by hand, append `{ "name": "...", "run": "..." }` to `checks` in `.claude/proof.json`.

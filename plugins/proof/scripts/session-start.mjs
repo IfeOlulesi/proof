@@ -88,7 +88,9 @@ if (mcfg.updateCheck) {
   if (notice) lines.push(notice);
 }
 
-const rules = renderRules(readFileSync(join(here, 'rules.md'), 'utf8').trim(), adapterFor());
+// Supervisor mode (on unless "supervisor": false) adds its own rules after the usual ones; off, the rules are exactly rules.md.
+const supervisor = config && config.supervisor !== false ? `\n\n${readFileSync(join(here, 'supervisor.md'), 'utf8').trim().split('{{mail}}').join(`node "${join(pluginRoot, 'scripts', 'mail.mjs')}"`)}` : '';
+const rules = renderRules(readFileSync(join(here, 'rules.md'), 'utf8').trim() + supervisor, adapterFor());
 reply({ context: `${rules}\n\n${lines.join('\n')}`, ...(notice ? { message: notice } : {}) });
 
 function readJSON(p) { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } }

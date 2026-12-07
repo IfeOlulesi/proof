@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proof Mailbox nav</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ======================================================================================================
+   proof dashboard — finding the Mailbox (direction C). A view row under the top bar (Overview · Mailbox N)
+   for the selected session, shown only when that session has mail; a "needs you" banner only when a unit is
+   blocked or over budget; a small mail dot on other session tabs that have mail needing you.
+   Same v2 "Pulse" tokens as mockup/v3/mailbox.html. Orange only for "needs you now".
+   ====================================================================================================== */
+.theme-light {
+  --background: #fafafa; --card: #ffffff; --foreground: #09090b; --muted: #f4f4f5; --muted-foreground: #63636b;
+  --border: #e4e4e7; --subtle: #a1a1aa; --track: #ececef;
+  --run: #16a34a; --run-ink: #15803d; --run-soft: #f0fdf4; --run-line: #bbf7d0;
+  --you: #ea580c; --you-ink: #c2410c; --you-soft: #fff7ed; --you-line: #fed7aa; --solid-you: #c2410c; --on-solid-you: #ffffff;
+  --warn: #d97706; --warn-ink: #b45309;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .05);
+}
+.theme-dark {
+  --background: #09090b; --card: #111113; --foreground: #fafafa; --muted: #1c1c1f; --muted-foreground: #a1a1aa;
+  --border: #27272a; --subtle: #71717a; --track: #26262b;
+  --run: #22c55e; --run-ink: #4ade80; --run-soft: #052e16; --run-line: #14532d;
+  --you: #f97316; --you-ink: #fb923c; --you-soft: #2a1306; --you-line: #7c2d12; --solid-you: #f97316; --on-solid-you: #1a0b04;
+  --warn: #f59e0b; --warn-ink: #fbbf24;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .4);
+}
+:root {
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs: 13.5px; --fs-md: 15px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px;
+  --radius: 10px; --radius-sm: 6px; --radius-md: 8px;
+  --dur-fast: 120ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #71717a; font-family: var(--font); padding: 40px 0 80px; -webkit-font-smoothing: antialiased; display: grid; gap: 16px; justify-items: center; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.caption { width: 1280px; color: #fafafa; font-size: 13px; margin-top: 24px; }
+[data-screen] { width: 1280px; flex-shrink: 0; min-height: 520px; background: var(--background); color: var(--foreground); font-size: var(--fs); display: grid; align-content: start; }
+
+/* top bar (as today) */
+.top { display: flex; align-items: center; gap: var(--s2); height: 52px; padding: 0 var(--s6); border-bottom: 1px solid var(--border); }
+.logo { font-weight: 700; font-size: 16px; margin-right: var(--s3); } .logo i { color: var(--run-ink); font-style: normal; }
+.stab { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--radius-md); color: var(--muted-foreground); font-weight: 500; position: relative; }
+.stab.on { background: var(--muted); color: var(--foreground); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--subtle); }
+.dot.run { background: var(--run); } .dot.you { background: var(--you); }
+.maildot { width: 16px; height: 16px; display: inline-grid; place-items: center; border-radius: 4px; background: var(--you-soft); color: var(--you-ink); }
+.maildot svg { width: 11px; height: 11px; }
+.spacer { flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--border); font-weight: 500; }
+.pill b { font-family: var(--mono); font-weight: 500; }
+
+/* the new view row */
+.views { display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 var(--s6); border-bottom: 1px solid var(--border); }
+.vtab { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; font-size: var(--fs-sm); font-weight: 500; color: var(--muted-foreground); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color var(--dur-fast) var(--ease); }
+.vtab.on { color: var(--foreground); border-bottom-color: var(--foreground); }
+.vtab .kbd { font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted-foreground); }
+.count { min-width: 20px; height: 18px; padding: 0 6px; border-radius: 9px; font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; background: var(--muted); color: var(--muted-foreground); border: 1px solid var(--border); }
+.count.you { background: var(--solid-you); border-color: var(--solid-you); color: var(--on-solid-you); }
+.views .r { margin-left: auto; font-size: var(--fs-xs); color: var(--muted-foreground); }
+
+/* needs-you banner (only when something is blocked or over budget) */
+.banner { display: flex; align-items: center; gap: var(--s3); margin: var(--s4) var(--s6) 0; padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--you-line); background: var(--you-soft); }
+.banner .ic { color: var(--you-ink); display: inline-grid; } .banner .ic svg { width: 16px; height: 16px; }
+.banner b { font-weight: 600; } .banner span { color: var(--muted-foreground); }
+.banner .go { margin-left: auto; height: 32px; padding: 0 14px; border-radius: var(--radius-md); background: var(--solid-you); color: var(--on-solid-you); font-weight: 600; font-size: var(--fs-sm); }
+.banner .x { height: 32px; width: 32px; border-radius: var(--radius-md); color: var(--muted-foreground); display: inline-grid; place-items: center; }
+
+/* page body stand-ins (the existing overview / mailbox, unchanged) */
+.body { padding: var(--s4) var(--s6); display: grid; gap: var(--s4); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-xs); padding: var(--s4); }
+.ghost { color: var(--muted-foreground); font-size: var(--fs-sm); }
+.row { display: grid; grid-template-columns: 2fr 1fr; gap: var(--s4); }
+.h { font-weight: 600; font-size: var(--fs-md); margin-bottom: 6px; }
+.lanes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.lane.blocked { border-color: var(--you-line); }
+</style>
+</head>
+<body>
+<script>
+const MAIL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="m2.5 4.5 5.5 4 5.5-4"/></svg>';
+const WARN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2 1.5 13.5h13z"/><path d="M8 6.5v3M8 11.5v.01"/></svg>';
+
+function topBar(id, { otherNeeds }) {
+  return `<div class="top">
+    <div class="logo" data-testid="logo">proof<i>.</i></div>
+    <button class="stab on" data-testid="tab-1"><span class="dot run"></span><span>proof · 1.0 supervisor</span></button>
+    <button class="stab" data-testid="tab-2"><span class="dot"></span><span>agendum · onboarding</span>${otherNeeds ? `<span class="maildot" aria-label="Mail needs you">${MAIL}</span>` : ''}</button>
+    <span class="spacer"></span>
+    <button class="pill" data-testid="mem-pill"><span>Memory</span><b>85%</b></button>
+  </div>`;
+}
+function views(id, { on, n, you }) {
+  return `<div class="views" role="tablist">
+    <button class="vtab ${on === 'overview' ? 'on' : ''}" role="tab" aria-selected="${on === 'overview'}" data-testid="view-overview">Overview <span class="kbd">O</span></button>
+    <button class="vtab ${on === 'mail' ? 'on' : ''}" role="tab" aria-selected="${on === 'mail'}" data-testid="view-mail"><span>Mailbox</span> <span class="count ${you ? 'you' : ''}">${n}</span> <span class="kbd">M</span></button>
+    <span class="r" data-testid="views-task">task: proof 1.0 · 2 units</span>
+  </div>`;
+}
+function banner(id) {
+  return `<div class="banner" role="alert" data-testid="banner">
+    <span class="ic" data-testid="banner-icon">${WARN}</span>
+    <div><b data-testid="banner-title">unit-2 is blocked</b> <span data-testid="banner-sub">· Merge blocked: tests/auth.sh fails</span></div>
+    <button class="go" data-testid="banner-open">Open Mailbox</button>
+    <button class="x" aria-label="Dismiss until something new" data-testid="banner-dismiss">✕</button>
+  </div>`;
+}
+const overview = id => `<div class="body"><div class="row">
+  <div class="card"><div class="h" data-testid="ov-title">Working · 18m</div><div class="ghost" data-testid="ov-sub">Run graph, plan and activity: unchanged.</div></div>
+  <div class="card"><div class="h" data-testid="ov-plan">Plan · 11 of 14</div><div class="ghost" data-testid="ov-plan-sub">features.json progress: unchanged.</div></div>
+</div></div>`;
+const mailbox = id => `<div class="body"><div class="lanes">
+  <div class="card lane"><div class="h" data-testid="lane-1">unit-1 · working 6 of 20m</div><div class="ghost" data-testid="lane-1-last">form renders, wiring submit</div></div>
+  <div class="card lane blocked"><div class="h" data-testid="lane-2">unit-2 · blocked</div><div class="ghost" data-testid="lane-2-last">Merge blocked: tests/auth.sh fails</div></div>
+</div><div class="ghost" data-testid="mb-note">The Mailbox view from mailbox.html (Lanes / Conversation), unchanged.</div></div>`;
+
+const frames = [
+  ['quiet', 'dark', '1 · Mail, nothing blocked: the view row appears with a grey count. No banner.', s => topBar(s, {}) + views(s, { on: 'overview', n: 3 }) + overview(s)],
+  ['needs', 'dark', '2 · A unit is blocked: orange count, banner with one action. Another session with mail needing you gets a mail dot on its tab.', s => topBar(s, { otherNeeds: true }) + views(s, { on: 'overview', n: 3, you: true }) + banner(s) + overview(s)],
+  ['open', 'dark', '3 · Mailbox open (from the tab, the banner, or M). The banner hides while you are in the Mailbox.', s => topBar(s, {}) + views(s, { on: 'mail', n: 3, you: true }) + mailbox(s)],
+  ['nomail', 'dark', '4 · A session with no mail: no view row at all, the page looks as it does today.', s => topBar(s, {}) + overview(s)],
+  ['needs-light', 'light', '5 · Light theme of frame 2.', s => topBar(s, { otherNeeds: true }) + views(s, { on: 'overview', n: 3, you: true }) + banner(s) + overview(s)],
+];
+for (const [id, theme, cap, f] of frames)
+  document.write(`<div class="caption" data-testid="cap-${id}">${cap}</div><div class="theme-${theme}" data-screen="${id}">${f(id)}</div>`);
+</script>
+</body>
+</html>

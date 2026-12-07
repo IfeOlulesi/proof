@@ -6,6 +6,10 @@
 //   --run [dir] [--no-cache]  By hand: run every check in full and print the results.
 //   --quick <session-id>      Quick mode for this session (the proof:quick skill turns it on): small, clear fixes skip
 //                             the full process; if the change grows past the limits, the gate switches back.
+//   --bg <file>               A check the Stop hook handed off (slow, or `background: true`): run it detached, so the
+//                             reply ends at once, and leave the result for the next prompt or turn end to report.
+//   --subagent (SubagentStop) The Stop gate for a subagent, run inside its worktree and keyed by session + agent id,
+//                             so a red check sends back the subagent, not the supervisor (see subagentDir()).
 //   --prompt (user prompt)    For agents whose turn end doesn't say whether it's a fix round: a new prompt from the
 //                             user, so the next turn end starts a fresh count. Claude Code doesn't need it.
 // A pass is cached against the exact content of the code, so identical code is never checked twice.
@@ -14,7 +18,7 @@
 // this process is killed. The whole gate also finishes inside its hook's timeout, so it is never cut off mid-check.
 // Checks fit the memory there is: each runs with as many test workers as fit, or waits for room (see room()).
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,29 +26,41 @@ import {
   cacheGet, cachePut, dataDir, git, gitRoot, loadConfig, loadState, protectedSnapshot, saveState, sha, treeFingerprint,
 } from './lib.mjs';
 import { hookInput } from './agents/index.mjs';
+import { mergeAbortNote, mergeRefusal } from './merge.mjs';
 import { fromHook, logEvent } from './agents/events.mjs';
 import { wordsFor } from './agents/words.mjs';
 import { planRun } from './fit.mjs';
 import { admit, hold, liveRuns } from './mem.mjs';
 import { checkOf, duration, readLedger, record, tally } from './ledger.mjs';
+import * as mail from './mail.mjs';
 
 // Checks may reference $CLAUDE_PLUGIN_ROOT; make sure it is set even when run by hand.
 process.env.CLAUDE_PLUGIN_ROOT ||= resolve(dirname(fileURLToPath(import.meta.url)), '..');
 process.env.PROOF_ROOT ||= process.env.CLAUDE_PLUGIN_ROOT;   // the same folder, as other agents' skills name it
 
 const argv = process.argv.slice(2);
-const MODE = argv.includes('--commit') ? 'commit' : argv.includes('--run') ? 'manual' : argv.includes('--quick') ? 'quick' : argv.includes('--prompt') ? 'prompt' : 'stop';
+const MODE = argv.includes('--commit') ? 'commit' : argv.includes('--run') ? 'manual' : argv.includes('--bg') ? 'bg' : argv.includes('--quick') ? 'quick' : argv.includes('--prompt') ? 'prompt' : argv.includes('--subagent') ? 'subagent' : 'stop';
 const NO_CACHE = argv.includes('--no-cache');
 const TTL = 12 * 3600e3;
 const GUARD = join(dirname(fileURLToPath(import.meta.url)), 'guard.mjs');
 const RAM_MB = os.totalmem() / 2 ** 20;
 // The hooks get 900s from Claude Code. Finish well inside that, or Claude Code cancels the gate and moves on.
-const DEADLINE = MODE === 'manual' ? Infinity : Date.now() + (Number(process.env.PROOF_GATE_BUDGET) || 840) * 1000;
+const DEADLINE = MODE === 'manual' || MODE === 'bg' ? Infinity : Date.now() + (Number(process.env.PROOF_GATE_BUDGET) || 840) * 1000;
 // The agent's hook input as proof's event (agents/index.mjs), and the reply in that agent's terms.
-const { ev, reply, adapter } = MODE === 'manual' || MODE === 'quick' ? { ev: {}, reply: () => {} } : hookInput({ commit: 'beforeTool', prompt: 'userPrompt' }[MODE] || 'turnEnd', { log: MODE === 'stop' });   // a commit is logged as its tool call; a prompt only when it's new
+const { ev, reply, adapter } = MODE === 'manual' || MODE === 'quick' || MODE === 'bg' ? { ev: {}, reply: () => {} } : hookInput({ commit: 'beforeTool', prompt: 'userPrompt' }[MODE] || 'turnEnd', { log: MODE === 'stop' });
+// A subagent's turn end is a Stop for everything below (rounds, cache, background), just in its own worktree and with
+// its own round state: the parent's session id plus the agent id, so it never shares a count with the supervisor.
+const SUB = MODE === 'subagent';
+const STOP = MODE === 'stop' || SUB;
+if (SUB && ev.agentId) { ev.parentSession = ev.session; ev.session = `${ev.session || 'none'}:${ev.agentId}`; }   // a commit is logged as its tool call; a prompt only when it's new
 const WHO = adapter?.label || wordsFor(adapter).agent;   // the agent's name, in messages to the user
 const QUICK_TTL = 3 * 3600e3;
+const BG_AFTER = 60e3;                    // a check whose last run took longer runs in the background per reply
+let bgNote = '';                          // the checks this turn end handed to the background, for its message
 const SENSITIVE = /(^|\/)\(?(auth|security|payments?|billing|checkout|migrations?|policies|rls)\)?(\/|\.|_|-|$)|\.sql$|(^|\/)\.claude\/|(^|\/)\.github\/workflows\//i;
+// Prose files, and checks that run a tool that never reads them (see skipped()).
+const TOOL = /\b(jest|vitest|pytest|mocha|tsc|eslint|biome|ruff|mypy|pyright|flake8|go (test|vet)|cargo (test|check|clippy)|node --test|flutter (test|analyze)|swift test|gradlew?|rspec|phpunit)\b/;
+const PROSE = /(^|\/)(LICEN[CS]E|CHANGELOG|AUTHORS)(\.(md|txt|rst))?$|\.(md|markdown|txt|rst)$/i;
 
 if (MODE === 'quick') { quickOn(argv[argv.indexOf('--quick') + 1]); process.exit(0); }
 if (MODE === 'prompt') { userPrompt(); process.exit(0); }
@@ -53,19 +69,26 @@ if (ev.skip) process.exit(0);   // the agent fired its turn-end hook for somethi
 // The PreToolUse hook sees every git command; anything that isn't a commit passes straight through.
 if (MODE === 'commit') {
   const cmd = ev.tool?.input.command;
+  const refused = mergeRefusal(cmd, loadConfig(gitRoot(ev.cwd || process.cwd()) || ev.cwd || process.cwd()).config);
+  if (refused) { reply({ block: { reason: refused } }); process.exit(process.exitCode); }
   const at = commitIndex(cmd);
   if (at < 0) process.exit(0);
   // This hook runs before the command does, so it can't see files the same command writes before committing.
-  // Only git and cd may come before the commit; anything else has to run as its own step first.
+  // Only cd and git steps that leave the files alone (add, status, diff…) may come before the commit; anything else,
+  // a merge included, has to run as its own step first.
   const before = cmd.slice(0, at).split(/&&|\|\||[;|\n]/).map(s => s.trim()).filter(Boolean)
-    .filter(s => !/^(?:[A-Za-z_]\w*=\S*\s*)+$/.test(s) && !/^(?:[A-Za-z_]\w*=\S*\s+)*(?:cd|pushd|git|true|:)(?:\s|$)/.test(s));
+    .filter(s => !/^(?:[A-Za-z_]\w*=\S*\s*)+$/.test(s) && !/^(?:[A-Za-z_]\w*=\S*\s+)*(?:cd|pushd|true|:)(?:\s|$)/.test(s)
+      && !/^(?:[A-Za-z_]\w*=\S*\s+)*git(?:\s+-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|\s+--?[\w-]+(?:=\S+)?)*\s+(?:add|stage|status|diff|log|show|config|rev-parse|branch|tag|ls-files|fetch|remote|notes)(?:\s|$)/.test(s));
   if (before.length) {
-    reply({ block: { reason: `proof: commit refused — this command runs \`${short(before[0])}\` before committing. The commit gate checks files before the command runs, so it can't see what the same command changes. Make the file changes first, in their own step, then run \`git add … && git commit …\` on its own.` } });
+    const merge = before.find(s => /\bgit\b.*\s(?:merge|pull)(?:\s|$)/.test(s));
+    reply({ block: { reason: merge
+      ? `proof: commit refused — this command merges before committing, so the commit gate would check the tree from before the merge. Run \`${short(merge)}\` on its own, then \`git commit\` as its own step: the full checks run once on the merged tree.`
+      : `proof: commit refused — this command runs \`${short(before[0])}\` before committing. The commit gate checks files before the command runs, so it can't see what the same command changes. Make the file changes first, in their own step, then run \`git add … && git commit …\` on its own.` } });
     process.exit(process.exitCode);
   }
 }
 
-const cwd = (MODE === 'manual' && argv.find(a => !a.startsWith('--'))) || ev.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
+const cwd = SUB ? subagentDir(ev) : (MODE === 'manual' && argv.find(a => !a.startsWith('--'))) || ev.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
 const root = gitRoot(cwd);
 const base = root || cwd;
 
@@ -76,10 +99,16 @@ let inflight = 0;
 let runTree = null;                       // the code fingerprint the checks ran on, for the ledger
 process.on('SIGTERM', () => { for (const pid of running) killGroup(pid, 'SIGTERM'); process.exit(1); });
 
-await main();
+if (MODE === 'bg') await bgRun(argv[argv.indexOf('--bg') + 1]);
+else await main();
 
 async function main() {
   const { config, error } = loadConfig(base);
+  // Supervisor mode is on unless a project sets "supervisor": false (the worktree's copy of proof.json may predate the
+  // switch, so the main checkout's counts too). A subagent's stop is gated only when it builds in its own worktree: an
+  // explorer or reviewer in the main checkout isn't proof's to gate, and would only meet the chat's own red.
+  if (MODE === 'subagent' && (config?.supervisor === false || loadConfig(mail.mailRoot(base)).config?.supervisor === false
+    || git(['rev-parse', '--path-format=absolute', '--git-dir'], base) === git(['rev-parse', '--path-format=absolute', '--git-common-dir'], base))) return;
   const st = MODE === 'manual' ? {} : loadState(ev.session, base) || {};
   // Is this turn end a fix round proof asked for? The agent says so (Claude: stop_hook_active), or else proof
   // remembers sending it back; a new user prompt (--prompt) forgets that.
@@ -89,17 +118,20 @@ async function main() {
   if (MODE !== 'manual') {
     if (!root) return;                          // the gate needs git to see what this session changed
     changed = changedFiles(root, st);
+    if (SUB && ev.agentId) noteWorktree(root);
   }
   const tamper = MODE === 'manual' ? null : checkTamper(st);
-  if (MODE === 'stop' && st.quick && changed.length && quickTripped(st, changed)) return;
+  const bgDone = STOP ? takeBg() : [];      // background runs that finished since the last turn end
+  if (MODE === 'commit') await waitBg();               // never two copies of a suite at once; a pass is then cached
+  if (STOP && st.quick && changed.length && quickTripped(st, changed)) return;
   if (!config && !error && !tamper) {
     if (MODE === 'manual') console.log(`No .claude/proof.json in ${base} — nothing to run.`);
     return;
   }
-  if (MODE !== 'manual' && !changed.length && !tamper) {         // chats and brainstorms pass straight through
+  if (MODE !== 'manual' && !changed.length && !tamper && !bgDone.length) {         // chats and brainstorms pass straight through
     // Back to the committed code with a check still failing: the failure went away without being fixed, so it can't
     // count as a catch later.
-    if (MODE === 'stop' && st.lastFailing) {
+    if (STOP && st.lastFailing) {
       record({ session: ev.session || null, prompt: ev.turn || null, mode: MODE, outcome: 'clean', root: base, checks: [] });
       st.lastFailing = null;
       saveState(ev.session, base, st);
@@ -109,15 +141,21 @@ async function main() {
 
   // A new prompt whose reply left the code exactly as the last check saw it (a question, a chat) has nothing new to
   // check, even while the session has uncommitted work. Fix rounds within a prompt still re-run, and so does the commit.
-  const snap = MODE === 'stop' ? treeFingerprint(base) : null;
+  const snap = STOP ? treeFingerprint(base) : null;
   const newPrompt = ev.turn ? ev.turn !== st.promptId : continuation !== true;
-  if (snap && newPrompt && !tamper && snap === st.lastTree) {
+  if (snap && newPrompt && !tamper && !bgDone.length && snap === st.lastTree) {
     if (st.lastFailing) reply({ message: `proof: no file changes since the last check (${st.lastFailing} still failing).` });
     return;
   }
 
-  const tier = MODE === 'stop' ? 'fast' : 'full';
+  const tier = STOP ? 'fast' : 'full';
   const checks = error || !config ? [] : normalize(config.checks);
+  // Supervisor mode: the main chat only does small fixes while subagents build, so its turn end runs fast checks on
+  // its own edits and nothing in full (a full-only check, or one a deletion or fullWhen would push to full, waits for
+  // the commit, which still runs everything). Subagents keep the normal Stop rules.
+  // Supervisor mode is on by default, but the chat is only quiet while it is supervising: some dispatched unit has no
+  // report yet. With none out, the chat is building itself, and its Stop runs as usual.
+  const quiet = MODE === 'stop' && !ev.agentId && config?.supervisor !== false && unitsOut(base);
   const caching = !NO_CACHE && checks.some(c => c.cache !== false);
   const tree = caching ? snap ?? treeFingerprint(base) : null;
 
@@ -125,13 +163,13 @@ async function main() {
   const jobs = [];
   for (const c of checks) {
     const p = MODE === 'manual' ? { cmd: c.run, kind: 'full' } : plan(c, changed, tier);
-    if (!p) continue;
+    if (!p || (quiet && p.kind === 'full')) continue;
     const cacheable = tree && c.cache !== false;
     const cacheKey = cacheable ? sha(JSON.stringify([tree, c.name, p.cmd])) : null;
     const fullKey = cacheable ? sha(JSON.stringify([tree, c.name, c.run])) : null;
     const cached = !!(cacheable && (cacheGet(fullKey, TTL) || cacheGet(cacheKey, TTL)));
     jobs.push({
-      name: c.name, run: p.cmd, kind: p.kind, cacheKey, cached, timeout: c.timeout,
+      name: c.name, run: p.cmd, kind: p.kind, cacheKey, cached, timeout: c.timeout, background: STOP && background(c, p.kind),
       mem: Number(c.maxMemoryMB) || Number(config?.maxMemoryMB) || Math.round(RAM_MB / 2),
       procMem: Number(c.maxProcessMemoryMB) || Number(config?.maxProcessMemoryMB) || Math.round(RAM_MB / 4),
     });
@@ -139,15 +177,21 @@ async function main() {
 
   const env = { ...process.env, CI: process.env.CI ?? 'true', PROOF_CHANGED_FILES: changed.join('\n'), PROOF_TIER: tier };
   const limit = Math.max(1, Number(config?.concurrency) || 4);
-  const toRun = jobs.filter(j => !j.cached);
+  const toBg = jobs.filter(j => !j.cached && j.background);
+  const toRun = jobs.filter(j => !j.cached && !j.background);
+  if (toBg.length) startBg(toBg, tree ?? snap, env);
   const ran = await runAll(toRun, limit, env, Number(config?.timeout) || 300);
   toRun.forEach((j, i) => { j.result = ran[i]; if (ran[i].ok && j.cacheKey) cachePut(j.cacheKey, { name: j.name }); });
 
   const results = [];
   if (error) results.push({ name: 'proof.json', run: 'parse .claude/proof.json', ok: false, code: 1, out: `Invalid JSON: ${error}`, weight: 1 });
   if (tamper) results.push(tamper.result);
-  for (const j of jobs) results.push(j.cached ? { ...j, ok: true, weight: 0 } : j.result);
-  if (!results.length) return;
+  for (const j of jobs) if (!toBg.includes(j)) results.push(j.cached ? { ...j, ok: true, weight: 0 } : j.result);
+  results.push(...bgDone);
+  if (!results.length) {
+    if (toBg.length) { Object.assign(st, { lastTree: snap }); saveState(ev.session, base, st); reply({ message: `proof: ${bgNote}` }); }
+    return;
+  }
   const failed = results.filter(r => !r.ok);
   runTree = tree ?? snap ?? (root ? treeFingerprint(base) : null);
 
@@ -176,7 +220,9 @@ function commitDecision(results, failed) {
     const st = loadState(ev.session, base);
     if (st?.quick) { delete st.quick; saveState(ev.session, base, st); }   // the quick fix is done
     logRun('commitAllowed', results);
-    return reply({ message: `proof ✓ full checks passed — commit allowed: ${summary(results)}` });
+    // To the agent as well as the screen: a supervisor reports whether its merge commits were checked.
+    const pass = `proof ✓ full checks passed — commit allowed: ${summary(results)}`;
+    return reply({ message: pass, context: pass });
   }
   logRun('commitBlocked', results);
   const each = Math.max(600, Math.floor(7000 / failed.length));
@@ -185,6 +231,7 @@ function commitDecision(results, failed) {
     ...killedNote(failed),
     ...failed.map(r => `✗ ${r.name} — ${outcome(r)}\n${tail(r.out, 60).slice(-each)}`),
     'Fix the cause, then commit again. If a failure is not caused by your change, say so and end your message with a line starting NEEDS-INPUT:.',
+    ...[mergeAbortNote(root)].filter(Boolean),
   ].join('\n\n').slice(0, 9500) } });
 }
 
@@ -213,7 +260,7 @@ function stopDecision(st, results, failed, tamper, max, continuation) {
     saveState(ev.session, base, st);
     logRun('pass', results);
     const fast = results.some(r => r.kind === 'fast');
-    return reply({ message: `proof ✓ ${summary(results)}${fast ? ' · full checks run before each commit' : ''}${receipt()}` });
+    return reply({ message: `proof ✓ ${summary(results)}${fast ? ' · full checks run before each commit' : ''}${bgNote ? ` · ${bgNote}` : ''}${receipt()}` });
   }
 
   if (/^\s*NEEDS-INPUT:/m.test(ev.lastMessage || '')) {
@@ -302,6 +349,7 @@ function normalize(list) {
       when: arr(c.when),
       files: arr(c.files),
       fullWhen: arr(c.fullWhen),
+      skipWhen: arr(c.skipWhen),
       fast: typeof c.fast === 'string' && c.fast.trim() ? c.fast : null,
     }));
 }
@@ -309,31 +357,62 @@ function normalize(list) {
 // Per reply: a check's `fast` command over the changed files it cares about, unless something forces the full run.
 // Before a commit: always the full command.
 function plan(c, changed, tier) {
+  const moved = changed.moved || new Set();
+  if (tier !== 'full') changed = changed.filter(f => !skipped(c, f));
   if (c.when && !c.when.some(g => changed.some(f => globMatch(g, f)))) return null;
   if (tier === 'full' || !c.fast) return { cmd: c.run, kind: 'full' };
   if (c.fullWhen && c.fullWhen.some(g => changed.some(f => globMatch(g, f)))) return { cmd: c.run, kind: 'full' };
   const filter = c.files || c.when;
   const picked = filter ? changed.filter(f => filter.some(g => globMatch(g, f))) : changed;
   if (!picked.length) return null;                                   // nothing this check looks at was touched
-  const abs = picked.map(f => join(base, f));
-  if (picked.length > 200 || abs.some(p => !existsSync(p))) return { cmd: c.run, kind: 'full' };   // deletions and big changes: full
+  // A file moved away is no deletion, but if all this check sees is files moved out of it, their importers may break.
+  const here = picked.filter(f => !moved.has(f));
+  if (!here.length) return { cmd: c.run, kind: 'full' };
+  const abs = here.map(f => join(base, f));
+  if (here.length > 200 || abs.some(p => !existsSync(p))) return { cmd: c.run, kind: 'full' };   // deletions and big changes: full
   return { cmd: c.fast.split('{files}').join(abs.map(shq).join(' ')), kind: 'fast' };
+}
+
+// Per reply, a check ignores changes it can't be affected by: its own `skipWhen` globs, and prose files for a check
+// that runs a known test, type or lint tool (none of them read a README). Before a commit, nothing is skipped.
+function skipped(c, f) {
+  if (c.skipWhen?.some(g => globMatch(g, f))) return true;
+  return PROSE.test(f) && TOOL.test(`${c.run} ${c.fast || ''}`);
 }
 
 // Files this session touched: tracked changes since the session's starting commit (or HEAD, if that commit isn't
 // known in this repo), plus untracked files modified since it began. Changes against HEAD — staged or not — are
 // always included, so a commit can never slip past with an empty change list.
+// A renamed file is listed under both paths, so a check that watches either one runs. The old path is also kept in
+// `.moved`: it no longer exists, but nothing was deleted, so plan() doesn't treat it as a deletion. That covers
+// `git mv` (git pairs it, -M) and a plain mv (a deleted path whose exact content is now an untracked file).
 function changedFiles(dir, st) {
   const set = new Set();
+  const gone = new Map();                    // deleted path → its blob, to pair with untracked files
+  const moved = new Set();
   const start = st.startHead && git(['cat-file', '-e', `${st.startHead}^{commit}`], dir) !== null ? st.startHead : null;
   for (const ref of start ? [start, 'HEAD'] : ['HEAD'])
-    for (const f of (git(['diff', '--name-only', ref], dir) || '').split('\n')) if (f.trim()) set.add(f.trim());
+    for (const line of (git(['diff', '--name-status', '-M', ref], dir) || '').split('\n')) {
+      const [status, a, b] = line.split('\t');
+      if (!a) continue;
+      if (status.startsWith('R')) { set.add(a); set.add(b); moved.add(a); continue; }
+      set.add(a);
+      if (status === 'D') gone.set(a, ref);
+    }
+  const untracked = [];
   for (const f of (git(['ls-files', '--others', '--exclude-standard'], dir) || '').split('\n')) {
     if (!f) continue;
+    untracked.push(f);
     if (!st.startTime) { set.add(f); continue; }
     try { if (statSync(join(dir, f)).mtimeMs >= st.startTime - 1000) set.add(f); } catch {}
   }
-  return [...set].filter(f => !f.startsWith('.proof/'));
+  if (gone.size && untracked.length && untracked.length <= 200) {
+    const blobs = new Set((git(['hash-object', '--', ...untracked], dir) || '').split('\n'));
+    for (const [f, ref] of gone) if (blobs.has(git(['rev-parse', `${ref}:${f}`], dir))) moved.add(f);
+  }
+  const out = [...set].filter(f => !f.startsWith('.proof/'));
+  out.moved = moved;
+  return out;
 }
 
 // Check definitions this session loosened, compared with how they were when it started, and not yet shown to the user.
@@ -374,6 +453,10 @@ function loosened(before) {
     if (s.fast && c.fast !== s.fast) out.push(`check "${s.name}" per-reply command changed (was: ${short(s.fast)})`);
     const lostFiles = s.files && c.files ? s.files.filter(g => !c.files.includes(g)) : [];
     if (lostFiles.length) out.push(`check "${s.name}" per-reply run no longer covers ${lostFiles.join(', ')}`);
+    // A new skipWhen is a narrower per-reply run, unless it only skips prose (which test tools skip anyway).
+    // `background` only changes when a result arrives, never whether the check runs, so it isn't asked about.
+    const newSkips = (c.skipWhen || []).filter(g => !(s.skipWhen || []).includes(g) && !PROSE.test(g.replace(/\*+/g, 'x')));
+    if (newSkips.length) out.push(`check "${s.name}" per-reply run now skips ${newSkips.join(', ')}`);
     if (!c.when) continue;
     const lost = s.when ? s.when.filter(g => !c.when.includes(g)) : ['every change'];
     if (lost.length) out.push(`check "${s.name}" no longer runs on ${lost.join(', ')}`);
@@ -384,7 +467,8 @@ function loosened(before) {
 // Index where a `git … commit` starts in a shell command, or -1.
 function commitIndex(cmd) {
   if (typeof cmd !== 'string') return -1;
-  const m = /(^|[\s;&|(])git(?:\s+-{1,2}[\w-]+(?:[= ](?!commit\b)\S+)?)*\s+commit(?![\w-])/.exec(cmd);
+  // Option values may be quoted (-C "my dir"); `-c commit.gpgsign=false` is an option, not the commit.
+  const m = /(^|[\s;&|(])git(?:\s+-{1,2}[\w-]+(?:[= ](?:"[^"]*"|'[^']*'|(?!commit(?:\s|$))\S+))?)*\s+commit(?![\w.=-])/.exec(cmd);
   return m ? m.index + m[1].length : -1;
 }
 
@@ -487,6 +571,115 @@ function killGroup(pid, sig) {
   try { process.kill(-pid, sig); } catch { try { process.kill(pid, sig); } catch {} }
 }
 
+// ---- subagents ---------------------------------------------------------------------------------------------------
+
+// Where a subagent works. Its hook input's cwd is its worktree (measured on tool hooks; SubagentStop's isn't
+// documented), so: that cwd if it is a linked worktree; else the folder the Agent tool's isolation: "worktree" makes,
+// <repo>/.claude/worktrees/agent-<id>, if it exists; else the repo itself (a subagent without isolation).
+function subagentDir(e) {
+  const at = e.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  const top = gitRoot(at);
+  if (top && git(['rev-parse', '--path-format=absolute', '--git-dir'], top) !== git(['rev-parse', '--path-format=absolute', '--git-common-dir'], top)) return top;
+  const common = git(['rev-parse', '--path-format=absolute', '--git-common-dir'], at);
+  const repo = common ? dirname(common) : top || at;
+  const wt = e.agentId ? join(repo, '.claude', 'worktrees', `agent-${e.agentId}`) : null;
+  return wt && existsSync(wt) ? wt : repo;
+}
+
+// Tell the supervisor where a dispatched unit's worktree is, once: a `note` from the agent in that unit's thread. A
+// unit is this agent's when its dispatch was sent to the agent's id or type. The mailbox is a nicety; never fail on it.
+function noteWorktree(dir) {
+  try {
+    const mroot = mail.mailRoot(dir);
+    for (const task of mail.tasks(mroot)) {
+      const msgs = mail.read(mroot, task);
+      // The unit this agent took: its mail binding (mailhook.mjs, from its first mail.mjs call), else its id or type.
+      let bound = null;
+      try { bound = JSON.parse(readFileSync(join(mroot, '.proof', 'mail', '.agents.json'), 'utf8'))[ev.agentId]; } catch {}
+      const d = msgs.filter(m => m.kind === 'dispatch' && [bound, ev.agentId, ev.agentType].includes(m.to)).at(-1);
+      if (!d || msgs.some(m => m.kind === 'note' && m.from === ev.agentId && m.thread === d.thread && /^worktree: /.test(m.body))) continue;
+      mail.send(mroot, { task, from: ev.agentId, to: d.from || 'supervisor', kind: 'note', unit: d.unit, thread: d.thread, body: `worktree: ${dir}` });
+    }
+  } catch {}
+}
+
+// ---- background runs --------------------------------------------------------------------------------------------
+
+// Per reply only. `background: true` or false decides; unset, a check runs in the background when its last run of the
+// same kind here (fast or full, from the ledger) took longer than BG_AFTER.
+function background(c, kind) {
+  if (typeof c.background === 'boolean') return c.background;
+  try {
+    const runs = (background.runs ??= readLedger({ tailBytes: 2 << 20 }).filter(e => e.root === base));
+    for (let i = runs.length - 1; i >= 0; i--) {
+      const r = (runs[i].checks || []).find(x => x.name === c.name && (x.kind || 'full') === kind && !x.cached && x.ms != null);
+      if (r) return r.ms > BG_AFTER;
+    }
+  } catch {}
+  return false;
+}
+
+function bgDir() { return join(dataDir(), 'bg'); }
+function bgFile(name) { return join(bgDir(), `${sha(JSON.stringify([base, ev.session || null, name])).slice(0, 20)}.json`); }
+function readJSON(f) { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } }
+function alivePid(pid) { try { process.kill(pid, 0); return true; } catch { return false; } }
+function bgAll() {
+  let files = [];
+  try { files = readdirSync(bgDir()).filter(f => f.endsWith('.json')).map(f => join(bgDir(), f)); } catch {}
+  return files.map(f => ({ f, b: readJSON(f) })).filter(x => x.b && x.b.root === base);
+}
+
+// Hand each job to a detached gate of its own. A run still going for the same check is stopped: its code is gone.
+function startBg(jobs, tree, env) {
+  mkdirSync(bgDir(), { recursive: true });
+  for (const j of jobs) {
+    const f = bgFile(j.name);
+    const old = readJSON(f);
+    if (old?.status === 'running' && old.pid && alivePid(old.pid)) killGroup(old.pid, 'SIGTERM');
+    const spec = { session: ev.session || null, root: base, tree, status: 'running', started: Date.now(),
+      job: { name: j.name, run: j.run, kind: j.kind, cacheKey: j.cacheKey, timeout: j.timeout, mem: j.mem, procMem: j.procMem } };
+    writeFileSync(f, JSON.stringify(spec));
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--bg', f],
+      { cwd: base, detached: true, stdio: 'ignore', env: { ...env, CLAUDE_PROJECT_DIR: base } });
+    child.unref();
+    writeFileSync(f, JSON.stringify({ ...spec, pid: child.pid }));
+  }
+  bgNote = `${names(jobs)} running in the background (slow); the result comes with your next message, and a commit waits for it`;
+}
+
+async function bgRun(f) {
+  const spec = readJSON(f);
+  if (!spec) return;
+  const job = { ...spec.job };
+  const env = { ...process.env, CI: process.env.CI ?? 'true', PROOF_TIER: 'fast' };
+  await room(job);
+  let r;
+  try { r = await runOne(job, env, 300); } finally { inflight--; }
+  if (r.ok && job.cacheKey) cachePut(job.cacheKey, { name: job.name });
+  const now = readJSON(f);
+  if (now && now.started !== spec.started) return;     // a newer run replaced this one
+  writeFileSync(f, JSON.stringify({ ...spec, pid: process.pid, status: 'done', finished: Date.now(),
+    result: { name: r.name, run: r.run, kind: 'background', ok: r.ok, code: r.code, ms: r.ms, timedOut: r.timedOut, killed: r.killed, killReason: r.killReason, out: tail(r.out, 120), weight: r.weight } }));
+  record({ session: spec.session, prompt: null, mode: 'background', outcome: r.ok ? 'pass' : 'fail', root: spec.root, tree: spec.tree, ms: r.ms, checks: [checkOf(r)] });
+}
+
+// This session's background runs that have finished and not been reported yet; marks them reported.
+function takeBg() {
+  const out = [];
+  for (const { f, b } of bgAll()) {
+    if (b.session !== (ev.session || null) || b.status !== 'done') continue;
+    out.push(b.result);
+    try { writeFileSync(f, JSON.stringify({ ...b, status: 'reported' })); } catch {}
+  }
+  return out;
+}
+
+// Before a commit: wait for this repo's background runs, so the commit's full run reuses their passes.
+async function waitBg() {
+  while (bgAll().some(({ b }) => b.status === 'running' && b.pid && alivePid(b.pid)) && DEADLINE - Date.now() > 120e3)
+    await new Promise(r => setTimeout(r, 1000));
+}
+
 // ---- user prompts -----------------------------------------------------------------------------------------------
 
 // A new prompt from the user: the next turn end isn't a fix round, whatever proof sent back before.
@@ -502,6 +695,38 @@ function userPrompt() {
   if (text != null) st.lastPromptText = text;
   st.sentBack = false;
   if (ev.session) saveState(ev.session, base, st);
+  bgReport(base);
+}
+
+// Background runs that finished since the last turn, told to the agent with the new prompt.
+function bgReport(dir) {
+  let files = [];
+  try { files = readdirSync(join(dataDir(), 'bg')).filter(f => f.endsWith('.json')).map(f => join(dataDir(), 'bg', f)); } catch {}
+  const done = [];
+  for (const f of files) {
+    let b; try { b = JSON.parse(readFileSync(f, 'utf8')); } catch { continue; }
+    if (b.root !== dir || b.session !== (ev.session || null) || b.status !== 'done') continue;
+    done.push(b.result);
+    try { writeFileSync(f, JSON.stringify({ ...b, status: 'reported' })); } catch {}
+  }
+  const units = ev.agentId ? [] : unitStatus(dir);   // the supervisor's clock, with each prompt
+  if (!done.length && !units.length) return;
+  const red = done.filter(r => !r.ok);
+  const green = done.filter(r => r.ok).map(r => r.name);
+  reply({ context: [
+    units.length ? `proof units: ${units.join(' · ')}` : '',
+    green.length ? `proof: background check${green.length > 1 ? 's' : ''} passed: ${green.join(', ')}.` : '',
+    ...red.map(r => `proof: background check ${r.name} FAILED (\`${short(r.run)}\` ${r.timedOut ? 'timed out' : `exited ${r.code}`}). Fix this before anything else, then finish again:\n${tail(r.out, 60)}`),
+  ].filter(Boolean).join('\n\n') });
+}
+
+// Every unit still working in this repo's mailbox, as "<unit> 12m of 30m" (OVER BUDGET past it).
+function unitStatus(dir) {
+  try {
+    const root = mail.mailRoot(dir);
+    return mail.tasks(root).flatMap(t => mail.status(root, t).filter(u => !u.done)
+      .map(u => `${u.unit} ${mail.fmt(u.elapsed_ms)} of ${mail.fmt(u.budget_ms)}${u.over ? ' OVER BUDGET' : ''}`));
+  } catch { return []; }
 }
 
 // ---- quick mode -------------------------------------------------------------------------------------------------
@@ -597,3 +822,8 @@ function short(cmd) { return cmd.length > 160 ? `${cmd.slice(0, 157)}…` : cmd;
 function shq(s) { return `'${s.replace(/'/g, `'\\''`)}'`; }
 function tail(s, n) { return String(s || '').trim().split('\n').slice(-n).join('\n'); }
 function indent(s) { return s.split('\n').map(l => `    ${l}`).join('\n'); }
+
+// Is any dispatched unit still out (no report yet) in this repo's mailbox? The mailbox is a nicety; never fail on it.
+function unitsOut(dir) {
+  try { const root = mail.mailRoot(dir); return mail.tasks(root).some(t => mail.status(root, t).some(u => !u.done)); } catch { return false; }
+}

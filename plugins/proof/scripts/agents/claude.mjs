@@ -29,6 +29,9 @@ export function parse(raw, kind) {
     lastMessage: raw.last_assistant_message ?? null,
     source: raw.source ?? null,
     prompt: raw.prompt ?? null,
+    // Set only inside a subagent (its tool hooks and SubagentStop); the main chat's hooks carry neither.
+    agentId: raw.agent_id ?? null,
+    agentType: raw.agent_type ?? null,
   };
   if (raw.tool_name !== undefined || raw.tool_input !== undefined) {
     const input = raw.tool_input && typeof raw.tool_input === 'object' ? raw.tool_input : {};
@@ -50,7 +53,7 @@ export function render(ev, r) {
     const h = { hookEventName: HOOK_NAMES[ev.kind] };
     if (r.updatedCommand != null) h.updatedInput = { ...ev.tool?.input, command: r.updatedCommand };
     if (r.context) h.additionalContext = r.context;
-    out.stdout = JSON.stringify({ hookSpecificOutput: h });
+    out.stdout = JSON.stringify({ hookSpecificOutput: h, ...(r.message ? { systemMessage: r.message } : {}) });
     return out;
   }
   if (r.context) out.stdout = JSON.stringify({ hookSpecificOutput: { hookEventName: HOOK_NAMES[ev.kind], additionalContext: r.context } });

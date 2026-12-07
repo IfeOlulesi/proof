@@ -403,8 +403,8 @@ export function liveRuns() {
 // A run admitted but not started yet (the hook has said yes; its guard hasn't registered it): its need is held for
 // up to HOLD_MS so a second run admitted meanwhile doesn't count the same room. The guard releases it on start.
 const holdsDir = () => join(dataDir(), 'holds');
-export function hold(needMB) {
-  const id = `${Date.now()}-${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
+// Ids sort in the order the holds were taken; passing an id back renews that hold in its place.
+export function hold(needMB, id = `${Date.now()}-${process.pid}-${Math.random().toString(36).slice(2, 8)}`) {
   try { mkdirSync(holdsDir(), { recursive: true }); writeFileSync(join(holdsDir(), `${id}.json`), JSON.stringify({ t: Date.now(), need: Math.round(needMB) })); } catch {}
   return id;
 }
@@ -416,7 +416,7 @@ function holds() {
   for (const f of files) {
     try {
       const h = JSON.parse(readFileSync(join(holdsDir(), f), 'utf8'));
-      if (Date.now() - h.t < HOLD_MS) out.push(h); else unlinkSync(join(holdsDir(), f));
+      if (Date.now() - h.t < HOLD_MS) out.push({ ...h, id: f.slice(0, -5) }); else unlinkSync(join(holdsDir(), f));
     } catch {}
   }
   return out;
@@ -450,17 +450,19 @@ export function readSystemFast() {
 // Can a job that needs `needMB` start now without taking the machine past the ceiling? Critical memory pressure
 // also says no, whatever the percentage: the machine is already swapping hard. A run that started in the last 15s
 // hasn't reached its size yet, so what it is expected to need is held back (`heldMB`, plus `extraMB` the caller is
-// holding itself); `roomMB` is the room left after that.
+// holding itself); `roomMB` is the room left after that. A caller in line with its own hold (`queue`, its hold id)
+// counts only the holds taken before its own, and `ahead` says how many those are.
 export const HOLD_MS = 15000;
-export function admit(needMB, extraMB = 0) {
+export function admit(needMB, extraMB = 0, { queue = null } = {}) {
   const s = readSystemFast();
   const young = r => r.need > 0 && Date.now() - (r.start ?? r.t) < HOLD_MS;
-  const heldMB = extraMB + [...liveRuns(), ...holds()].filter(young).reduce((n, r) => n + r.need, 0);
+  const held = holds().filter(h => !queue || h.id < queue);
+  const heldMB = extraMB + [...liveRuns(), ...held].filter(young).reduce((n, r) => n + r.need, 0);
   const roomMB = s.headroomMB - heldMB;
   const after = s.usedMB + heldMB + needMB;
   const limit = (s.ceilingPct / 100) * s.totalMB;
   const critical = s.pressure === 'critical';
-  return { ok: after <= limit && !critical, critical: critical && after <= limit, roomMB, heldMB, warn: s.pct >= s.warnPct || after > (s.warnPct / 100) * s.totalMB || !!s.pressure && s.pressure !== 'normal', system: s, needMB };
+  return { ok: after <= limit && !critical, critical: critical && after <= limit, roomMB, heldMB, ahead: held.filter(young).length, warn: s.pct >= s.warnPct || after > (s.warnPct / 100) * s.totalMB || !!s.pressure && s.pressure !== 'normal', system: s, needMB };
 }
 
 // ---- CLI --------------------------------------------------------------------------------------------------------------

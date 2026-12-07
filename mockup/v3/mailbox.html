@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proof Mailbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ======================================================================================================
+   proof dashboard — Mailbox (unit A7). The supervisor ↔ subagent messages of one task, as a tab of the session view.
+   Two layouts the user switches between: Lanes (a column per unit, default) and Conversation (unit list + thread).
+   Style: v2 "Pulse" tokens (mockup/v2/app.html). Colour only for state: green running/ok, amber over budget,
+   orange (--you) only when the user is needed now, grey for waiting. Each frame is one state, 1280 wide.
+   ====================================================================================================== */
+.theme-light {
+  --background: #fafafa; --card: #ffffff; --foreground: #09090b; --muted: #f4f4f5; --muted-foreground: #63636b;
+  --border: #e4e4e7; --subtle: #a1a1aa; --grid: #e4e4e7; --track: #ececef;
+  --run: #16a34a; --run-ink: #15803d; --run-soft: #f0fdf4; --run-line: #bbf7d0;
+  --you: #ea580c; --you-ink: #c2410c; --you-soft: #fff7ed; --you-line: #fed7aa; --solid-you: #c2410c; --on-solid-you: #ffffff;
+  --warn: #d97706; --warn-ink: #b45309; --warn-soft: #fffbeb; --warn-line: #fde68a;
+  --bad: #dc2626; --bad-ink: #b91c1c; --bad-soft: #fef2f2; --bad-line: #fecaca;
+  --c-work: #2563eb; --c-work-ink: #1d4ed8; --c-check: #c026d3; --c-check-ink: #a21caf;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .05);
+}
+.theme-dark {
+  --background: #09090b; --card: #111113; --foreground: #fafafa; --muted: #1c1c1f; --muted-foreground: #a1a1aa;
+  --border: #27272a; --subtle: #71717a; --grid: #232326; --track: #26262b;
+  --run: #22c55e; --run-ink: #4ade80; --run-soft: #052e16; --run-line: #14532d;
+  --you: #f97316; --you-ink: #fb923c; --you-soft: #2a1306; --you-line: #7c2d12; --solid-you: #f97316; --on-solid-you: #1a0b04;
+  --warn: #f59e0b; --warn-ink: #fbbf24; --warn-soft: #1f1606; --warn-line: #713f12;
+  --bad: #ef4444; --bad-ink: #f87171; --bad-soft: #2a0f0f; --bad-line: #7f1d1d;
+  --c-work: #3b82f6; --c-work-ink: #60a5fa; --c-check: #d946ef; --c-check-ink: #e879f9;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .4);
+}
+:root {
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs: 13.5px; --fs-md: 15px; --fs-lg: 20px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
+  --radius: 10px; --radius-sm: 6px; --radius-md: 8px;
+  --dur-fast: 120ms; --dur: 200ms; --ease: cubic-bezier(0.2, 0, 0, 1); --pulse: 1800ms;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #71717a; font-family: var(--font); padding: 40px 0 80px; -webkit-font-smoothing: antialiased; display: grid; gap: 40px; justify-items: center; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+[data-screen] { width: 1280px; flex-shrink: 0; min-height: 720px; background: var(--background); color: var(--foreground); font-size: var(--fs); padding: var(--s6); display: grid; gap: var(--s4); align-content: start; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-xs); min-width: 0; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--muted-foreground); }
+
+/* header */
+.bar-top { display: flex; align-items: center; gap: var(--s3); min-height: 36px; }
+.bar-top h2 { font-size: var(--fs-md); font-weight: 600; }
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; border: 1px solid var(--border); white-space: nowrap; }
+.badge.run { background: var(--run-soft); border-color: var(--run-line); color: var(--run-ink); }
+.badge.warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn-ink); }
+.badge.bad { background: var(--bad-soft); border-color: var(--bad-line); color: var(--bad-ink); }
+.badge.solid-you { background: var(--solid-you); border-color: var(--solid-you); color: var(--on-solid-you); font-weight: 600; }
+.badge.idle { background: var(--muted); color: var(--muted-foreground); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: currentColor; }
+.dot.live { animation: pulse var(--pulse) var(--ease) infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .dot.live { animation: none; } }
+.seg { margin-left: auto; display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--radius-md); background: var(--muted); border: 1px solid var(--border); }
+.seg button { height: 28px; min-width: 104px; padding: 0 12px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--muted-foreground); transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-xs); }
+
+/* kind tags */
+.k { font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+.k-dispatch { color: var(--c-work-ink); background: color-mix(in srgb, var(--c-work) 14%, transparent); }
+.k-progress { color: var(--muted-foreground); background: var(--muted); }
+.k-nudge { color: var(--warn-ink); background: var(--warn-soft); }
+.k-report { color: var(--run-ink); background: var(--run-soft); }
+.k-merge { color: var(--c-check-ink); background: color-mix(in srgb, var(--c-check) 14%, transparent); }
+.k-blocked { color: var(--bad-ink); background: var(--bad-soft); }
+
+/* budget visuals */
+.budget { height: 8px; border-radius: 4px; background: var(--track); position: relative; }
+.budget i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--run); }
+.budget.over i { background: var(--warn); }
+.budget.idle i { background: var(--subtle); }
+.budget .cap { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--muted-foreground); }
+.ring { --p: 0; --c: var(--run); width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(closest-side, var(--card) 76%, transparent 78%), conic-gradient(var(--c) calc(var(--p) * 1%), var(--track) 0); }
+.ring.over { --c: var(--warn); } .ring.blocked { --c: var(--bad); } .ring.idle { --c: var(--subtle); }
+.unit.sel .ring { background: radial-gradient(closest-side, var(--muted) 76%, transparent 78%), conic-gradient(var(--c) calc(var(--p) * 1%), var(--track) 0); }
+
+/* B — Lanes */
+.lanes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(360px, 1fr); gap: var(--s4); overflow-x: auto; padding-bottom: 4px; }
+.lane { padding: var(--s4); display: grid; gap: var(--s3); align-content: start; }
+.lane.over { border-color: var(--warn-line); } .lane.blocked { border-color: var(--bad-line); }
+.lane-top { display: flex; gap: var(--s3); align-items: center; }
+.lane-top b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lane-top .badge { margin-left: auto; }
+.where { display: flex; justify-content: space-between; gap: var(--s3); }
+.note { padding: 10px 12px; border-radius: var(--radius-md); background: var(--muted); display: grid; gap: 6px; }
+.note .meta { display: flex; justify-content: space-between; gap: var(--s2); font-size: var(--fs-xs); color: var(--muted-foreground); }
+.note p { line-height: 1.5; overflow-wrap: anywhere; }
+.note.clamp p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.more { justify-self: start; min-height: 44px; padding: 0 2px; font-size: var(--fs-sm); font-weight: 500; color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.earlier { min-height: 44px; border-radius: var(--radius-md); border: 1px dashed var(--border); font-size: var(--fs-sm); color: var(--muted-foreground); }
+
+/* A — Conversation */
+.convo { display: grid; grid-template-columns: 300px 1fr; gap: var(--s4); min-height: 560px; }
+.units { padding: var(--s2); display: grid; gap: 4px; align-content: start; }
+.unit { display: flex; gap: var(--s3); align-items: center; padding: 10px; min-height: 56px; border-radius: var(--radius-md); border: 1px solid transparent; text-align: left; width: 100%; transition: background var(--dur-fast) var(--ease); }
+.unit.sel { background: var(--muted); border-color: var(--border); }
+.unit .t { font-weight: 500; } .unit .s { font-size: var(--fs-xs); color: var(--muted-foreground); margin-top: 2px; }
+.unit .s.over { color: var(--warn-ink); } .unit .s.blocked { color: var(--bad-ink); }
+.thread { padding: var(--s5); display: grid; gap: var(--s3); align-content: start; }
+.thread-head { display: flex; align-items: center; gap: var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--grid); }
+.thread-head b { font-weight: 600; }
+.thread-head .budget { width: 180px; margin-left: auto; }
+.msg { max-width: 72%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: grid; gap: 6px; }
+.msg.out { justify-self: end; background: var(--muted); }
+.msg.nudge { border-color: var(--warn-line); } .msg.blocked { border-color: var(--bad-line); }
+.msg .meta { display: flex; gap: 8px; align-items: center; font-size: var(--fs-xs); color: var(--muted-foreground); }
+.msg p { line-height: 1.5; overflow-wrap: anywhere; }
+
+/* empty / error */
+.empty { padding: 56px var(--s6); display: grid; gap: var(--s3); justify-items: center; text-align: center; }
+.empty h3 { font-size: var(--fs-md); font-weight: 600; }
+.empty p { max-width: 520px; color: var(--muted-foreground); line-height: 1.5; }
+.empty code { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius: 4px; background: var(--muted); }
+.alert { padding: var(--s4); display: flex; gap: var(--s3); align-items: center; border-color: var(--bad-line); background: var(--bad-soft); color: var(--bad-ink); }
+.alert button { margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid var(--bad-line); background: var(--card); color: var(--foreground); font-weight: 500; }
+.you-cta { min-height: 44px; padding: 0 14px; border-radius: var(--radius-sm); background: var(--solid-you); color: var(--on-solid-you); font-weight: 600; }
+.caption { width: 1280px; color: #fafafa; font: 500 13px/1.4 var(--font); margin-bottom: -28px; }
+</style>
+</head>
+<body>
+<script>
+// ---- data: one supervised task, the units of this very build --------------------------------------------------
+const T0 = Date.UTC(2026, 10, 26, 14, 2);
+const at = m => new Date(T0 + m * 60e3).toISOString().slice(11, 16);
+const BASE = [
+  { id: 'a23', name: 'A2+A3 · supervisor mode', state: 'run', elapsed: 22, budget: 30, msgs: [
+    { kind: 'dispatch', from: 'supervisor', t: 0, body: 'Build A2 and A3 in proof-a23: supervisor-mode rules, and a SubagentStop gate that checks the worktree. Tests first. Don\'t commit.' },
+    { kind: 'progress', from: 'A2+A3', t: 13, body: 'supervisor.sh 6/6 green. Starting the SubagentStop gate.' } ] },
+  { id: 'a45', name: 'A4+A5 · mail & time', state: 'over', elapsed: 34, budget: 30, msgs: [
+    { kind: 'dispatch', from: 'supervisor', t: 0, body: 'Build A4 and A5 in proof-a45: mail reaches a subagent at its next tool call; the supervisor sees elapsed vs budget.' },
+    { kind: 'progress', from: 'A4+A5', t: 16, body: 'mail-hook.sh red: "injected once" fails, nothing injected yet. Writing mailhook.mjs.' },
+    { kind: 'nudge', from: 'proof', t: 30, auto: true, body: 'Budget passed (32m of 30m). Report where you are, or what\'s blocking.' },
+    { kind: 'progress', from: 'A4+A5', t: 31, body: 'Mail injects once. The nudge throttle still sends twice; about 5 more minutes.' } ] },
+  { id: 'a6', name: 'A6 · merge gate', state: 'done', elapsed: 18, budget: 30, msgs: [
+    { kind: 'dispatch', from: 'supervisor', t: 0, body: 'Build A6 in proof-a6: merging a subagent branch must go through the commit gate.' },
+    { kind: 'report', from: 'A6', t: 18, body: 'gate-merge.sh 12/12, gate.sh 45/45. Plain merges of agent branches are refused.' },
+    { kind: 'merge', from: 'supervisor', t: 19, body: 'Merged v1-a6. Full checks passed in 6m 40s.' } ] },
+];
+const clone = () => JSON.parse(JSON.stringify(BASE));
+const STATE = {
+  run: { badge: 'run', text: 'working', live: true }, over: { badge: 'warn', text: 'over budget' },
+  done: { badge: 'run', text: 'merged' }, reported: { badge: 'run', text: 'reported' },
+  blocked: { badge: 'bad', text: 'merge blocked' }, idle: { badge: 'idle', text: 'waiting' },
+};
+const LONG = 'Report: the SubagentStop gate runs the fast checks inside the worktree and blocks only the subagent on red. Measured cwd from a real payload: .claude/worktrees/agent-<id>. Remaining: the supervisor rules must tell subagents to bind with PROOF_AGENT_ID before their first mail, or nudges addressed to the unit never reach them. gate-subagent.sh 9/9, supervisor.sh 6/6, gate.sh 45/45, rounds.sh 20/20, agents.sh 128/128.';
+
+// ---- pieces ---------------------------------------------------------------------------------------------------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const pct = u => Math.min(100, Math.round(u.elapsed / u.budget * 100));
+const tag = (k, auto, id) => `<span class="k k-${k}" data-testid="${id}">${k}${auto ? ' · auto' : ''}</span>`;
+const badge = (u, id) => { const s = STATE[u.state]; return `<span class="badge ${s.badge}" data-testid="${id}">${s.live ? '<span class="dot live"></span>' : ''}${s.text}</span>`; };
+function header(p, view, units) {
+  const merged = units.filter(u => u.state === 'done').length;
+  const needs = units.some(u => u.state === 'blocked');
+  const state = !units.length ? '<span class="badge idle" data-testid="task-state">no task yet</span>'
+    : needs ? '<span class="badge solid-you" data-testid="task-state">needs you</span>'
+    : `<span class="badge run" data-testid="task-state"><span class="dot"></span>${units.length} units · ${merged} merged</span>`;
+  return `<div class="bar-top">
+    <h2 data-testid="task-title">${units.length ? 'proof 1.0 · A2–A6' : 'Mailbox'}</h2>${state}
+    ${units.length ? `<span class="mono muted" data-testid="task-elapsed">${Math.max(...units.map(u => u.elapsed))}m</span>` : ''}
+    <div class="seg" role="group" aria-label="Layout">
+      <button data-testid="view-lanes" aria-pressed="${view === 'lanes'}">Lanes</button>
+      <button data-testid="view-conversation" aria-pressed="${view === 'conversation'}">Conversation</button>
+    </div></div>`;
+}
+function where(u, i) {
+  const over = u.state === 'over', idle = u.state === 'idle';
+  return `<div class="budget ${over ? 'over' : idle ? 'idle' : ''}" data-testid="lane-${i}-budget"><i style="width:${pct(u)}%"></i><span class="cap" style="left:${over ? Math.round(u.budget / u.elapsed * 100) : 100}%"></span></div>
+    <div class="where"><span class="mono ${over ? '' : 'muted'}" style="${over ? 'color:var(--warn-ink)' : ''}" data-testid="lane-${i}-time">${u.elapsed}m of ${u.budget}m</span>
+    <span class="mono muted" data-testid="lane-${i}-last">last ${at(u.msgs.at(-1).t)}</span></div>`;
+}
+function lanes(units, { earlier = 0 } = {}) {
+  return `<div class="lanes">${units.map((u, i0) => { const i = i0 + 1; return `
+    <div class="card lane ${u.state === 'over' ? 'over' : u.state === 'blocked' ? 'blocked' : ''}" data-testid="lane-${i}">
+      <div class="lane-top"><b data-testid="lane-${i}-name">${esc(u.name)}</b>${badge(u, `lane-${i}-state`)}</div>
+      ${where(u, i)}
+      ${u.msgs.map((m, j0) => { const j = j0 + 1, long = m.body.length > 220; return `${earlier && i === 1 && j === 2 ? `<button class="earlier" data-testid="lane-${i}-earlier">${earlier} earlier messages</button>` : ''}
+        <div class="note ${long ? 'clamp' : ''}" data-testid="lane-${i}-msg-${j}">
+          <div class="meta">${tag(m.kind, m.auto, `lane-${i}-msg-${j}-kind`)}<span data-testid="lane-${i}-msg-${j}-time">${m.from === 'supervisor' ? '' : esc(m.from) + ' · '}${at(m.t)}</span></div>
+          <p data-testid="lane-${i}-msg-${j}-body">${esc(m.body)}</p>
+          ${long ? `<button class="more" data-testid="lane-${i}-msg-${j}-more">Show all</button>` : ''}
+        </div>`; }).join('')}
+      ${u.state === 'blocked' ? `<button class="you-cta" data-testid="lane-${i}-open">Open the failing check</button>` : ''}
+    </div>`; }).join('')}</div>`;
+}
+function conversation(units, sel = 0) {
+  const u = units[sel];
+  return `<div class="convo">
+    <div class="card units" role="list">${units.map((x, i0) => { const i = i0 + 1, cls = x.state === 'over' ? 'over' : x.state === 'blocked' ? 'blocked' : x.state === 'idle' ? 'idle' : ''; return `
+      <button class="unit ${i0 === sel ? 'sel' : ''}" data-testid="unit-${i}" role="listitem">
+        <span class="ring ${cls}" style="--p:${['done', 'reported'].includes(x.state) ? 100 : pct(x)}"></span>
+        <span><span class="t">${esc(x.name)}</span>
+        <span class="s ${cls}" style="display:block">${STATE[x.state].text} · ${x.elapsed}m of ${x.budget}m</span></span>
+      </button>`; }).join('')}</div>
+    <div class="card thread" data-testid="thread">
+      <div class="thread-head"><b data-testid="thread-name">${esc(u.name)}</b>${badge(u, 'thread-state')}
+        <div class="budget ${u.state === 'over' ? 'over' : ''}" data-testid="thread-budget"><i style="width:${pct(u)}%"></i><span class="cap" style="left:${u.state === 'over' ? Math.round(u.budget / u.elapsed * 100) : 100}%"></span></div>
+        <span class="mono muted" data-testid="thread-time">${u.elapsed}m of ${u.budget}m</span></div>
+      ${u.msgs.map((m, j0) => { const j = j0 + 1, out = m.from === 'supervisor' || m.from === 'proof'; return `
+        <div class="msg ${out ? 'out' : ''} ${m.kind === 'nudge' ? 'nudge' : ''} ${m.kind === 'blocked' ? 'blocked' : ''}" data-testid="msg-${j}">
+          <div class="meta">${tag(m.kind, m.auto, `msg-${j}-kind`)}<span data-testid="msg-${j}-from">${esc(m.from)} · ${at(m.t)}</span></div>
+          <p data-testid="msg-${j}-body">${esc(m.body)}</p></div>`; }).join('')}
+    </div></div>`;
+}
+function frame(id, theme, view, units, body, caption) {
+  document.write(`<div class="caption">${caption}</div><div class="theme-${theme}" data-screen="${id}">${header(id, view, units)}${body}</div>`);
+}
+
+// ---- frames ---------------------------------------------------------------------------------------------------
+{ const u = clone(); frame('mailbox--lanes', 'dark', 'lanes', u, lanes(u), 'Lanes (default) · three units: working, over budget and nudged, merged'); }
+{ const u = clone(); frame('mailbox--conversation', 'dark', 'conversation', u, conversation(u, 1), 'Conversation · the over-budget unit selected'); }
+{ const u = clone(); frame('mailbox--lanes-light', 'light', 'lanes', u, lanes(u), 'Lanes · light'); }
+{ const u = clone(); frame('mailbox--conversation-light', 'light', 'conversation', u, conversation(u, 1), 'Conversation · light'); }
+{ const u = clone(); u[1].state = 'blocked'; u[1].elapsed = 29; u[1].msgs = u[1].msgs.slice(0, 2).concat(
+    { kind: 'report', from: 'A4+A5', t: 26, body: 'Done: mail-hook.sh 12/12, mail.sh 13/13.' },
+    { kind: 'blocked', from: 'proof', t: 28, body: 'Merge blocked: mail-hook.sh fails on the merged tree (status line sent twice). Back out with git merge --abort, or send it back to the unit.' });
+  frame('mailbox--needs-you', 'dark', 'lanes', u, lanes(u), 'Needs you · a merge is blocked by a failing check (the only orange on the page)'); }
+{ const u = clone(); u.forEach(x => { x.state = x.id === 'a6' ? 'done' : 'done'; x.elapsed = Math.min(x.elapsed, 29); });
+  u[0].msgs.push({ kind: 'report', from: 'A2+A3', t: 26, body: 'Done: supervisor.sh and gate-subagent.sh green.' }, { kind: 'merge', from: 'supervisor', t: 28, body: 'Merged v1-a23. Full checks passed.' });
+  u[1].msgs = u[1].msgs.slice(0, 2).concat({ kind: 'report', from: 'A4+A5', t: 27, body: 'Done: mail-hook.sh 12/12.' }, { kind: 'merge', from: 'supervisor', t: 29, body: 'Merged v1-a45. Full checks passed.' });
+  frame('mailbox--all-done', 'dark', 'lanes', u, lanes(u), 'All done · every unit merged'); }
+{ const u = clone(); u[0].msgs.push({ kind: 'report', from: 'A2+A3', t: 21, body: LONG });
+  u.push({ id: 'a7', name: 'A7 · Mailbox view', state: 'idle', elapsed: 0, budget: 45, msgs: [{ kind: 'dispatch', from: 'supervisor', t: 21, body: 'Queued: build the Mailbox tab from mockup/v3/mailbox.html once A2–A6 are merged.' }] });
+  frame('mailbox--long', 'dark', 'lanes', u, lanes(u, { earlier: 12 }), 'Long content · a long report clamps to 3 lines, older messages fold, a 4th lane scrolls sideways'); }
+frame('mailbox--empty', 'dark', 'lanes', [], `<div class="card empty" data-testid="empty">
+  <h3 data-testid="empty-title">No supervised work yet</h3>
+  <p data-testid="empty-body">When the chat hands units to subagents, each one shows up here with its time budget and every message between them. Turn it on with <code>"supervisor": true</code> in .claude/proof.json.</p></div>`, 'Empty · no task in this session');
+{ const u = clone(); frame('mailbox--error', 'dark', 'lanes', u, `<div class="card alert" data-testid="error"><span data-testid="error-body">Couldn't read .proof/mail/proof-1.0.jsonl: the last line is cut off. Showing the 9 messages before it.</span><button data-testid="error-retry">Reload</button></div>` + lanes(u), 'Error · a mailbox line can\'t be read; the rest still shows'); }
+</script>
+</body>
+</html>

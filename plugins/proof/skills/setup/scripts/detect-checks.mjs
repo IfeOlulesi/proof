@@ -3,7 +3,8 @@
 //   node detect-checks.mjs [dir]           print the checks found and the proof.json they would make
 //   node detect-checks.mjs [dir] --write   write .claude/proof.json; checks already listed are kept as they are
 // Only commands the project already defines are proposed. Nothing is guessed: a project with no lint script gets no lint check.
-// A per-reply `fast` command is written only for jest and vitest, where a per-file filter is reliable. Scripts that would
+// A per-reply `fast` command runs only the tests related to the changed files: jest and vitest by their own related
+// mode, pytest and node --test through proof's related.mjs (which falls back to the full command when it finds none). Scripts that would
 // hang the gate (watch mode) or edit files during a check (--fix) are skipped, with a note.
 // Node stdlib only.
 import { execFileSync } from 'node:child_process';
@@ -28,6 +29,8 @@ const notes = [];  // things skipped on purpose, shown to the user
 // Source and config files a type check or linter reads. Used as `when` so unrelated edits skip the check.
 const JS_WHEN = ['**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts,vue,svelte}', '**/tsconfig*.json', 'package.json'];
 const PY_WHEN = ['**/*.py', 'pyproject.toml', 'setup.cfg', 'requirements*.txt'];
+// A `fast` command through related.mjs: the related test files for runners with no related mode of their own.
+const related = (tests, run, full) => `node "$CLAUDE_PLUGIN_ROOT/scripts/related.mjs" --tests '${tests}' --run '${run}' --full '${full}' -- {files}`;
 const watchMode = s => /(^|\s)(--watch|-w)(\s|=|$)/.test(s);
 const fixMode = s => /(^|\s)--fix(\s|=|$)/.test(s);
 // The tools a command runs, of those whose check would otherwise run twice under two names. A tool counts as a word
@@ -71,6 +74,7 @@ if (has('package.json')) {
       const fullWhen = ['package.json', 'jest.config.*', 'vitest.config.*', ...(lockfile ? [lockfile] : [])];
       if (/\bjest\b/.test(s)) Object.assign(entry, { fast: `${exec} jest --ci --passWithNoTests --findRelatedTests {files}`, files: filesGlob, fullWhen });
       else if (/\bvitest\b/.test(s)) Object.assign(entry, { fast: `${exec} vitest related --run {files}`, files: filesGlob, fullWhen });
+      else if (/\bnode\s+(?:\S+\s+)*--test\b/.test(s)) Object.assign(entry, { fast: related('**/*.{test,spec}.{js,mjs,cjs,ts,mts}', 'node --test', runScript(testName)), files: filesGlob, fullWhen: ['package.json'] });
       found.push(entry);
     }
   }
@@ -85,7 +89,8 @@ if (py) {
   if (/\[tool\.ruff|^ruff\b/mi.test(py)) found.push({ kind: 'lint', name: 'ruff', run: 'ruff check .', source: 'ruff config', when: PY_WHEN });
   // pytest only when it is configured or listed as a dependency, not merely because a tests/ folder exists.
   if (/\[tool\.pytest|^pytest\b/mi.test(py) || has('pytest.ini'))
-    found.push({ kind: 'test', name: 'pytest', run: 'pytest', source: 'pytest config or dependency' });
+    found.push({ kind: 'test', name: 'pytest', run: 'pytest', source: 'pytest config or dependency',
+      fast: related('**/{test_*,*_test}.py', 'pytest -q', 'pytest'), files: ['**/*.py'], fullWhen: ['conftest.py', '**/conftest.py', 'pyproject.toml', 'pytest.ini', 'setup.cfg'] });
 }
 
 // ---- Rust / Go ----

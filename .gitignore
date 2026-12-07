@@ -8,3 +8,6 @@ fidelity/.current-screen
 fidelity/.app-url
 .proof/
 fidelity/refs/
+
+proof-agents-film/
+tests/.*.tmp.mjs

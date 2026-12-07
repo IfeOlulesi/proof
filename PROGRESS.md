@@ -488,3 +488,93 @@ Spec: `SPEC.md`, units in `features.json`. Branch `multi-agent`.
   - Playwright at 1440 and 390, dark and light: no sideways scroll, no page errors.
   - Copy buttons copy the prompt and each agent's two commands.
 - Not verified: the live site on a real phone; light-mode contrast of every agent's colour mark beyond the screenshots.
+
+## 0.10 stage C: a gate that runs only what applies (2026-11-26)
+
+- C1 renames: changedFiles uses `--name-status -M` and pairs a plain mv by content; a rename is listed under both
+  paths, but the old path isn't a deletion, so it no longer forces the full command (a move entirely out of a check's
+  folders still runs it in full). Red first: tests/gate-classify.sh against the HEAD gate failed "test ran fast on the
+  new path, not full".
+- C2 per-reply skips: `skipWhen`, and prose files for checks that run a known test/type/lint tool. Commit skips nothing.
+- C3 related tests: new scripts/related.mjs (changed tests, same-name tests, tests that mention or import the file;
+  full command when none). setup writes it for pytest and node --test; proof's own `all` check got a `fast`.
+- C4/C5 background: a check runs detached per reply when `background: true` or its last run took > 60 s; the result
+  comes with the next prompt (new UserPromptSubmit hook) or turn end; a commit waits for it.
+- C6 tamper: a new non-prose skipWhen is weakening; background isn't. Replay (commits as stand-ins for replies):
+  full-suite runs 33 -> 17 of the last 50, and those now run in the background.
+- Verifier: first pass found a move-out-of-when commit hole and a loose prose regex; both fixed with tests.
+- Checks: gate-classify 20/20, gate-background 13/13, gate 45/45, rounds 20/20, setup 31/31.
+- Not verified: the full `bash tests/run.sh` after these changes (blocked by proof-agents-film/scratch-check.json, an
+  untracked user file that isn't valid JSON); background runs in a live Claude Code session.
+
+## 1.0 stage A, A1: mailbox (2026-11-26)
+
+- scripts/mail.mjs send|inbox|status, in the main checkout's .proof/mail/<task>.jsonl (shared by worktrees through
+  git's common dir), threads per unit, 30 min default budget. bash tests/mail.sh 13/13.
+- Measured from a real worktree subagent: tool hooks carry agent_id/agent_type and cwd = .claude/worktrees/agent-<id>.
+- Next: A2 supervisor mode. A7 (dashboard Mailbox) needs a design pass (mockup) first.
+
+## 1.0 stage A, A2–A6 (2026-11-26)
+
+- Built by three subagents in lane worktrees (from a `git stash create` snapshot of stage C, since it couldn't be
+  committed yet), merged by hand: run.sh suite list and hooks.json (PostToolUse mail hook + SubagentStop) conflicts.
+- A2 supervisor.md rules (`"supervisor": true`); main-chat Stop runs fast checks only. A3 `gate.mjs --subagent` on
+  SubagentStop: checks in the worktree, blocks only the subagent, notes the worktree in the unit's thread.
+  A4/A5 mailhook.mjs (PostToolUse, every tool): mail delivered once, supervisor clock each minute and each prompt,
+  over-budget nudge once per crossing. A6 merge.mjs: plain merges of worktree-agent-*/proof/* refused in supervisor
+  mode; `merge --no-ff --no-commit` + gated commit.
+- Verifier (merged): fixed (1) SubagentStop gated subagents with supervisor mode off; (2) nudges only fired from an
+  active supervisor, now from the subagent's own calls too; (3) rules never said to commit units and how to merge.
+- Checks: supervisor 14/14, gate-subagent 11/11, mail-hook 15/15, mail 13/13, gate-merge 12/12, plus gate 45,
+  gate-classify 20, gate-background 13, rounds 20, agents 128, setup 31, gate-guard 9 on the merged tree.
+- Measured: a real isolation: "worktree" subagent ran on branch worktree-agent-<id> (the name merge.mjs refuses).
+- Not verified: a live supervised session end to end (SubagentStop payload cwd); the PostToolUse hook's ~0.1-0.14 s
+  per tool call.
+
+## 1.0 stage A, A7: Mailbox tab (2026-11-26)
+
+- Mockup mockup/v3/mailbox.html (+ interactions.json): Lanes (default) and Conversation, switchable (user asked for
+  both, and a slimmer 28 px toggle); 9 states. check-design PASS at --min-target 24 (desktop pointer, WCAG 2.5.8).
+- Built by a subagent: dashboard.mjs mailbox(cwd) rides the existing data.json poll; dashboard.html view (footer
+  "Mailbox", M key, #v=mail), testids from the mockup, view remembered in proof.mailbox.view.
+- Lead fixes: `blocked` is a real mail kind (was detected from message wording); lane bar shows time used (was full
+  for merged units). Stray tests/.mbshots.tmp.mjs gitignored, its port-47400 http.server stopped.
+- Not verified: fidelity kit comparison; needs-you/long/error screens only by tests; a live monitor.
+
+## A7 follow-up: finding the Mailbox (2026-11-26)
+- Design: mockup/v3/mailbox-nav.html (direction C, approved): view row "Overview · Mailbox N" under the top bar when the session has mail; orange count + "needs you" banner (Open Mailbox, ✕ until something new) when a unit is blocked or over budget; mail mark on other session tabs whose mail needs you; footer Mailbox button removed; O key for Overview. check-design PASS (5 screens, 7 interactions in mockup/v3/interactions.json).
+- Built in dashboard.html (mailOf, Views, MailBanner; Top mail mark; FootBar button removed).
+- Checks: tests/dashboard-page.mjs 115/115 (10 new under "finding it", plus "no mail → no view row"); mailbox.sh 19/19; dashboard.sh 39/39. Seen live on the repo dashboard (127.0.0.1:47332) with the demo task.
+- Not verified: the other-session tab mail mark in a real browser (covered only by the mockup); banner dismissal lasts only until reload (by design).
+- Superseded the same day by the home rework below (the user found the view row and stacked banners hard to use).
+
+## Dashboard home rework: rail + Overview (2026-11-26)
+- Design: mockup/v3/home.html (direction A of mockup/v3/home-directions.html, approved). check-design PASS (8 screens, 38 interactions in mockup/v3/interactions.json).
+- Built in dashboard.html:
+  - Shell: a left rail (nav Overview · Mailbox · Memory with the Mailbox count of units that need you, every session one line each with an orange "!" for needs-you, "Show N more" past 12, memory % + bar, "Updated Ns ago", theme). The top session tabs, "+N more", the footer drawer bar, the memory banner and the view row/mail banner are gone.
+  - Overview (the page it opens on): "N sessions · M projects", chips (orange "needs you": one thing opens it, several with mail open the Mailbox; amber memory chip with ✕ until memory gets worse or a reload), 4 tiles (sessions, agents, activity in the last hour in 3-minute columns, memory spark), and a session table (state, doing, agents, gate, features) sorted needs-you, working, rest.
+  - Mailbox across sessions (grouped per session, "Open session →" to that session's Mailbox tab; one Lanes/Conversation toggle per page). Memory is its own page.
+  - Session page: breadcrumb "Overview / title", a chip for its mail only, tabs Activity · Mailbox · Timeline · Where the time went · Log (the old T/W/L drawers, inline). Gate failures sit beside the tabs.
+  - Keys: O, M, Y, 1–9 (rail order), T/W/L (in a session), Esc/Backspace back (an agent to its session, else the Overview).
+  - The run graph gets a compact layout under 720px (beside the rail on a laptop); it still lays out at ≥560px and scrolls sideways.
+- Checks: tests/dashboard-page.mjs (rail, Overview, chips, memory chip, session tabs, keys, many sessions, empty, Mailbox grouping; drawer/tab-bar tests replaced); dashboard.sh 39/39; mailbox.sh 19/19.
+- Not verified: the fidelity kit (inventories are for the v2 screens); light theme only by screenshot.
+- Verifier on the home rework: one FAIL fixed. "N need you" chip now opens the Mailbox filtered to what needs you (#f=you: only blocked/over-budget units, plus sessions that asked as a line into them; "Show all" clears). Test asserts the filter hides working/merged units. dashboard-page.mjs 149/149, dashboard.sh 39/39, memory-quick-dashboard.sh 74/74 (first gate run hung on the 47399 monitor test; passed on re-run).
+- Still unverified (no test): memory chip re-show when memory rises from warning to ceiling after ✕; one-unit chip click landing on that session's Mailbox tab.
+
+## Supervisor mode on by default; failing tests are never "unrelated" (2026-12-02)
+- Supervisor mode is on unless "supervisor": false: session rules include supervisor.md; the SubagentStop gate runs by default but only for a subagent in its own worktree (explorers/reviewers in the main checkout are never gated); the main chat's quiet Stop (fast checks only) applies only while a dispatched unit has no report yet, otherwise Stop runs as before. Without that last part, every session's Stop skipped full-only checks (rounds/ledger/gate suites caught it).
+- rules.md rule 5: a failing check is yours even if your change didn't cause it; real → fix the code, flaky → re-run once then fix the race or report both runs; ask only if the fix needs the user. tests/fixtures/rules-claude.md regenerated.
+- memory-reading flake fixed at its cause: footprint is read between two proof readings; steady now means within 5%, and footprint must match either bracketing reading (resident size still fails). 3/3 runs pass.
+- Checks: supervisor 15/15, gate-subagent 13/13, rounds 20/20, ledger 46/46, gate 45/45, gate-classify 20/20, gate-background 13/13, gate-guard 9/9, agents 128/128, memory-quick-dashboard 74/74, memory-reading 12/12 ×3.
+
+## Abandoned units, A8, A3 live, merges gated on the merged tree (2026-12-07)
+- Abandoned units (mail.mjs, mailhook.mjs): a test task "demo" dispatched 2026-11-26 was "OVER BUDGET" at every prompt for 11 days, nudged every 20 minutes, and kept the main chat's Stop in quiet mode (unitsOut). Now a unit with no report and no word from it for max(4x budget, 2h) is abandoned: left out of status() by default (so the prompt clock, nudges and unitsOut skip it), listed as abandoned by `mail.mjs status`. Word = a message from it, or any tool call its subagent makes (recorded per thread in .proof/mail/.alive.json). Nudges back off: at 1x, 2x, 4x… the budget. Red first: tests/mail-hook.sh "nudges back off" and "an abandoned unit" (5 failing), then "a subagent that keeps working without posting" (2 failing, from the verifier). Green: mail-hook 24/24, mail 14/14, mailbox 19/19, supervisor 15/15.
+- A8 (admit.mjs, mem.mjs): agents started together take turns. Each spawn takes a hold first and counts only holds ahead of it (`admit(need, 0, { queue })`), waits while runs or holds are ahead (renewing its hold), and releases it when refused. Red: "the second waits its turn" failed (the second agent was refused at once). Green: memory-quick-dashboard 79/79, agents 128/128.
+- A3 live: `claude -p` supervised sessions in two throwaway sample repos (2-unit builds). Captured the real SubagentStop payload: cwd is the worktree; fixture tests/fixtures/subagent-stop.json + a gate-subagent test (14/14). Both units committed in their worktrees through the commit gate; worktree notes in the mailbox; merges posted.
+- Found live, fixed (A6): the commit pre-check let any `git` step run before `git commit`, so `git merge --no-ff --no-commit X && git commit` was checked on the tree from before the merge (run 1: the first merge had no gate record). Now only git steps that leave files alone (add, status, diff, log…) may precede a commit; a merge gets its own message. Also mergeRefusal only applied with `"supervisor": true`, not with supervisor on by default. supervisor.md rule 7 says to commit as a separate command. Red: gate-merge 4 failing; green 17/17. Run 2 after the fix: merge and commit as separate steps, each merge commit gated on main (ledger).
+- Found live, fixed: a passed commit gate told only the user's screen (systemMessage), so the supervisor twice reported it couldn't confirm its merge commits were checked. The pass now also reaches the agent (additionalContext). Red then green in tests/gate.sh.
+- site/index.html footer said v0.9.0 after the 0.9.1 release (site-seo red, found by the verifier); now v0.9.1 on main. Not deployed: Pages serves the gh-pages branch.
+- Not done: the dashboard's Mailbox still shows an abandoned unit as over budget (dashboard.mjs has its own state); A7's fidelity check (no Mailbox inventory).
+- Verifier on the live fixes: two gaps, both fixed red then green. Finding the commit in a command: a quoted option value (`git -C "my dir" commit`) hid the commit from the gate, and `git -c commit.gpgsign=false status` was taken for the commit (gate-merge 19/19). Liveness for a reused unit name went to an old abandoned dispatch once the new one had reported (mail-hook 25/25).
+- Known, not fixed: the commit gate also fires on the words `git commit` inside quoted text or a heredoc (e.g. a `gh pr create --body` mentioning it).

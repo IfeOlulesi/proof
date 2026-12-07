@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proof home directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ======================================================================================================
+   proof dashboard — home rework, three directions. Opening the dashboard lands on an Overview of every session;
+   Mailbox covers every session; clicking a session drills into its detail. Alerts are quiet and closable.
+   Same v2 "Pulse" tokens. Orange only for "needs you now"; amber for memory warnings.
+   ====================================================================================================== */
+.theme-dark {
+  --background: #09090b; --card: #111113; --foreground: #fafafa; --muted: #1c1c1f; --muted-foreground: #a1a1aa;
+  --border: #27272a; --subtle: #71717a; --track: #26262b;
+  --run: #22c55e; --run-ink: #4ade80; --run-soft: #052e16; --run-line: #14532d;
+  --you: #f97316; --you-ink: #fb923c; --you-soft: #2a1306; --you-line: #7c2d12; --solid-you: #f97316; --on-solid-you: #1a0b04;
+  --warn: #f59e0b; --warn-ink: #fbbf24; --warn-soft: #1f1606; --warn-line: #713f12;
+  --bad: #ef4444; --bad-ink: #f87171;
+  --c-work: #3b82f6; --c-think: #a78bfa;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .4);
+}
+:root {
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs: 13.5px; --fs-md: 15px; --fs-lg: 20px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --radius: 10px; --radius-sm: 6px; --radius-md: 8px;
+  --dur-fast: 120ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #52525b; font-family: var(--font); padding: 40px 0 80px; -webkit-font-smoothing: antialiased; display: grid; gap: 16px; justify-items: center; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+.caption { width: 1280px; color: #fafafa; font-size: 14px; margin-top: 28px; line-height: 1.5; }
+.caption b { font-size: 16px; }
+[data-screen] { width: 1280px; height: 800px; flex-shrink: 0; overflow: hidden; background: var(--background); color: var(--foreground); font-size: var(--fs); }
+.mono { font-family: var(--mono); font-size: 12px; }
+.mut { color: var(--muted-foreground); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-xs); min-width: 0; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--subtle); }
+.dot.run { background: var(--run); } .dot.you { background: var(--you); } .dot.idle { background: transparent; border: 1.5px solid var(--subtle); }
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: var(--radius-sm); font-size: 11.5px; font-weight: 500; border: 1px solid var(--border); white-space: nowrap; color: var(--muted-foreground); }
+.badge.you { background: var(--solid-you); border-color: var(--solid-you); color: var(--on-solid-you); font-weight: 600; }
+.badge.run { background: var(--run-soft); border-color: var(--run-line); color: var(--run-ink); }
+.badge.warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn-ink); }
+.logo { font-weight: 700; font-size: 16px; } .logo i { color: var(--run-ink); font-style: normal; }
+.nav { display: flex; gap: 2px; }
+.nav button { height: 32px; padding: 0 12px; border-radius: var(--radius-md); font-weight: 500; color: var(--muted-foreground); display: inline-flex; align-items: center; gap: 8px; }
+.nav button.on { background: var(--muted); color: var(--foreground); }
+.cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; background: var(--muted); color: var(--muted-foreground); border: 1px solid var(--border); }
+.cnt.you { background: var(--solid-you); border-color: var(--solid-you); color: var(--on-solid-you); }
+.h2 { font-size: var(--fs-md); font-weight: 600; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); }
+.kpi { padding: var(--s4); display: grid; gap: 4px; }
+.kpi .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .l { font-size: var(--fs-xs); color: var(--muted-foreground); }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+.bars i { flex: 1; background: var(--c-work); border-radius: 2px; opacity: .8; }
+.spark { height: 28px; width: 100%; }
+.mini { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; } .mini i { display: block; height: 100%; background: var(--run); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: var(--fs-sm); font-weight: 500; border: 1px solid var(--border); color: var(--muted-foreground); }
+.chip.you { border-color: var(--you-line); color: var(--you-ink); background: var(--you-soft); }
+.chip.warn { border-color: var(--warn-line); color: var(--warn-ink); background: var(--warn-soft); }
+.chip .x { color: var(--subtle); margin-left: 2px; }
+
+/* A — sidebar */
+.a { display: grid; grid-template-columns: 248px 1fr; height: 100%; }
+.side { border-right: 1px solid var(--border); padding: var(--s4) var(--s3); display: grid; gap: var(--s4); align-content: start; }
+.side .logo { padding: 0 var(--s2); }
+.side .nav { display: grid; }
+.sec { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--subtle); padding: 0 var(--s2); }
+.srow { display: grid; grid-template-columns: 8px 1fr auto; gap: 10px; align-items: center; height: 36px; padding: 0 var(--s2); border-radius: var(--radius-md); }
+.srow .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.srow .m { font-size: 11px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.side .foot { border-top: 1px solid var(--border); padding-top: var(--s3); display: grid; gap: 6px; }
+.memline { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--muted-foreground); padding: 0 var(--s2); }
+.memline b { color: var(--warn-ink); font-weight: 500; }
+.amain { padding: var(--s6) var(--s8); display: grid; gap: var(--s5); align-content: start; overflow: hidden; }
+.ahead { display: flex; align-items: center; gap: var(--s3); }
+.ahead .chips { margin-left: auto; display: flex; gap: var(--s2); }
+.tbl { display: grid; }
+.tr { display: grid; grid-template-columns: 2.2fr 1fr 1.1fr 1fr 0.9fr 1.2fr; gap: var(--s4); align-items: center; height: 52px; padding: 0 var(--s4); border-top: 1px solid var(--border); }
+.tr.th { height: 36px; border-top: 0; font-size: var(--fs-xs); color: var(--muted-foreground); }
+.tr .nm { display: flex; gap: 10px; align-items: center; min-width: 0; } .tr .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.tr .sub { font-size: var(--fs-xs); color: var(--muted-foreground); }
+
+/* B — top nav + compact session strip */
+.b { display: grid; grid-template-rows: auto auto 1fr; height: 100%; }
+.btop { display: flex; align-items: center; gap: var(--s4); height: 52px; padding: 0 var(--s6); border-bottom: 1px solid var(--border); }
+.btop .r { margin-left: auto; display: flex; gap: var(--s2); align-items: center; }
+.notice { display: flex; align-items: center; gap: var(--s3); height: 34px; padding: 0 var(--s6); border-bottom: 1px solid var(--border); font-size: var(--fs-sm); color: var(--muted-foreground); }
+.notice .d { width: 6px; height: 6px; border-radius: 50%; }
+.notice a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.notice .x { margin-left: auto; color: var(--subtle); }
+.bmain { padding: var(--s6); display: grid; gap: var(--s5); align-content: start; }
+.grid2 { display: grid; grid-template-columns: 1fr 340px; gap: var(--s4); }
+.sc { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+.scard { padding: var(--s4); display: grid; gap: 10px; }
+.scard.you { border-color: var(--you-line); }
+.scard .top { display: flex; gap: 8px; align-items: center; } .scard .top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.scard .meta { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--muted-foreground); }
+.feed { padding: var(--s4); display: grid; gap: 10px; align-content: start; }
+.fi { display: grid; grid-template-columns: auto 1fr; gap: 10px; font-size: var(--fs-sm); line-height: 1.45; }
+.fi .w { font-size: var(--fs-xs); color: var(--muted-foreground); }
+
+/* C — command center: one dense list, detail on the right */
+.c { display: grid; grid-template-rows: 52px 1fr; height: 100%; }
+.cbody { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.clist { padding: var(--s5) var(--s6); display: grid; gap: var(--s4); align-content: start; border-right: 1px solid var(--border); }
+.crow { display: grid; grid-template-columns: 8px minmax(0,1.4fr) minmax(0,1fr) 60px 60px; gap: var(--s3); align-items: center; height: 44px; padding: 0 var(--s3); border-radius: var(--radius-md); }
+.crow.sel { background: var(--muted); }
+.crow .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; } .crow .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.cpeek { padding: var(--s5); display: grid; gap: var(--s4); align-content: start; }
+.grp { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--subtle); padding: 0 var(--s3); margin-top: var(--s2); }
+</style>
+</head>
+<body>
+<script>
+const S = [
+  { t: 'Proof supervisor-subagent model', p: 'proof', st: 'you', what: 'unit-1 over budget', ag: '7 done', gate: '11/21', time: '6h 24m', mail: 2, prog: 79 },
+  { t: 'Hyper-personalized LinkedIn outreach', p: 'reach', st: 'run', what: 'Editing src/compose.ts', ag: '2 running', gate: 'passed', time: '1h 12m', mail: 0, prog: 45 },
+  { t: 'Internationalization for web', p: 'agendum', st: 'idle', what: 'Waiting on you · 14m', ag: '—', gate: 'passed', time: '3h 05m', mail: 0, prog: 100 },
+  { t: 'Untitled session', p: 'site', st: 'idle', what: 'Finished · 2h ago', ag: '—', gate: '—', time: '22m', mail: 0, prog: 100 },
+  { t: 'Checkout flow e2e', p: 'shop', st: 'run', what: 'Running e2e tests · 3/9', ag: '1 running', gate: 'running', time: '41m', mail: 0, prog: 30 },
+  { t: 'Onboarding copy pass', p: 'agendum', st: 'you', what: 'Asked you a question', ag: '—', gate: 'failed', time: '18m', mail: 0, prog: 60 },
+];
+const stateBadge = (s, i) => s.st === 'you' ? `<span class="badge you" data-testid="s${i}-state">needs you</span>` : s.st === 'run' ? `<span class="badge run" data-testid="s${i}-state">working</span>` : `<span class="badge" data-testid="s${i}-state">idle</span>`;
+const bars = (id, n = 24) => `<div class="bars" data-testid="${id}">${Array.from({ length: n }, (_, k) => `<i style="height:${20 + Math.round(70 * Math.abs(Math.sin(k * 1.7 + n)))}%"></i>`).join('')}</div>`;
+const spark = id => `<svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none" data-testid="${id}"><polyline fill="none" stroke="var(--warn)" stroke-width="1.5" vector-effect="non-scaling-stroke" points="0,20 20,18 40,19 60,14 80,12 100,13 120,10 140,9 160,8 180,9 200,7"/></svg>`;
+const kpis = () => `<div class="kpis">
+  <div class="card kpi"><span class="l" data-testid="k1-l">Sessions</span><span class="v" data-testid="k1-v">6</span><span class="l" data-testid="k1-s">2 working · 2 need you</span></div>
+  <div class="card kpi"><span class="l" data-testid="k2-l">Agents</span><span class="v" data-testid="k2-v">3 running</span><span class="l" data-testid="k2-s">14 done today</span></div>
+  <div class="card kpi"><span class="l" data-testid="k3-l">Activity, last hour</span>${bars('k3-bars')}</div>
+  <div class="card kpi"><span class="l" data-testid="k4-l">Memory 81%</span>${spark('k4-spark')}</div>
+</div>`;
+
+// ---------- A: sidebar
+const A = () => `<div class="a">
+  <aside class="side">
+    <div class="logo" data-testid="logo">proof<i>.</i></div>
+    <div class="nav">
+      <button class="on" data-testid="nav-overview">Overview</button>
+      <button data-testid="nav-mail">Mailbox <span class="cnt you">2</span></button>
+      <button data-testid="nav-memory">Memory</button>
+    </div>
+    <div class="sec" data-testid="sec-sessions">Sessions</div>
+    <div>${S.map((s, i) => `<button class="srow" data-testid="side-${i + 1}"><span class="dot ${s.st}"></span><span class="t">${s.t}</span><span class="m">${s.st === 'you' ? '<span class="badge you" style="height:18px;padding:0 6px">!</span>' : s.time}</span></button>`).join('')}</div>
+    <div class="foot"><div class="memline" data-testid="side-mem"><span>Memory</span><b>81% · runs wait</b></div></div>
+  </aside>
+  <main class="amain">
+    <div class="ahead"><h1 class="h2" data-testid="a-title">Overview</h1><span class="mut" data-testid="a-sub">6 sessions · 3 projects</span>
+      <div class="chips"><button class="chip you" data-testid="a-chip-mail">● 1 unit over budget</button><button class="chip warn" data-testid="a-chip-mem">Memory 81% <span class="x">✕</span></button></div></div>
+    ${kpis()}
+    <div class="card tbl">
+      <div class="tr th" data-testid="a-th"><span>Session</span><span>State</span><span>Doing</span><span>Agents</span><span>Gate</span><span>Progress</span></div>
+      ${S.map((s, i) => `<button class="tr" data-testid="a-row-${i + 1}"><span class="nm"><span class="dot ${s.st}"></span><span>${s.t}</span></span>${stateBadge(s, i)}<span class="sub">${s.what}</span><span class="sub">${s.ag}</span><span class="sub">${s.gate}</span><span class="mini"><i style="width:${s.prog}%"></i></span></button>`).join('')}
+    </div>
+  </main>
+</div>`;
+
+// ---------- B: top nav, session cards, activity feed
+const B = () => `<div class="b">
+  <div class="btop"><div class="logo" data-testid="logo">proof<i>.</i></div>
+    <div class="nav"><button class="on" data-testid="nav-overview">Overview</button><button data-testid="nav-mail">Mailbox <span class="cnt you">2</span></button><button data-testid="nav-memory">Memory</button></div>
+    <div class="r"><button class="chip warn" data-testid="b-mem">Memory 81%</button></div></div>
+  <div class="notice" data-testid="b-notice"><span class="d" style="background:var(--you)"></span><span data-testid="b-notice-t">2 things need you: unit-1 is over budget in <a>Proof supervisor</a>, and <a>Onboarding copy pass</a> asked a question.</span><button class="x" data-testid="b-notice-x">✕</button></div>
+  <main class="bmain">
+    ${kpis()}
+    <div class="grid2">
+      <div class="sc">${S.map((s, i) => `<button class="card scard ${s.st === 'you' ? 'you' : ''}" data-testid="b-card-${i + 1}"><span class="top"><span class="dot ${s.st}"></span><span>${s.t}</span></span><span class="sub mut" style="font-size:12px">${s.what}</span><span class="mini"><i style="width:${s.prog}%"></i></span><span class="meta"><span>${s.p}</span><span>${s.time}</span></span></button>`).join('')}</div>
+      <div class="card feed"><div class="h2" style="font-size:13.5px" data-testid="b-feed-h">Mailbox · latest</div>
+        <div class="fi" data-testid="b-f1"><span class="dot you" style="margin-top:6px"></span><div>unit-1 over budget · 29m of 20m<div class="w">proof · demo</div></div></div>
+        <div class="fi" data-testid="b-f2"><span class="dot run" style="margin-top:6px"></span><div>unit-1: form renders, wiring submit<div class="w">proof · demo · 31m ago</div></div></div>
+        <div class="fi" data-testid="b-f3"><span class="dot" style="margin-top:6px"></span><div>Dispatched unit-1: Build the login form<div class="w">proof · demo · 35m ago</div></div></div>
+      </div>
+    </div>
+  </main>
+</div>`;
+
+// ---------- C: command center list + peek panel
+const C = () => `<div class="c">
+  <div class="btop"><div class="logo" data-testid="logo">proof<i>.</i></div>
+    <div class="nav"><button class="on" data-testid="nav-overview">Overview</button><button data-testid="nav-mail">Mailbox <span class="cnt you">2</span></button><button data-testid="nav-memory">Memory</button></div>
+    <div class="r" style="margin-left:auto;display:flex;gap:8px"><button class="chip you" data-testid="c-chip-you">2 need you</button><button class="chip warn" data-testid="c-chip-mem">Memory 81%</button></div></div>
+  <div class="cbody">
+    <div class="clist">
+      ${kpis()}
+      <div>
+        <div class="grp" data-testid="c-g1">Needs you</div>
+        ${S.filter(s => s.st === 'you').map((s, i) => `<button class="crow ${i === 0 ? 'sel' : ''}" data-testid="c-you-${i + 1}"><span class="dot you"></span><span class="t">${s.t}</span><span class="sub mut">${s.what}</span><span class="sub mut">${s.gate}</span><span class="sub mut">${s.time}</span></button>`).join('')}
+        <div class="grp" data-testid="c-g2">Working</div>
+        ${S.filter(s => s.st === 'run').map((s, i) => `<button class="crow" data-testid="c-run-${i + 1}"><span class="dot run"></span><span class="t">${s.t}</span><span class="sub mut">${s.what}</span><span class="sub mut">${s.gate}</span><span class="sub mut">${s.time}</span></button>`).join('')}
+        <div class="grp" data-testid="c-g3">Idle</div>
+        ${S.filter(s => s.st === 'idle').map((s, i) => `<button class="crow" data-testid="c-idle-${i + 1}"><span class="dot idle"></span><span class="t">${s.t}</span><span class="sub mut">${s.what}</span><span class="sub mut">${s.gate}</span><span class="sub mut">${s.time}</span></button>`).join('')}
+      </div>
+    </div>
+    <aside class="cpeek">
+      <div class="h2" data-testid="c-peek-title">Proof supervisor-subagent model</div>
+      <span class="mut" data-testid="c-peek-sub">proof · main · 6h 24m · Opus 5.5</span>
+      <div class="card kpi"><span class="l" data-testid="c-peek-l1">Mailbox · task demo</span><span data-testid="c-peek-m1">unit-1 over budget · 29m of 20m</span></div>
+      <div class="card kpi"><span class="l" data-testid="c-peek-l2">Agents</span><span data-testid="c-peek-m2">7 done · gate 11/21</span></div>
+      <div class="card kpi"><span class="l" data-testid="c-peek-l3">Activity</span>${bars('c-peek-bars', 32)}</div>
+      <button class="chip" style="justify-self:start" data-testid="c-peek-open">Open session →</button>
+    </aside>
+  </div>
+</div>`;
+
+const frames = [
+  ['dir-a', '<b>A · Sidebar.</b> Sessions live in a slim left rail (always visible, one line each). Overview = summary tiles + a session table. Alerts are small chips in the header; memory also sits quietly at the bottom of the rail. Click a row or rail item → session detail.', A],
+  ['dir-b', '<b>B · Cards + feed.</b> Top nav only. Overview = summary tiles, a grid of session cards, and the latest mailbox messages on the right. One slim, closable notice line consolidates everything that needs you; memory is a chip.', B],
+  ['dir-c', '<b>C · Triage list + peek.</b> Sessions grouped Needs you / Working / Idle in a dense list; selecting one shows a peek panel (mailbox, agents, activity) with "Open session". Alerts are header chips.', C],
+];
+for (const [id, cap, f] of frames) document.write(`<div class="caption" data-testid="cap-${id}">${cap}</div><div class="theme-dark" data-screen="${id}">${f()}</div>`);
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ In every phase:
 2. One unit at a time: one feature, screen, bug or decision. Split anything bigger into a list first, then work it item by item.
 3. Take specifics from their source (spec, mockup DOM, API docs, logs). Never retype copy, numbers or requirements from memory.
 4. Never weaken a check to pass it: don't edit tests, inventories, specs or .claude/proof.json to make a failure go away. If a check is wrong, say why and ask. Removing or rewriting a check is flagged to the user; setting checks up and adding them isn't.
-5. When a check fails, iterate with the narrowest command (one test file or test name). The gate re-runs the full check when you finish.
+5. When a check fails, iterate with the narrowest command (one test file or test name). The gate re-runs the full check when you finish. A failure is yours even when your change didn't cause it: "unrelated" or "pre-existing" is never a reason to move on. Find out why. A real failure: fix the code it tests (not the assertion) and re-run it. One that fails only sometimes: re-run it once to confirm, then fix the timing or race behind it, or report both runs as evidence. If the fix needs a decision only the user can make, say what you found and ask.
 6. Don't delete folders (no rm -rf). Put scratch work in a fresh `mktemp -d`; tools overwrite their own output folders. Don't clean up temp files either (no trailing rm -f): leave them in the scratch folder, where the OS clears them, and keep them out of the project. If something must go, name the exact path and say why.
 7. Keep measured and estimated apart, and label guesses as guesses.
 8. When the user corrects you, fix it, then propose the one line for {{memoryFile}}, or the check, that would have caught it.

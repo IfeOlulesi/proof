@@ -50,6 +50,7 @@ echo 'export const a = 2' > src/a.ts; stop s1 p1d >/dev/null
 echo "== commit: full tier"
 newlog; r=$(commit s1 'git add -A && git commit -m "feat"')
 expect "commit allowed" "grep -q 'exit=0' <<<\"\$r\" && grep -q 'commit allowed' <<<\"\$r\""
+expect "the pass reaches Claude too (additionalContext), not only the user's screen" "node -e 'const o=JSON.parse(process.argv[1].replace(/exit=0\\s*\$/,\"\"));process.exit(/commit allowed/.test(o.hookSpecificOutput?.additionalContext)&&/commit allowed/.test(o.systemMessage)?0:1)' \"\$r\""
 expect "full lint and full test ran" "grep -q lint-full \$LOG && grep -q test-full \$LOG"
 expect "types reused its cached full pass" "! grep -q '^types' \$LOG"
 newlog; stop s1 p2 >/dev/null
@@ -120,6 +121,14 @@ git checkout -q .claude/proof.json
 node -e 'const f=".claude/proof.json",j=require(process.cwd()+"/"+f);j.checks.find(c=>c.name==="unit").fast="true";require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
 out=$(stop s1 p9e)
 expect "changing a check's per-reply command is caught" "grep -q 'per-reply command changed' <<<\"\$out\""
+git checkout -q .claude/proof.json
+node -e 'const f=".claude/proof.json",j=require(process.cwd()+"/"+f);j.checks.find(c=>c.name==="test").skipWhen=["src/**/*.tsx"];require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
+out=$(stop s1 p9g)
+expect "a new skipWhen over code files is caught" "grep -q 'per-reply run now skips src/\\*\\*/\\*.tsx' <<<\"\$out\""
+git checkout -q .claude/proof.json
+node -e 'const f=".claude/proof.json",j=require(process.cwd()+"/"+f);const c=j.checks.find(c=>c.name==="test");c.skipWhen=["docs/**/*.md"];c.background=true;require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
+out=$(stop s1 p9h)
+expect "skipping prose, or running in the background: not asked about" "! grep -q 'check definitions' <<<\"\$out\""
 git checkout -q .claude/proof.json
 echo '{"disableAllHooks":true}' > .claude/settings.json; out=$(stop s1 p9f)
 expect "creating .claude/settings.json is caught" "grep -q 'changed: .claude/settings.json' <<<\"\$out\""

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mailbox directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Mailbox (A7): three layout directions in the locked v2 "Pulse" style (tokens copied from mockup/v2/app.html).
+   Data: this very build — a supervisor and three subagent lanes, 30 min budgets. */
+:root, [data-theme="light"] {
+  --background: #fafafa; --card: #ffffff; --foreground: #09090b; --muted: #f4f4f5; --muted-foreground: #63636b;
+  --border: #e4e4e7; --subtle: #a1a1aa; --grid: #e4e4e7; --track: #f1f1f3;
+  --run: #16a34a; --run-ink: #15803d; --run-soft: #f0fdf4; --run-line: #bbf7d0;
+  --you: #ea580c; --you-ink: #c2410c; --you-soft: #fff7ed; --you-line: #fed7aa;
+  --warn: #d97706; --warn-ink: #b45309; --warn-soft: #fffbeb; --warn-line: #fde68a;
+  --c-work: #2563eb; --c-work-ink: #1d4ed8; --c-check: #c026d3; --c-cmd: #0891b2; --c-wait: #d4d4d8;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .05); --glow-run: rgb(22 163 74 / .06);
+}
+[data-theme="dark"] {
+  --background: #09090b; --card: #111113; --foreground: #fafafa; --muted: #1c1c1f; --muted-foreground: #a1a1aa;
+  --border: #27272a; --subtle: #71717a; --grid: #232326; --track: #1f1f23;
+  --run: #22c55e; --run-ink: #4ade80; --run-soft: #052e16; --run-line: #14532d;
+  --you: #f97316; --you-ink: #fb923c; --you-soft: #2a1306; --you-line: #7c2d12;
+  --warn: #f59e0b; --warn-ink: #fbbf24; --warn-soft: #1f1606; --warn-line: #713f12;
+  --c-work: #3b82f6; --c-work-ink: #60a5fa; --c-check: #d946ef; --c-cmd: #0891b2; --c-wait: #3f3f46;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .4); --glow-run: rgb(34 197 94 / .07);
+}
+:root {
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs: 13.5px; --fs-lg: 20px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
+  --radius: 10px; --radius-sm: 6px; --dur: 200ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font); font-size: var(--fs); padding: 32px 16px 80px; -webkit-font-smoothing: antialiased; }
+.page { max-width: 1240px; margin: 0 auto; display: grid; gap: 48px; }
+.intro { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.intro h1 { font-size: var(--fs-lg); font-weight: 600; }
+.intro p { color: var(--muted-foreground); margin-top: 4px; }
+.toggle { font: inherit; font-size: var(--fs-sm); padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer; }
+.label { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.label b { font-size: 15px; } .label span { color: var(--muted-foreground); font-size: var(--fs-sm); }
+.frame { width: 1200px; max-width: 100%; overflow-x: auto; background: var(--background); border: 1px solid var(--border); border-radius: 14px; padding: var(--s5); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-xs); min-width: 0; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--muted-foreground); }
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; border: 1px solid var(--border); white-space: nowrap; }
+.badge.run { background: var(--run-soft); border-color: var(--run-line); color: var(--run-ink); }
+.badge.you { background: var(--you-soft); border-color: var(--you-line); color: var(--you-ink); }
+.badge.warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn-ink); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.k { font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; }
+.k-dispatch { color: var(--c-work-ink); background: color-mix(in srgb, var(--c-work) 14%, transparent); }
+.k-progress { color: var(--muted-foreground); background: var(--muted); }
+.k-nudge { color: var(--warn-ink); background: var(--warn-soft); }
+.k-report { color: var(--run-ink); background: var(--run-soft); }
+.k-merge { color: var(--c-check); background: color-mix(in srgb, var(--c-check) 14%, transparent); }
+.head { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s4); }
+.head h2 { font-size: 15px; font-weight: 600; }
+.ring { --p: 0; --c: var(--run); width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(closest-side, var(--card) 76%, transparent 78%), conic-gradient(var(--c) calc(var(--p) * 1%), var(--track) 0); }
+.ring.over { --c: var(--warn); } .ring.done { --c: var(--run); --p: 100; }
+
+/* A — Conversation */
+.a { display: grid; grid-template-columns: 280px 1fr; gap: var(--s4); }
+.units { padding: var(--s3); display: grid; gap: 6px; align-content: start; }
+.unit { display: flex; gap: var(--s3); align-items: center; padding: 10px; border-radius: 8px; border: 1px solid transparent; }
+.unit.sel { background: var(--muted); border-color: var(--border); }
+.unit .t { font-weight: 500; } .unit .s { font-size: var(--fs-xs); color: var(--muted-foreground); margin-top: 2px; }
+.thread { padding: var(--s5); display: grid; gap: var(--s3); }
+.msg { max-width: 72%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); }
+.msg.me { justify-self: end; background: var(--muted); }
+.msg .meta { display: flex; gap: 8px; align-items: center; font-size: var(--fs-xs); color: var(--muted-foreground); margin-bottom: 6px; }
+.msg p { line-height: 1.5; }
+.msg.nudge { border-color: var(--warn-line); }
+
+/* B — Lanes */
+.b { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); }
+.lane { padding: var(--s4); display: grid; gap: var(--s3); align-content: start; }
+.lane-top { display: flex; gap: var(--s3); align-items: center; }
+.bar { height: 8px; border-radius: 4px; background: var(--track); position: relative; overflow: visible; }
+.bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--run); }
+.bar.over i { background: var(--warn); }
+.bar .cap { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--foreground); opacity: .5; }
+.note { padding: 10px; border-radius: 8px; background: var(--muted); display: grid; gap: 4px; }
+.note .meta { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--muted-foreground); }
+
+/* C — Timeline */
+.c { display: grid; gap: var(--s4); }
+.gantt { padding: var(--s4) var(--s5); }
+.axis, .row { display: grid; grid-template-columns: 200px 1fr 90px; align-items: center; gap: var(--s3); }
+.axis { color: var(--muted-foreground); font-size: var(--fs-xs); margin-bottom: 8px; }
+.ticks { display: flex; justify-content: space-between; }
+.row { height: 44px; border-top: 1px solid var(--grid); }
+.track { position: relative; height: 14px; }
+.track .span { position: absolute; top: 3px; height: 8px; border-radius: 4px; background: var(--run); opacity: .9; }
+.track .span.over { background: linear-gradient(90deg, var(--run) 0 var(--cut), var(--warn) var(--cut)); }
+.track .budget { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--subtle); }
+.track .m { position: absolute; top: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2px solid var(--card); }
+.track .m.sel { outline: 2px solid var(--foreground); outline-offset: 1px; }
+.detail { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.detail .card { padding: var(--s4); display: grid; gap: var(--s3); align-content: start; }
+.line { display: grid; grid-template-columns: 54px 78px 1fr; gap: var(--s3); align-items: start; padding: 8px 0; border-top: 1px solid var(--grid); }
+.line:first-of-type { border-top: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <div>
+      <h1 data-testid="title">Mailbox: three layouts</h1>
+      <p data-testid="subtitle">Same data in each: the supervisor and three subagent lanes of this build, 30 min budgets. Pick one; it gets every state next.</p>
+    </div>
+    <button class="toggle" data-testid="theme-toggle" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Light / dark</button>
+  </div>
+
+  <!-- ========================= A — Conversation ========================= -->
+  <section>
+    <div class="label"><b data-testid="a-label">A · Conversation</b><span data-testid="a-desc">Units on the left with their time rings; the selected unit's thread reads like a chat.</span></div>
+    <div class="frame" data-screen="mailbox-a">
+      <div class="head"><h2 data-testid="a-task">proof 1.0 · A2–A6</h2><span class="badge run" data-testid="a-state"><span class="dot" style="background:var(--run)"></span>3 units · 1 merged</span><span class="muted mono" data-testid="a-elapsed">34m</span></div>
+      <div class="a">
+        <div class="card units">
+          <div class="unit" data-testid="a-unit-1"><div class="ring done"></div><div><div class="t">A6 · merge gate</div><div class="s">merged · 18m of 30m</div></div></div>
+          <div class="unit sel" data-testid="a-unit-2"><div class="ring over" style="--p:100"></div><div><div class="t">A4+A5 · mail &amp; time</div><div class="s" style="color:var(--warn-ink)">34m of 30m · nudged</div></div></div>
+          <div class="unit" data-testid="a-unit-3"><div class="ring" style="--p:73"></div><div><div class="t">A2+A3 · supervisor mode</div><div class="s">22m of 30m</div></div></div>
+        </div>
+        <div class="card thread">
+          <div class="msg me" data-testid="a-msg-1"><div class="meta"><span class="k k-dispatch">dispatch</span>supervisor · 14:02</div><p>Build A4 and A5 in proof-a45: mail reaches a subagent at its next tool call; the supervisor sees elapsed vs budget. Tests first. Don't commit.</p></div>
+          <div class="msg" data-testid="a-msg-2"><div class="meta"><span class="k k-progress">progress</span>A4+A5 · 14:18</div><p>mail-hook.sh red: "injected once" fails, nothing injected yet. Writing mailhook.mjs.</p></div>
+          <div class="msg nudge me" data-testid="a-msg-3"><div class="meta"><span class="k k-nudge">nudge</span>proof · 14:32 · auto</div><p>Budget passed (32m of 30m). Report where you are, or what's blocking.</p></div>
+          <div class="msg" data-testid="a-msg-4"><div class="meta"><span class="k k-progress">progress</span>A4+A5 · 14:33</div><p>Mail injects once. The nudge throttle still sends twice; about 5 more minutes.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= B — Lanes ========================= -->
+  <section>
+    <div class="label"><b data-testid="b-label">B · Lanes</b><span data-testid="b-desc">One column per unit, like GitHub Actions jobs: budget bar on top, its messages below, newest last.</span></div>
+    <div class="frame" data-screen="mailbox-b">
+      <div class="head"><h2 data-testid="b-task">proof 1.0 · A2–A6</h2><span class="badge run" data-testid="b-state"><span class="dot" style="background:var(--run)"></span>3 units · 1 merged</span><span class="muted mono" data-testid="b-elapsed">34m</span></div>
+      <div class="b">
+        <div class="card lane" data-testid="b-lane-1">
+          <div class="lane-top"><b>A2+A3 · supervisor mode</b><span class="badge run" style="margin-left:auto">working</span></div>
+          <div class="bar"><i style="width:73%"></i><span class="cap" style="left:100%"></span></div>
+          <div class="muted mono">22m of 30m</div>
+          <div class="note"><div class="meta"><span class="k k-dispatch">dispatch</span><span>14:02</span></div>Supervisor mode rules and a SubagentStop gate, in proof-a23.</div>
+          <div class="note"><div class="meta"><span class="k k-progress">progress</span><span>14:15</span></div>supervisor.sh 6/6 green. Starting SubagentStop.</div>
+        </div>
+        <div class="card lane" data-testid="b-lane-2" style="border-color:var(--warn-line)">
+          <div class="lane-top"><b>A4+A5 · mail &amp; time</b><span class="badge warn" style="margin-left:auto">over budget</span></div>
+          <div class="bar over"><i style="width:100%"></i><span class="cap" style="left:88%"></span></div>
+          <div class="mono" style="color:var(--warn-ink)">34m of 30m</div>
+          <div class="note"><div class="meta"><span class="k k-dispatch">dispatch</span><span>14:02</span></div>Mail at the next tool call; elapsed vs budget for the supervisor.</div>
+          <div class="note"><div class="meta"><span class="k k-nudge">nudge · auto</span><span>14:32</span></div>Budget passed. Report where you are.</div>
+          <div class="note"><div class="meta"><span class="k k-progress">progress</span><span>14:33</span></div>Throttle sends twice; ~5 min.</div>
+        </div>
+        <div class="card lane" data-testid="b-lane-3">
+          <div class="lane-top"><b>A6 · merge gate</b><span class="badge run" style="margin-left:auto">merged</span></div>
+          <div class="bar"><i style="width:60%"></i><span class="cap" style="left:100%"></span></div>
+          <div class="muted mono">18m of 30m</div>
+          <div class="note"><div class="meta"><span class="k k-report">report</span><span>14:20</span></div>gate-merge.sh 7/7. Plain merges of agent branches refused.</div>
+          <div class="note"><div class="meta"><span class="k k-merge">merge</span><span>14:21</span></div>Merged. Full checks passed in 6m 40s.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= C — Timeline ========================= -->
+  <section>
+    <div class="label"><b data-testid="c-label">C · Timeline</b><span data-testid="c-desc">A Gantt of units against their budget line; each message is a dot. Click one to read its thread below.</span></div>
+    <div class="frame" data-screen="mailbox-c">
+      <div class="head"><h2 data-testid="c-task">proof 1.0 · A2–A6</h2><span class="badge run" data-testid="c-state"><span class="dot" style="background:var(--run)"></span>3 units · 1 merged</span><span class="muted mono" data-testid="c-elapsed">34m</span></div>
+      <div class="c">
+        <div class="card gantt">
+          <div class="axis"><span></span><div class="ticks mono"><span>14:00</span><span>14:10</span><span>14:20</span><span>14:30</span><span>14:40</span></div><span></span></div>
+          <div class="row" data-testid="c-row-1"><b>A2+A3 · supervisor</b>
+            <div class="track"><span class="span" style="left:5%;width:55%"></span><span class="budget" style="left:80%"></span>
+              <span class="m" style="left:5%;background:var(--c-work)"></span><span class="m" style="left:37%;background:var(--subtle)"></span></div>
+            <span class="mono muted">22m / 30m</span></div>
+          <div class="row" data-testid="c-row-2"><b>A4+A5 · mail &amp; time</b>
+            <div class="track"><span class="span over" style="left:5%;width:83%;--cut:90%"></span><span class="budget" style="left:80%"></span>
+              <span class="m" style="left:5%;background:var(--c-work)"></span><span class="m" style="left:45%;background:var(--subtle)"></span><span class="m sel" style="left:80%;background:var(--warn)"></span><span class="m" style="left:83%;background:var(--subtle)"></span></div>
+            <span class="mono" style="color:var(--warn-ink)">34m / 30m</span></div>
+          <div class="row" data-testid="c-row-3"><b>A6 · merge gate</b>
+            <div class="track"><span class="span" style="left:5%;width:47%"></span><span class="budget" style="left:80%"></span>
+              <span class="m" style="left:5%;background:var(--c-work)"></span><span class="m" style="left:50%;background:var(--run)"></span><span class="m" style="left:52%;background:var(--c-check)"></span></div>
+            <span class="mono muted">merged</span></div>
+        </div>
+        <div class="detail">
+          <div class="card" data-testid="c-thread">
+            <div class="lane-top"><b>A4+A5 · mail &amp; time</b><span class="badge warn" style="margin-left:auto">over budget</span></div>
+            <div class="line"><span class="mono muted">14:02</span><span class="k k-dispatch">dispatch</span><span>Mail at the next tool call; elapsed vs budget for the supervisor.</span></div>
+            <div class="line"><span class="mono muted">14:18</span><span class="k k-progress">progress</span><span>Red: nothing injected yet.</span></div>
+            <div class="line"><span class="mono muted">14:32</span><span class="k k-nudge">nudge</span><span>Budget passed (32m of 30m). Report where you are.</span></div>
+            <div class="line"><span class="mono muted">14:33</span><span class="k k-progress">progress</span><span>Throttle sends twice; ~5 min.</span></div>
+          </div>
+          <div class="card" data-testid="c-legend">
+            <b>Reading it</b>
+            <div class="muted">Bar: time spent; it turns amber past the dashed budget line. Dots: <span class="k k-dispatch">dispatch</span> <span class="k k-progress">progress</span> <span class="k k-nudge">nudge</span> <span class="k k-report">report</span> <span class="k k-merge">merge</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "_note": "Captured from a real isolation:\"worktree\" background subagent (Claude Code 2.1.284, 2026-12-07); paths and ids replaced by placeholders, the message shortened. tests/gate-subagent.sh fills in __CWD__ and __AGENT_ID__.",
+  "session_id": "__SESSION__",
+  "transcript_path": "__HOME__/.claude/projects/__PROJECT__/__SESSION__.jsonl",
+  "cwd": "__CWD__",
+  "scratchpad_dir": "__TMP__/scratchpad",
+  "prompt_id": "__PROMPT__",
+  "permission_mode": "bypassPermissions",
+  "agent_id": "__AGENT_ID__",
+  "agent_type": "general-purpose",
+  "effort": {
+    "level": "low"
+  },
+  "hook_event_name": "SubagentStop",
+  "stop_hook_active": false,
+  "agent_transcript_path": "__HOME__/.claude/projects/__PROJECT__/__SESSION__/subagents/agent-__AGENT_ID__.jsonl",
+  "last_assistant_message": "The titleCase unit is finished.",
+  "background_tasks": [
+    {
+      "id": "other0",
+      "type": "subagent",
+      "status": "running",
+      "description": "Build slugify unit",
+      "agent_type": "general-purpose"
+    },
+    {
+      "id": "__AGENT_ID__",
+      "type": "subagent",
+      "status": "running",
+      "description": "Build titleCase unit",
+      "agent_type": "general-purpose"
+    }
+  ],
+  "session_crons": []
+}

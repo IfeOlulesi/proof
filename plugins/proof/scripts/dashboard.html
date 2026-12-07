@@ -23,7 +23,7 @@
   color-scheme: light;
   --background: #fafafa; --card: #ffffff; --foreground: #09090b; --muted: #f4f4f5; --muted-foreground: #63636b;
   --border: #e4e4e7; --input: #e4e4e7; --secondary: #f4f4f5; --subtle: #a1a1aa; --grid: #e4e4e7; --track: #f1f1f3;
-  --overlay: rgb(9 9 11 / .35);
+  --overlay: rgb(9 9 11 / .35); --rail: #f4f4f5;
   /* state */
   --brand: #16a34a; --run: #16a34a; --run-ink: #15803d; --run-soft: #f0fdf4; --run-line: #bbf7d0;
   --you: #ea580c; --you-ink: #c2410c; --solid-you: #c2410c; --on-solid-you: #ffffff; --you-soft: #fff7ed; --you-line: #fed7aa;
@@ -38,7 +38,7 @@
   color-scheme: dark;
   --background: #09090b; --card: #111113; --foreground: #fafafa; --muted: #1c1c1f; --muted-foreground: #a1a1aa;
   --border: #27272a; --input: #27272a; --secondary: #27272a; --subtle: #71717a; --grid: #232326; --track: #1f1f23;
-  --overlay: rgb(0 0 0 / .6);
+  --overlay: rgb(0 0 0 / .6); --rail: #0c0c0e;
   --brand: #22c55e; --run: #22c55e; --run-ink: #4ade80; --run-soft: #052e16; --run-line: #14532d;
   --you: #f97316; --you-ink: #fb923c; --solid-you: #f97316; --on-solid-you: #1a0b04; --you-soft: #2a1306; --you-line: #7c2d12;
   --warn: #f59e0b; --warn-ink: #fbbf24; --warn-soft: #1f1606; --warn-line: #713f12;
@@ -53,7 +53,7 @@
   color-scheme: dark;
   --background: #09090b; --card: #111113; --foreground: #fafafa; --muted: #1c1c1f; --muted-foreground: #a1a1aa;
   --border: #27272a; --input: #27272a; --secondary: #27272a; --subtle: #71717a; --grid: #232326; --track: #1f1f23;
-  --overlay: rgb(0 0 0 / .6);
+  --overlay: rgb(0 0 0 / .6); --rail: #0c0c0e;
   --brand: #22c55e; --run: #22c55e; --run-ink: #4ade80; --run-soft: #052e16; --run-line: #14532d;
   --you: #f97316; --you-ink: #fb923c; --solid-you: #f97316; --on-solid-you: #1a0b04; --you-soft: #2a1306; --you-line: #7c2d12;
   --warn: #f59e0b; --warn-ink: #fbbf24; --warn-soft: #1f1606; --warn-line: #713f12;
@@ -101,16 +101,11 @@ input { font: inherit; color: inherit; background: none; border: 0; outline: 0; 
 .mf { color: var(--muted-foreground); }
 code, .mono { font-family: var(--mono); font-size: 12px; }
 
-/* ---------- top bar ---------- */
-.top { height: 56px; display: flex; align-items: center; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; position: relative; z-index: 2; background: var(--background); }
+/* ---------- rail logo ---------- */
 .logo { font: 700 19px var(--font); letter-spacing: -.04em; margin-right: 18px; display: flex; align-items: center; }
 .logo i { font-style: normal; color: var(--brand); }
 .logo.off i { color: var(--muted-foreground); }
 .logo:not(.off) i { animation: brand var(--pulse) var(--ease) infinite; }
-.stab { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--radius-md); font-size: var(--fs); font-weight: 500; color: var(--muted-foreground); max-width: 230px; white-space: nowrap; transition: background var(--dur-fast) var(--ease); }
-.stab .t { overflow: hidden; text-overflow: ellipsis; }
-.stab:hover { background: var(--muted); color: var(--foreground); }
-.stab.on { background: var(--secondary); color: var(--foreground); }
 .spacer { margin-left: auto; }
 .sep { width: 1px; height: 20px; background: var(--border); margin: 0 8px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--run); flex-shrink: 0; display: inline-block; }
@@ -148,10 +143,10 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .alert.grey svg.ic { color: var(--muted-foreground); }
 
 /* ---------- layout ---------- */
-.main { flex: 1; min-height: 0; padding: 20px 24px 0; display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
-.main.dim > :not(.foot-bar) { opacity: .55; filter: saturate(.6); }
+.main { flex: 1; min-height: 0; padding: 24px 32px 24px; display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+.main.dim > * { opacity: .55; filter: saturate(.6); }
 .head { display: flex; align-items: center; gap: 12px; min-height: 32px; }
-.head h1 { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.head h1 { font-size: 15px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
 .head .meta { color: var(--muted-foreground); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .head .r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .crumb { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 13px; }
@@ -244,19 +239,14 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tleg i { width: 8px; height: 8px; border-radius: 50%; }
 svg text { font-family: var(--font); }
 
-/* footer drawer bar */
-/* A short window scrolls the page instead of squeezing the bottom row until its contents spill out; the footer stays
-   pinned. Desktop only: below 1025px the page is one scrolling column already. */
+/* A short window scrolls the page instead of squeezing the bottom row until its contents spill out. Desktop only:
+   below 1025px the page is one scrolling column already. */
 @media (min-width: 1025px) {
   .main { overflow-y: auto; }
+  .graph-wrap { overflow-x: auto; }
   .main > * { flex-shrink: 0; }
   .main > .fill { flex: 1 0 300px !important; }
-  .foot-bar { position: sticky; bottom: 0; z-index: 1; }
 }
-.foot-bar { height: 46px; margin: auto -24px 0; padding: 0 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted-foreground); flex-shrink: 0; background: var(--background); }
-.foot-bar .btn { color: var(--muted-foreground); }
-.foot-bar .btn.on { background: var(--muted); color: var(--foreground); }
-.foot-bar .r { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
 /* sheet (drawer) */
 .scrim { position: absolute; inset: 0; background: var(--overlay); z-index: 3; }
@@ -301,16 +291,16 @@ svg text { font-family: var(--font); }
 .rstat .k { color: var(--muted-foreground); white-space: nowrap; }
 .rstat .v { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rstat .catbar { width: 44px; height: 6px; }
-/* tight: when a banner takes height (memory warning), the card loses ~36px and keeps every piece */
+/* tight: when the replay strip takes height, the card loses ~36px and keeps every piece */
 .recap.tight { gap: 7px; padding: 14px 18px; } .recap.tight .hero .n { font-size: 28px; } .recap.tight .rbars { height: 34px; } .recap.tight .rbars-axis { margin-top: 3px; } .recap.tight .rstat { height: 28px; }
-/* tighter: two banners (replay and memory): the weekly bars give way so every number stays in view */
+/* tighter: the weekly bars give way so every number stays in view */
 .recap.tighter .rbars, .recap.tighter .rbars-axis { display: none; }
 .cmd .cf { display: flex; align-items: center; gap: 14px; height: 40px; padding: 0 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
 .cmd .cf span { display: inline-flex; align-items: center; gap: 6px; }
 
 /* skeleton, empty */
 .sk { background: var(--muted); border-radius: var(--radius-md); animation: skp 1.6s var(--ease) infinite; }
-.center { position: absolute; inset: 56px 0 0; display: grid; place-items: center; z-index: 2; }
+.center { position: absolute; inset: 0 0 0 248px; display: grid; place-items: center; z-index: 2; }
 .empty { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 460px; }
 .empty .eic { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: grid; place-items: center; color: var(--muted-foreground); box-shadow: var(--shadow-xs); margin-bottom: 6px; }
 .empty h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
@@ -335,21 +325,183 @@ svg text { font-family: var(--font); }
 .tree-row .tree-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tree-row .desc { min-width: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ======================================================================================================
+   The shell (mockup/v3/home.html, direction A): a rail on the left (nav and every session, one line each) and the
+   page on the right. Overview is the page the dashboard opens on; Mailbox and Memory cover every session; a session
+   opens its detail, with Activity · Mailbox · Timeline · Where the time went · Log as tabs. No banners: what needs
+   you is a chip in the page header (orange), memory past the warning line is an amber chip with ✕.
+   ====================================================================================================== */
+.app.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+.app.shell > .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; position: relative; }
+.rail { background: var(--rail); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; min-height: 0; height: 100%; position: relative; z-index: 2; font-size: 13.5px; }
+.rail .logo { margin: 0; padding: 2px 10px; height: 28px; }
+.rnav { display: grid; gap: 2px; }
+.rnav button { height: 32px; padding: 0 10px; border-radius: var(--radius-md); font-weight: 500; color: var(--muted-foreground); display: flex; align-items: center; gap: 8px; text-align: left; transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.rnav button:hover, .rnav button.on { background: var(--muted); color: var(--foreground); }
+.rnav .k { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--muted-foreground); }
+.cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; background: var(--muted); color: var(--muted-foreground); border: 1px solid var(--border); }
+.cnt.you { background: var(--solid-you); border-color: var(--solid-you); color: var(--on-solid-you); }
+.rsec { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); padding: 0 10px; display: flex; justify-content: space-between; }
+.slist { display: flex; flex-direction: column; gap: 1px; min-height: 0; overflow-y: auto; flex: 1; }
+.srow { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 10px; align-items: center; height: 34px; padding: 0 10px; border-radius: var(--radius-md); text-align: left; flex-shrink: 0; transition: background var(--dur-fast) var(--ease); }
+.srow:hover, .srow.on { background: var(--muted); }
+.srow .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 13px; }
+.srow .m { font-size: 11px; color: var(--muted-foreground); }
+.srow .yb { width: 18px; height: 18px; border-radius: 5px; background: var(--solid-you); color: var(--on-solid-you); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.rmore { height: 30px; padding: 0 10px; font-size: 12.5px; color: var(--muted-foreground); text-align: left; border-radius: var(--radius-md); flex-shrink: 0; }
+.rmore:hover { background: var(--muted); color: var(--foreground); }
+.rfoot { border-top: 1px solid var(--border); padding: 12px 10px 0; display: grid; gap: 6px; }
+.memline { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted-foreground); width: 100%; }
+.memline b { font-weight: 500; font-variant-numeric: tabular-nums; } .memline b.hi { color: var(--warn-ink); }
+.membar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; } .membar i { display: block; height: 100%; background: var(--subtle); } .membar.hi i { background: var(--warn); }
+.rf2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted-foreground); }
+.rf2 .btn.icon { width: 28px; height: 28px; }
+.content > .alert { padding: 8px 32px; gap: 10px; } .content > .alert .ad { font-size: 12px; } .content > .alert svg.ic, .content > .alert > span > svg { width: 14px; height: 14px; }
+
+.chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--border); color: var(--muted-foreground); white-space: nowrap; transition: filter var(--dur-fast) var(--ease); }
+.chip:hover { filter: brightness(1.08); }
+.chip.you { border-color: var(--you-line); color: var(--you-ink); background: var(--you-soft); }
+.chip.warn { border-color: var(--warn-line); color: var(--warn-ink); background: var(--warn-soft); }
+.chip .cd { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip-x { height: 28px; width: 24px; margin-left: -6px; color: var(--warn-ink); display: inline-grid; place-items: center; border-radius: 6px; }
+.chip-x:hover { background: var(--warn-soft); }
+
+.ovk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ovk > .card { padding: 16px; display: flex; flex-direction: column; gap: 4px; height: 100px; }
+.ovk .v { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.ovk .l { font-size: 11.5px; color: var(--muted-foreground); }
+.abars { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: 6px; }
+.abars i { flex: 1; background: var(--c-work); border-radius: 2px; min-height: 2px; opacity: .85; }
+.abars i.z { background: var(--track); opacity: 1; }
+.stbl { display: grid; overflow: hidden; }
+.str { display: grid; grid-template-columns: minmax(0, 2.3fr) 104px minmax(0, 1.4fr) 92px 72px 130px; gap: 16px; align-items: center; min-height: 52px; padding: 6px 16px; border-top: 1px solid var(--border); width: 100%; text-align: left; transition: background var(--dur-fast) var(--ease); }
+button.str:hover { background: var(--muted); }
+.str.th { min-height: 36px; border-top: 0; font-size: 11.5px; color: var(--muted-foreground); }
+.str .nm { display: grid; grid-template-columns: 8px minmax(0, 1fr); column-gap: 10px; align-items: center; min-width: 0; }
+.str .nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.str .nm small { grid-column: 2; font-size: 11px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.str .sub { font-size: 11.5px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.str .sub.bad { color: var(--bad-ink); }
+.str .badge { justify-self: start; }
+.mini { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; } .mini i { display: block; height: 100%; background: var(--run); }
+.fprog { display: grid; gap: 4px; min-width: 0; } .fprog > span:last-child { font-size: 11px; color: var(--muted-foreground); white-space: nowrap; }
+
+.crumb button { height: 28px; padding: 0 4px; border-radius: var(--radius-sm); color: var(--muted-foreground); font-weight: 500; font-size: 15px; }
+.crumb button:hover { color: var(--foreground); }
+.crumb + h1 { margin-left: -4px; }
+.dtabs { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--border); min-height: 37px; }
+.dtabs > button { height: 36px; padding: 0 12px; font-size: 12.5px; font-weight: 500; color: var(--muted-foreground); border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: color var(--dur-fast) var(--ease); }
+.dtabs > button:hover { color: var(--foreground); }
+.dtabs > button.on { color: var(--foreground); border-bottom-color: var(--foreground); }
+.dtabs .kbd { height: 18px; min-width: 18px; font-size: 10.5px; }
+.dtabs .r { margin-left: auto; }
+.pane { display: flex; flex-direction: column; gap: 16px; min-height: 420px; }
+.mgroup { display: grid; gap: 12px; }
+.ghead { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ghead b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ghead .mf { white-space: nowrap; }
+.ghead .open { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border-radius: var(--radius-sm); font-size: 12.5px; color: var(--muted-foreground); white-space: nowrap; }
+.ghead .open:hover { background: var(--muted); color: var(--foreground); }
+.mpage { display: grid; gap: 28px; align-content: start; }
+@media (max-width: 1024px) {
+  .app.shell { display: flex; flex-direction: column; }
+  .app.shell > .content { height: auto; }
+  .rail { height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+  .slist { max-height: 210px; flex: none; }
+  .center { inset: 0; }
+  .ovk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .str { grid-template-columns: minmax(0, 1fr) auto; }
+  .str > :nth-child(n+3) { display: none; }
+  .dtabs { overflow-x: auto; }
+  .ghead { flex-wrap: wrap; }
+}
+
+/* The Mailbox tab (mockup/v3/mailbox.html): a task's units as Lanes (a column per unit) or a Conversation (unit list +
+   thread). Colour only for state: green working or done, amber over budget, red a blocked merge, orange only for the
+   "needs you" badge and the button that acts on it. Prefixed under .mbx so nothing leaks into the other views. */
+.mbx { display: grid; gap: var(--s4); align-content: start; padding-bottom: var(--s4); }
+.mbx .bar-top { display: flex; align-items: center; gap: var(--s3); min-height: 36px; }
+.mbx .bar-top h2 { font-size: 15px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mbx .badge.idle { background: var(--muted); color: var(--muted-foreground); }
+.mbx .badge .dot { width: 6px; height: 6px; }
+.mbx .seg, .head .seg { margin-left: auto; display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--radius-md); background: var(--muted); border: 1px solid var(--border); flex-shrink: 0; }
+.mbx .seg button, .head .seg button { height: 28px; min-width: 104px; padding: 0 12px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--muted-foreground); transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.mbx .seg button:hover, .head .seg button:hover { color: var(--foreground); }
+.mbx .seg button[aria-pressed="true"], .head .seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-xs); }
+.mbx button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.mbx .mk { font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+.mbx .mk-dispatch { color: var(--c-work); background: color-mix(in srgb, var(--c-work) 14%, transparent); }
+.mbx .mk-progress, .mbx .mk-note { color: var(--muted-foreground); background: var(--muted); }
+.mbx .mk-nudge { color: var(--warn-ink); background: var(--warn-soft); }
+.mbx .mk-report { color: var(--run-ink); background: var(--run-soft); }
+.mbx .mk-merge { color: var(--c-check); background: color-mix(in srgb, var(--c-check) 14%, transparent); }
+.mbx .mk-blocked { color: var(--bad-ink); background: var(--bad-soft); }
+.mbx .budget { height: 8px; border-radius: 4px; background: var(--track); position: relative; }
+.mbx .budget i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--run); }
+.mbx .budget.over i { background: var(--warn); } .mbx .budget.idle i { background: var(--subtle); } .mbx .budget.blocked i { background: var(--bad); }
+.mbx .budget .cap { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--muted-foreground); }
+.mbx .mring { --p: 0; --c: var(--run); --hole: var(--card); width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(closest-side, var(--hole) 76%, transparent 78%), conic-gradient(var(--c) calc(var(--p) * 1%), var(--track) 0); }
+.mbx .mring.over { --c: var(--warn); } .mbx .mring.blocked { --c: var(--bad); } .mbx .mring.idle { --c: var(--subtle); }
+.mbx .unit.sel .mring { --hole: var(--muted); }
+.mbx .lanes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(360px, 1fr); gap: var(--s4); overflow-x: auto; padding-bottom: 4px; align-items: start; }
+.mbx .lane { padding: var(--s4); display: grid; gap: var(--s3); align-content: start; }
+.mbx .lane.over { border-color: var(--warn-line); } .mbx .lane.blocked { border-color: var(--bad-line); }
+.mbx .lane-top { display: flex; gap: var(--s3); align-items: center; min-width: 0; }
+.mbx .lane-top b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mbx .lane-top .badge { margin-left: auto; }
+.mbx .where { display: flex; justify-content: space-between; gap: var(--s3); }
+.mbx .over-ink { color: var(--warn-ink); }
+.mbx .note { padding: 10px 12px; border-radius: var(--radius-md); background: var(--muted); display: grid; gap: 6px; min-width: 0; }
+.mbx .note .meta, .mbx .msg .meta { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); font-size: var(--fs-xs); color: var(--muted-foreground); }
+.mbx .msg .meta { justify-content: flex-start; }
+.mbx .note p, .mbx .msg p { line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.mbx .clamp p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mbx .more { justify-self: start; min-height: 44px; padding: 0 2px; font-size: var(--fs-sm); font-weight: 500; color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.mbx .earlier { min-height: 44px; border-radius: var(--radius-md); border: 1px dashed var(--border); font-size: var(--fs-sm); color: var(--muted-foreground); }
+.mbx .earlier:hover { color: var(--foreground); border-color: var(--subtle); }
+.mbx .convo { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--s4); min-height: 560px; }
+.mbx .units { padding: var(--s2); display: grid; gap: 4px; align-content: start; }
+.mbx .unit { display: flex; gap: var(--s3); align-items: center; padding: 10px; min-height: 56px; border-radius: var(--radius-md); border: 1px solid transparent; text-align: left; width: 100%; transition: background var(--dur-fast) var(--ease); }
+.mbx .unit:hover { background: var(--muted); }
+.mbx .unit.sel { background: var(--muted); border-color: var(--border); }
+.mbx .unit .t { font-weight: 500; } .mbx .unit .s { display: block; font-size: var(--fs-xs); color: var(--muted-foreground); margin-top: 2px; }
+.mbx .unit .s.over { color: var(--warn-ink); } .mbx .unit .s.blocked { color: var(--bad-ink); }
+.mbx .thread { padding: var(--s5); display: grid; gap: var(--s3); align-content: start; min-width: 0; }
+.mbx .thread-head { display: flex; align-items: center; gap: var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--grid); }
+.mbx .thread-head b { font-weight: 600; }
+.mbx .thread-head .budget { width: 180px; margin-left: auto; }
+.mbx .msg { max-width: 72%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: grid; gap: 6px; justify-self: start; }
+.mbx .msg.out { justify-self: end; background: var(--muted); }
+.mbx .msg.nudge { border-color: var(--warn-line); } .mbx .msg.blocked { border-color: var(--bad-line); }
+.mbx .mb-empty { padding: 56px var(--s6); display: grid; gap: var(--s3); justify-items: center; text-align: center; }
+.mbx .mb-empty h3 { font-size: 15px; font-weight: 600; }
+.mbx .mb-empty p { max-width: 520px; color: var(--muted-foreground); line-height: 1.5; }
+.mbx .mb-empty code { padding: 2px 6px; border-radius: 4px; background: var(--muted); }
+.mbx .mb-alert { padding: var(--s4); display: flex; gap: var(--s3); align-items: center; border-color: var(--bad-line); background: var(--bad-soft); color: var(--bad-ink); }
+.mbx .mb-alert button { margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid var(--bad-line); background: var(--card); color: var(--foreground); font-weight: 500; flex-shrink: 0; }
+.mbx .you-cta { min-height: 44px; padding: 0 14px; border-radius: var(--radius-sm); background: var(--solid-you); color: var(--on-solid-you); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .mbx * { transition: none !important; } }
+@media (max-width: 1024px) {
+  .mbx .convo { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .mbx .lanes { grid-auto-columns: minmax(300px, 86vw); }
+  .mbx .bar-top { flex-wrap: wrap; }
+  .mbx .msg { max-width: 100%; }
+}
+
 /* Narrow screens (phones and small tablets): one column that scrolls, instead of squeezed or cut-off columns. The
    inline grid columns and heights are overridden with !important, which beats an inline style. Nothing here applies
    above 1024px, so the desktop layout is unchanged. */
 @media (max-width: 1024px) {
   body { overflow: auto; }
   .app { height: auto; min-height: 100%; }
-  .main { min-height: 0; padding: 16px 16px 0; }
-  .top { height: auto; overflow-x: auto; flex-wrap: nowrap; padding: 10px 16px; }
-  .top > * { flex-shrink: 0; }
+  .main { min-height: 0; padding: 16px; }
   .grid { grid-template-columns: minmax(0, 1fr) !important; height: auto !important; flex: none !important; }
   .grid.kpi4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .status, .status.wide { grid-template-columns: minmax(0, 1fr); }
   .answer { min-width: 0; }
   .cmd { width: min(620px, calc(100vw - 32px)); }
-  .foot-bar { margin: auto -16px 0; overflow-x: auto; }
   .card { min-width: 0; }
   .ch, .head { flex-wrap: wrap; }
   /* The run graph keeps its width and scrolls sideways; the padding keeps the nodes' edges inside the clip. */
@@ -416,6 +568,7 @@ svg text { font-family: var(--font); }
     moon: html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
     sun: html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
     warn: html`<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>`,
+    mail: html`<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="m2.5 4.5 5.5 4 5.5-4"/></svg>`,
     plug: html`<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8Z"/></svg>`,
     back: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>`,
     right: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>`,
@@ -482,41 +635,81 @@ svg text { font-family: var(--font); }
     return bits.join(' · ');
   }
 
-  // ---- the shell ------------------------------------------------------------------------------------------------------
-  const TAB_MAX = 4;
-  // Up to 4 tabs in feed order; the selected session always gets one (it takes the last slot). A session that needs
-  // you and has no tab shows on "+N more" instead.
-  function tabsFor(sessions, sel) {
-    const tabs = sessions.slice(0, TAB_MAX);
-    const keep = [sel].filter(Boolean);
-    for (const x of keep) {
-      if (tabs.includes(x)) continue;
-      for (let i = tabs.length - 1; i >= 0; i--) if (!keep.includes(tabs[i])) { tabs[i] = x; break; }
-    }
-    return tabs;
-  }
-
+  // ---- the shell (mockup/v3/home.html) -------------------------------------------------------------------------------
   // Tab dots: green and pulsing while Claude works, coral when it needs you, grey when stalled, hollow when idle.
   const dotOf = v => (NEEDS(v.status.state) ? 'you' : BUSY(v.status.state) ? 'live' : v.status.state === 'stalled' ? 'grey' : 'idle');
   const isDark = () => (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  // Where the nav goes. Each page clears what belongs to another (a session, its tab, an agent, the palette).
+  const GO = {
+    overview: { s: null, v: null, d: null, j: null, m: null, q: null, all: null, f: null },
+    mail: { s: null, v: 'mail', d: null, j: null, m: null, q: null, all: null, f: null },
+    memory: { s: null, v: 'memory', d: null, j: null, m: null, q: null, all: null, f: null },
+  };
+  const openSession = (x, patch) => ({ s: x.id, v: null, d: null, j: null, m: null, q: null, all: null, f: null, ...patch });
+  // A session needs you when it asked (approval, a question) or when one of its units is blocked or past its budget.
+  const mailNeeds = v => mailOf(v).needs;
+  const needsYou = v => NEEDS(v.status.state) || mailNeeds(v).length > 0;
+  const isWorking = v => (BUSY(v.status.state) || runningJobs(v).length > 0) && !NEEDS(v.status.state) && v.status.state !== 'stalled';
+  const rankOf = v => (needsYou(v) ? 0 : isWorking(v) ? 1 : 2);
+  // Needs you first, then working, then the rest in feed order: the rail, the table and the keys 1-9 all use it.
+  const ordered = sessions => sessions.map((x, i) => [x, i]).sort((a, b) => rankOf(a[0]) - rankOf(b[0]) || a[1] - b[1]).map(a => a[0]);
+  const dotOf2 = v => (needsYou(v) ? 'you' : dotOf(v));
+  // How long a session has run: to now while it is going, to its last event once it finished or went quiet.
+  const spanOf2 = (v, now) => dur((v.status.state === 'waiting' || v.status.state === 'stalled' ? v.last : now) - v.start);
+  const RAIL_MAX = 12;
 
-  function Top({ st, set, data, sel, live, noTabs }) {
-    const sessions = data && !noTabs ? data.sessions : [];
-    const tabs = tabsFor(sessions, sel);
-    const hidden = sessions.filter(x => !tabs.includes(x));
-    const hiddenNeeds = hidden.filter(x => NEEDS(x.status.state)).length;
-    const sys = data && data.machine && data.machine.system;
-    const hi = sys && sys.pct >= sys.warnPct;
+  function Rail({ st, set, data, live, updated, page, sel }) {
+    const [all, setAll] = useState(false);
+    const sessions = data ? ordered(data.sessions) : [], now = NOW();
+    const shown = all ? sessions : sessions.slice(0, RAIL_MAX), extra = sessions.length - RAIL_MAX;
+    const units = sessions.reduce((n, x) => n + mailNeeds(x).length, 0);
+    const sys = data && data.machine && data.machine.system, hi = sys && sys.pct >= sys.warnPct;
     const dark = isDark();
     const toggle = () => { const t = dark ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEME_KEY, t); } catch {} set({}); };
-    return html`<div class="top">
+    const nav = (k, label, key, more) => html`<button class=${page === k ? 'on' : ''} data-testid=${`nav-${k}`} aria-current=${page === k ? 'page' : null} onClick=${() => set(GO[k])}>${label}${more}<span class="k">${key}</span></button>`;
+    return html`<aside class="rail" data-testid="rail">
       <div class=${`logo ${live ? '' : 'off'}`} data-testid="logo" title=${live ? 'Live' : 'Not live'}>proof<i>.</i></div>
-      ${tabs.map((x, k) => html`<button class=${`stab ${x === sel ? 'on' : ''}`} data-testid=${`tab-${k + 1}`} aria-current=${x === sel} onClick=${() => set({ s: x.id, v: null, d: null, m: null })}><span class=${`dot ${dotOf(x)}`}></span><span class="t">${x.title}</span>${NEEDS(x.status.state) ? html`<span class="badge solid-you" style="height:20px">needs you</span>` : null}</button>`)}
-      ${hidden.length ? html`<button class=${`btn ghost ${st.m ? 'on' : ''}`} data-testid="more" aria-expanded=${!!st.m} onClick=${() => set({ m: st.m ? null : '1', q: null })}>+${hidden.length} more ${hiddenNeeds ? html`<span class="badge solid-you" style="height:20px">${hiddenNeeds} needs you</span>` : null}${I.chev}</button>` : null}
-      <span class="spacer"></span>
-      ${sys ? html`<button class="btn out" data-testid="mem-pill" aria-pressed=${st.v === 'memory'} onClick=${() => set({ v: 'memory', m: null })}><span>Memory</span><b class="num" style=${`color:${hi ? 'var(--warn-ink)' : 'var(--foreground)'}`}>${pct(sys.pct)}</b><${Spark} series=${data.machine.samples || []} w=${60} h=${16} color=${hi ? 'var(--warn)' : 'var(--c-think)'} /></button>` : null}
-      <span class="sep"></span>
-      <button class="btn ghost icon" aria-label="Switch theme" data-testid="theme" onClick=${toggle}>${dark ? I.sun : I.moon}</button>
+      <nav class="rnav" aria-label="Pages">
+        ${nav('overview', 'Overview', 'O')}
+        ${nav('mail', 'Mailbox', 'M', units ? html`<span class="cnt you" data-testid="nav-mail-count">${units}</span>` : null)}
+        ${sys ? nav('memory', 'Memory', 'Y') : null}
+      </nav>
+      <div class="rsec" data-testid="sec-sessions"><span>Sessions</span><span>${sessions.length}</span></div>
+      <div class="slist">${shown.map((x, i) => html`<button class=${`srow ${page === 'session' && x === sel ? 'on' : ''}`} data-testid=${`rail-${i + 1}`} title=${x.title} aria-current=${page === 'session' && x === sel ? 'page' : null} onClick=${() => set(openSession(x))}>
+          <span class=${`dot ${dotOf2(x)}`}></span><span class="t">${x.title}</span>${needsYou(x) ? html`<span class="yb" aria-label="needs you">!</span>` : html`<span class="m num">${spanOf2(x, now)}</span>`}</button>`)}
+        ${extra > 0 ? html`<button class="rmore" data-testid="rail-more" onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show ${extra} more`}</button>` : null}</div>
+      <div class="rfoot">
+        ${sys ? html`<button class="memline" data-testid="rail-mem" onClick=${() => set(GO.memory)}><span>Memory</span><b class=${hi ? 'hi' : ''}>${pct(sys.pct)}</b></button>
+          <div class=${`membar ${hi ? 'hi' : ''}`} data-testid="rail-membar"><i style=${`width:${Math.min(100, sys.pct)}%`}></i></div>` : null}
+        <div class="rf2"><span data-testid="rail-updated">${updated}</span><button class="btn ghost icon" aria-label="Switch theme" data-testid="theme" onClick=${toggle}>${dark ? I.sun : I.moon}</button></div>
+      </div>
+    </aside>`;
+  }
+
+  // What needs you now, in one session or all of them: sessions that asked, and units blocked or past their budget.
+  function needsList(sessions, mailOnly) {
+    return sessions.flatMap(x => [
+      ...(!mailOnly && NEEDS(x.status.state) ? [{ x, text: x.status.state === 'approval' ? `${x.title}: approve a command` : `${x.title} asked you` }] : []),
+      ...mailNeeds(x).map(u => ({ x, u, text: `${u.unit} ${u.state === 'over' ? 'over budget' : 'blocked'}` })),
+    ]);
+  }
+  // The memory chip's ✕ hides it at the level it showed (1 past the warning line, 2 past the ceiling) until memory gets
+  // worse; back under the warning line resets it, as does a reload.
+  let memHidden = 0;
+  const memLevel = s => (!s ? 0 : s.pct >= s.ceilingPct ? 2 : s.pct >= s.warnPct ? 1 : 0);
+  function Chips({ sessions, sys, set, scoped }) {
+    const list = needsList(sessions, scoped), lvl = scoped ? 0 : memLevel(sys);
+    if (!scoped && lvl === 0) memHidden = 0;
+    // One thing: open it (a unit: its session's Mailbox; a session: its page). Several: the Mailbox filtered to what
+    // needs you (#f=you): the blocked and over-budget units, and the sessions that asked.
+    const open = () => {
+      const n = list[0];
+      if (list.length > 1 && !scoped) return set({ ...GO.mail, f: 'you' });
+      set(openSession(n.x, n.u ? { v: 'mail' } : {}));
+    };
+    return html`<div class="chips">
+      ${list.length ? html`<button class="chip you" data-testid="chip-you" onClick=${open}><span class="cd"></span>${list.length > 1 ? `${list.length} need you` : list[0].text}</button>` : null}
+      ${lvl > memHidden ? html`<button class="chip warn" data-testid="chip-mem" onClick=${() => set(GO.memory)}>Memory ${pct(sys.pct)} · ${lvl > 1 ? 'at the ceiling' : 'runs wait'}</button><button class="chip-x" aria-label="Hide until memory gets worse" data-testid="chip-mem-x" onClick=${() => { memHidden = lvl; set({}); }}>${I.x}</button>` : null}
     </div>`;
   }
 
@@ -534,19 +727,6 @@ svg text { font-family: var(--font); }
       ${ceiling != null ? html`<line x1="0" x2=${w} y1=${Y(ceiling)} y2=${Y(ceiling)} stroke="var(--bad)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />` : null}
     </svg>`;
   }
-
-  function FootBar({ st, set, v, updated }) {
-    // Gate failures since the last pass. Not repeated when the status card already says the session needs you.
-    const lastPass = v ? (v.events.find(e => e.kind === 'gatePass') || { t: 0 }).t : 0;
-    const fails = !v || NEEDS(v.status.state) ? 0 : v.events.filter(e => e.kind === 'gateFail' && e.t > lastPass).length;
-    // The open sheet shows which drawer is up; these stay plain under it, as drawn.
-    const b = (k, key, label) => html`<button class="btn" data-testid=${`drawer-${k}`} aria-pressed=${st.d === k} onClick=${() => set({ d: st.d === k ? null : k, v: null })}><span class="kbd">${key}</span>${label}</button>`;
-    return html`<div class="foot-bar">
-      ${b('timeline', 'T', 'Timeline')}${b('time', 'W', 'Where the time went')}${b('log', 'L', 'Log')}
-      <div class="r">${fails ? html`<span class="badge bad" data-testid="foot-gate">${I.x} ${plural(fails, 'gate failure')}</span>` : null}<span data-testid="updated">${updated}</span></div>
-    </div>`;
-  }
-
 
   // File paths, specs and commands in a label read as code: "Editing src/api/orders.ts", "Running e2e tests · checkout.spec.ts › …".
   const shortPath = p => { const parts = String(p || '').split('/').filter(Boolean); return parts.length > 1 ? `~/…/${parts[parts.length - 1]}` : p || ''; };
@@ -643,16 +823,18 @@ svg text { font-family: var(--font); }
     const mainJob = v.now.find(n => n.type === 'main');
     const mainBadge = running.length ? `waiting on ${running.length}` : v.status.state === 'thinking' ? 'thinking' : shortStep(mainJob && mainJob.label) || 'idle';
     // Laid out at no less than 560px, so the nodes keep their width on a phone; the outer box scrolls sideways instead.
-    const mainW = 210, gateW = 124, EW = Math.max(W, 560), x = mainW + 64, gateX = EW - gateW, nodeW = gateX - 64 - x, gy = h / 2;
+    // Under 720px (the card beside the rail on a laptop) the main and gate nodes and the wires shrink, so agents get the room.
+    const compact = W < 720, mainW = compact ? 196 : 210, gateW = compact ? 116 : 124, gap = compact ? 40 : 64;
+    const EW = Math.max(W, 560), x = mainW + gap, gateX = EW - gateW, nodeW = gateX - gap - x, gy = h / 2;
     const nh = agents.length && h / agents.length > 38 ? 34 : 30, stepY = (h - nh) / Math.max(1, agents.length - 1);
     return html`<div ref=${ref} class="graph-wrap" style="margin-top:14px"><div style=${`position:relative;height:${h}px;width:${EW}px`}>${W ? html`
       <svg width=${EW} height=${h} style="position:absolute;inset:0;overflow:visible" data-testid="graph-wires">${agents.map((a, i) => {
         const y1 = i * stepY + nh / 2;
-        return html`<path d=${`M${mainW} ${gy} C ${mainW + 34} ${gy}, ${x - 34} ${y1}, ${x} ${y1}`} stroke=${a.run ? 'var(--run)' : 'var(--border)'} stroke-width=${a.run ? 1.8 : 1.5} fill="none" stroke-dasharray=${a.run ? '5 4' : null} class=${a.run ? 'flow' : null} /><path d=${`M${x + nodeW} ${y1} C ${x + nodeW + 34} ${y1}, ${gateX - 34} ${gy}, ${gateX} ${gy}`} stroke="var(--border)" stroke-width="1.5" fill="none" />`;
+        return html`<path d=${`M${mainW} ${gy} C ${mainW + gap / 2} ${gy}, ${x - gap / 2} ${y1}, ${x} ${y1}`} stroke=${a.run ? 'var(--run)' : 'var(--border)'} stroke-width=${a.run ? 1.8 : 1.5} fill="none" stroke-dasharray=${a.run ? '5 4' : null} class=${a.run ? 'flow' : null} /><path d=${`M${x + nodeW} ${y1} C ${x + nodeW + gap / 2} ${y1}, ${gateX - gap / 2} ${gy}, ${gateX} ${gy}`} stroke="var(--border)" stroke-width="1.5" fill="none" />`;
       })}</svg>
       <button class="jn root" style=${`left:0;top:${gy - 21}px;width:${mainW}px`} data-tip=${`<b>Main thread</b><br>${mainJob && mainJob.label && !running.length ? `${esc(mainJob.label)}<br>` : ''}<span class=m>orchestrates, talks to you · ${plural(v.commits.length, 'commit')}</span>`} data-testid="node-main" onClick=${() => set({ v: 'job', j: 'Main thread' })}><span class=${`dot ${running.length || !BUSY(v.status.state) ? 'idle' : 'live'}`}></span><span class="nm">Main thread</span><span class="badge" style="margin-left:auto;height:20px">${mainBadge}</span></button>
       ${agents.map((a, i) => {
-        if (a.more) return html`<div class="jn" style=${`left:${x}px;top:${i * stepY}px;width:${nodeW}px;height:${nh}px;color:var(--muted-foreground);font-weight:400`} data-testid="node-more">+${a.more} more agents · the drawers list them all</div>`;
+        if (a.more) return html`<div class="jn" style=${`left:${x}px;top:${i * stepY}px;width:${nodeW}px;height:${nh}px;color:var(--muted-foreground);font-weight:400`} data-testid="node-more">+${a.more} more agents · the Timeline tab lists them all</div>`;
         const d = (a.end || now) - a.start;
         return html`<button class=${`jn ${a.run ? 'run' : ''}`} style=${`left:${x}px;top:${i * stepY}px;width:${nodeW}px;height:${nh}px`} data-testid=${`node-${ids[i]}`} onClick=${() => set({ v: 'job', j: a.name })}
           data-tip=${`<b>${esc(a.name)}</b><br><span class=m>${esc(a.type)} · ${a.run ? esc(a.now) : 'done'} · ${dur(d)}</span><br><span class=m>worktree ${esc(a.where || 'main')} · ${plural(a.commits || 0, 'commit')}</span>`}>${a.run ? html`<span class="spin"></span>` : html`<span class="ck">${I.check}</span>`}<span class="nm">${a.name}</span>${a.run ? html`<span class="mf" style="font-weight:400;overflow:hidden;text-overflow:ellipsis;margin-left:6px">· ${a.now}</span>` : null}<span class="d">${a.run && d < 10 * 60e3 ? timer(d) : dur(d)}</span></button>`;
@@ -719,25 +901,25 @@ svg text { font-family: var(--font); }
 
   const RangeTabs = ({ st, set }) => html`<div class="tabs" data-testid="range">${RANGES.map(([r, label], i) => html`<button class=${(st.r || null) === r ? 'on' : ''} data-testid=${`range-${i + 1}`} aria-pressed=${(st.r || null) === r} onClick=${() => set({ r })}>${label}</button>`)}</div>`;
   const AgentBadge = ({ v, id }) => html`<span class="badge agent" title=${`Runs in ${AG(v)}`} data-testid=${id}>${AG(v)}</span>`;
-  const Head2 = ({ v, right }) => html`<div class="head"><h1 data-testid="title">${v.title}</h1><${AgentBadge} v=${v} id="agent-badge" /><span class="meta" data-testid="meta">${v.project}${v.branch ? html` · <code>${v.branch}</code>` : null} · started ${ago(NOW() - v.start)}${v.model ? ` · ${modelName(v.model)}` : ''}</span><div class="r">${right}</div></div>`;
+  const Head2 = ({ v, right }) => html`<div class="head"><div class="crumb"><button data-testid="crumb-overview" onClick=${() => SET(GO.overview)}>Overview</button><span data-testid="crumb-sep">/</span></div><h1 data-testid="title">${v.title}</h1><${AgentBadge} v=${v} id="agent-badge" /><span class="meta" data-testid="meta">${v.project}${v.branch ? html` · <code>${v.branch}</code>` : null} · started ${ago(NOW() - v.start)}${v.model ? ` · ${modelName(v.model)}` : ''}</span><div class="r"><${Chips} sessions=${[v]} set=${SET} scoped=${true} />${right}</div></div><${DTabs} v=${v} />`;
 
   // Home while Claude works: status rings, the run graph, KPI cards, activity.
-  function HomeWorking({ v, st, set, data, banner, lastAt }) {
+  function HomeWorking({ v, st, set, data, lastAt }) {
     const now = NOW(), sc = scopeOf(v, st, now), vals = ringVals(v, sc), n = runningJobs(v).length;
     const sub = [n ? `${plural(n, 'agent')} running` : shortStep(v.status.label) || (v.status.state === 'thinking' ? 'Thinking' : 'Working'), v.commits.length ? plural(v.commits.length, 'commit') : null].filter(Boolean).join(' · ');
     return html`<${Head2} v=${v} right=${html`<${RangeTabs} st=${st} set=${set} />`} />
-      <div class="grid" style=${`grid-template-columns:420px 1fr;height:${banner ? 236 : 262}px`}>
-        <div class="card status" data-testid="status-card"><${Rings} vals=${vals} size=${banner ? 150 : 170} />
+      <div class="grid" style=${`grid-template-columns:420px 1fr;height:262px`}>
+        <div class="card status" data-testid="status-card"><${Rings} vals=${vals} size=${170} />
           <div><div class="ch">${lastAt ? html`<span class="badge" data-testid="status-badge"><span class="dot grey" style="width:6px;height:6px"></span>Last update ${clock(lastAt)}</span>` : html`<span class="badge run" data-testid="status-badge"><span class="dot live" style="width:6px;height:6px"></span>Live</span>`}${v.status.since ? html`<span class="r timer num" data-testid="status-timer">${timer(now - v.status.since)}</span>` : null}</div>
             <div class="big" data-testid="status-title">${v.status.state === 'thinking' ? 'Thinking' : 'Working'}</div><div class="desc" style="margin-top:4px" data-testid="status-sub">${sub}</div>
             <${RingLegend} vals=${vals} /></div></div>
         <div class="card pad col" data-testid="agents-card"><div class="ch"><h3 data-testid="agents-title">Agents</h3><span class="badge run" data-testid="agents-running">${n} running</span><span class="badge" data-testid="agents-done">${doneUnits(v).length} done</span><span class="r desc" data-testid="agents-hint">Select an agent to open it</span></div>
-          <${JobGraph} v=${v} h=${banner ? 168 : 190} set=${set} /></div>
+          <${JobGraph} v=${v} h=${190} set=${set} /></div>
       </div>
       <${Kpis} v=${v} data=${data} sc=${sc} />
       <div class="grid fill" style="grid-template-columns:1fr 440px;flex:1;min-height:0">
         <${ActivityCard} v=${v} t0=${sc.from} t1=${now} bucket=${sc.bucket} desc=${`every ${sc.bucket === 60e3 ? 'minute' : `${sc.bucket / 60e3} minutes`}, all agents combined`} legendBelow=${true} />
-        <${RecapCard} v=${v} data=${data} tight=${(banner ? 1 : 0) + (data.replay ? 1 : 0)} /></div>`;
+        <${RecapCard} v=${v} data=${data} tight=${data.replay ? 1 : 0} /></div>`;
   }
 
   // ---- what proof caught: from the gate's ledger (data.recap: all time and 7 days; v.recap: this session) -------------
@@ -1001,19 +1183,19 @@ svg text { font-family: var(--font); }
   // ---- design v2: loading, offline, empty ------------------------------------------------------------------------------
   function Loading2({ data, st, set }) {
     const sk = (style = '') => html`<div class="sk" style=${style}></div>`;
-    return html`<div class="app st-none"><${Top} st=${st} set=${set} data=${data} live=${false} noTabs=${true} />
-      <div class="main">
-        <div class="head">${sk('width:260px;height:24px')}${sk('width:340px;height:16px')}</div>
-        <div class="grid" style="grid-template-columns:420px 1fr;height:262px">${sk('border-radius:10px')}${sk('border-radius:10px')}</div>
-        <div class="grid" style="grid-template-columns:repeat(4,1fr);height:124px">${[1, 2, 3, 4].map(() => sk('border-radius:10px'))}</div>
-        ${sk('flex:1;border-radius:10px;margin-bottom:24px')}</div>
+    return html`<div class="app shell st-none"><${Rail} st=${st} set=${set} data=${null} live=${false} updated="" page="overview" />
+      <div class="content"><div class="main">
+        <div class="head">${sk('width:160px;height:24px')}${sk('width:220px;height:16px')}</div>
+        <div class="grid" style="grid-template-columns:repeat(4,1fr);height:100px">${[1, 2, 3, 4].map(() => sk('border-radius:10px'))}</div>
+        ${sk('flex:1;border-radius:10px')}</div></div>
       <div class="center"><div class="card" style="padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-lg)" data-testid="loading-card"><span class="spin"></span><span data-testid="loading-text">Reading session logs…</span></div></div></div>`;
   }
   function Empty2({ st, set }) {
     const h = Number(st.h) || 6;
-    return html`<div class="center"><div class="empty" data-testid="empty"><div class="eic" data-testid="empty-icon">${I.inbox}</div>
-      <h2 data-testid="empty-title">No Claude Code sessions in the last ${h} hours</h2>
-      <p class="desc" data-testid="empty-body">Start one in any project and it appears here within a couple of seconds. Sessions that ran earlier show up if you widen the window.</p>
+    return html`<div style="flex:1;display:grid;place-items:center;min-height:360px"><div class="empty" data-testid="empty"><div class="eic" data-testid="empty-icon">${I.inbox}</div>
+      <h2 data-testid="empty-title">No sessions yet</h2>
+      <p class="desc" data-testid="empty-body">Start Claude Code in a project with proof turned on and it shows up here within a couple of seconds. To turn proof on, ask for <code>proof:setup</code>.</p>
+      <p class="desc" data-testid="empty-window">Showing the last ${h} hours. Sessions that ran earlier show up if you widen the window.</p>
       <div class="tabs" style="margin-top:8px" data-testid="empty-range"><button class=${h === 6 ? 'on' : ''} data-testid="empty-range-1" onClick=${() => set({ h: null })}>6 hours</button><button class=${h === 24 ? 'on' : ''} data-testid="empty-range-2" onClick=${() => set({ h: '24' })}>24 hours</button></div></div></div>`;
   }
   function OfflineAlert({ quiet, lastAt }) {
@@ -1066,20 +1248,19 @@ svg text { font-family: var(--font); }
       <div class="cf"><span data-testid="sw-hint-move"><span class="kbd">↑</span><span class="kbd">↓</span>move</span><span data-testid="sw-hint-open"><span class="kbd">Enter</span>open</span><span data-testid="sw-hint-close"><span class="kbd">Esc</span>close</span></div></div>`;
   }
 
-  // ---- design v2: the drawers, as a bottom sheet over the home -----------------------------------------------------------
+  // ---- the session tabs Timeline, Where the time went and Log (the old drawers) ---------------------------------------
   const shortWho = w => (w === 'proof gate' ? 'proof' : String(w || '').split(':')[0]);
   const spanOf = (v, who, now) => { const u = unitFor(v, who), j = v.now.find(n => n.who === who); return u ? (u.end || now) - u.start : j ? now - (j.start || j.since) : 0; };
   const busyFmt = ms => (ms < 600e3 ? durS(ms) : dur(ms));
 
-  function Sheet({ v, st, set, data }) {
-    const close = () => set({ d: null });
-    const b = (k, key, label) => html`<button class=${`btn ${st.d === k ? 'on' : 'ghost'}`} data-testid=${`sheet-${k}`} aria-pressed=${st.d === k} onClick=${() => set({ d: st.d === k ? null : k })}><span class="kbd">${key}</span>${label}</button>`;
-    const fails = NEEDS(v.status.state) ? [] : failsSincePass(v);
-    return html`<div class="scrim" data-testid="scrim" onClick=${close}></div><div class="drawer" data-testid="sheet" role="dialog" aria-label="Drawer"><span class="grab"></span>
-      <div class="dh">${b('timeline', 'T', 'Timeline')}${b('time', 'W', 'Where the time went')}${b('log', 'L', 'Log')}<span class="spacer"></span>
-        ${st.d === 'log' && fails.length ? html`<span class="badge bad" data-testid="sheet-gate">${I.x} ${plural(fails.length, 'gate failure')}</span>` : null}
-        <button class="btn ghost" data-testid="sheet-close" onClick=${close}><span class="kbd">Esc</span>Close</button></div>
-      <div class="db">${st.d === 'timeline' ? html`<${SheetTimeline} v=${v} st=${st} set=${set} data=${data} />` : st.d === 'time' ? html`<${SheetTime} v=${v} st=${st} set=${set} />` : html`<${SheetLog} v=${v} st=${st} set=${set} />`}</div></div>`;
+  // ---- the session's tabs: Activity · Mailbox · Timeline · Where the time went · Log (the old T, W, L drawers) -------
+  const DT = [['activity', 'Activity'], ['mail', 'Mailbox'], ['timeline', 'Timeline', 'T'], ['time', 'Where the time went', 'W'], ['log', 'Log', 'L']];
+  const tabOf = st => (st.v === 'mail' ? 'mail' : ['timeline', 'time', 'log'].includes(st.d) ? st.d : 'activity');
+  function DTabs({ v }) {
+    const cur = tabOf(ST), mail = mailOf(v), fails = NEEDS(v.status.state) ? [] : failsSincePass(v);
+    const go = k => SET(k === 'activity' ? { v: null, d: null, j: null } : k === 'mail' ? { v: 'mail', d: null, j: null } : { d: k, v: null, j: null });
+    return html`<div class="dtabs" role="tablist" data-testid="dtabs">${DT.map(([k, label, key]) => html`<button class=${cur === k ? 'on' : ''} role="tab" aria-selected=${cur === k} data-testid=${`dt-${k}`} onClick=${() => go(k)}>${label}${k === 'mail' && mail.units ? html`<span class=${`cnt ${mail.needs.length ? 'you' : ''}`} data-testid="dt-mail-count">${mail.needs.length || mail.units}</span>` : null}${key ? html`<span class="kbd">${key}</span>` : null}</button>`)}
+      ${fails.length ? html`<span class="r"><span class="badge bad" data-testid="foot-gate">${I.x} ${plural(fails.length, 'gate failure')}</span></span>` : null}</div>`;
   }
 
   function SheetTimeline({ v, st, set, data }) {
@@ -1156,15 +1337,6 @@ svg text { font-family: var(--font); }
   }
 
   // ---- design v2: memory ------------------------------------------------------------------------------------------------
-  // Past the warning line: what memory is at, and what closing the biggest apps would free.
-  function MemAlert({ data, set }) {
-    const s = data.machine.system, apps = ((data.machine.advice || {}).userApps || []).slice(0, 2), free = apps.reduce((n, x) => n + x.mb, 0);
-    return html`<div class="alert" data-testid="mem-banner"><span data-testid="mem-banner-icon">${I.warn}</span><div>
-      <div class="at" data-testid="mem-banner-title">Memory is at ${pct(s.pct)}: ${(s.usedMB / 1024).toFixed(1)} of ${Math.round(s.totalMB / 1024)} GB. Runs and agents now wait their turn.</div>
-      ${apps.length ? html`<div class="ad" data-testid="mem-banner-body">Closing ${apps.map(x => `${x.name} (${gb(x.mb)})`).join(' and ')} would free about ${gb(free)}, so checks and agents run side by side again.</div>` : null}</div>
-      <button class="btn out" data-testid="mem-banner-open" onClick=${() => set({ v: 'memory', m: null })}>What's using it</button></div>`;
-  }
-
   // Memory over the samples' span, 0–100%, with the warning and ceiling lines.
   function MemChart({ samples, s }) {
     const [ref, W] = useWidth(), [hRef, Hh] = useHeight(), now = NOW();
@@ -1186,7 +1358,7 @@ svg text { font-family: var(--font); }
 
   // What proof stopped or held back, the biggest memory need first.
   const needMB = x => { const q = String(x.need).match(/([\d.]+) ([MG])B/); return q ? q[1] * (q[2] === 'G' ? 1024 : 1) : 0; };
-  function Memory({ data, sel, set }) {
+  function Memory({ data, set }) {
     const m = data.machine, s = m.system, now = NOW(), over = s.pct >= s.warnPct;
     const apps = (m.apps || []).slice(0, 6), top = Math.max(1, ...apps.map(a => a.mb));
     const userApps = ((m.advice || {}).userApps || []).slice(0, 2), free = userApps.reduce((n, a) => n + a.mb, 0), swapping = (s.swapMB || 0) >= 512;
@@ -1194,7 +1366,7 @@ svg text { font-family: var(--font); }
       .sort((a, b) => needMB(b) - needMB(a) || b.t - a.t).slice(0, 4);
     const used = [{ v: s.pct / 100, c: over ? 'var(--warn)' : 'var(--c-think)', n: 'Used', val: pct(s.pct) }];
     const hist = m.samples && m.samples.length ? now - m.samples[0][0] : 0;
-    return html`<div class="head"><button class="btn out" data-testid="back" onClick=${() => set({ v: null })}>${I.back}${sel.title}</button><h1 style="margin-left:6px" data-testid="title">Memory, this Mac</h1><span class="meta" data-testid="meta">${m.example ? 'Sample figures · old logs carry no memory readings' : 'Measured on this Mac · history every 2 minutes'}</span></div>
+    return html`<div class="head"><h1 data-testid="title">Memory, this Mac</h1><span class="meta" data-testid="meta">${m.example ? 'Sample figures · old logs carry no memory readings' : 'Measured on this Mac · history every 2 minutes'}</span></div>
       <div class="grid" style="grid-template-columns:400px repeat(3,1fr);height:150px">
         <div class="card pad" style="display:flex;gap:18px;align-items:center" data-testid="mem-gauge-card"><${Rings} vals=${used} size=${112} id="mem-gauge"><text x="56" y="62" text-anchor="middle" font-size="22" font-weight="600" fill="var(--foreground)">${pct(s.pct)}</text><//>
           <div><div style="font-weight:600;font-size:15px" data-testid="mem-used">${pct(s.pct)} used: ${(s.usedMB / 1024).toFixed(1)} of ${Math.round(s.totalMB / 1024)} GB</div><div class="desc" style="margin-top:4px" data-testid="mem-explain">${over ? `Past the ${s.warnPct}% warning line. proof holds the Mac under ${s.ceilingPct}%, so new runs and agents wait their turn.` : `Under the ${s.warnPct}% warning line. proof holds the Mac under ${s.ceilingPct}%.`}</div></div></div>
@@ -1237,10 +1409,215 @@ svg text { font-family: var(--font); }
   }
   // ---- log ----------------------------------------------------------------------------------------------------------
   // Events by default (plus whatever is running right now); every tool call is one click away.
+  // ---- the Mailbox tab: supervisor <-> subagent mail per task (v.mail, from dashboard.mjs mailbox()) --------------------
+  // Design: mockup/v3/mailbox.html, interactions.json. Lanes (default) or Conversation, the choice kept per browser.
+  const MB_KEY = 'proof.mailbox.view';
+  const readMbView = () => { try { const x = localStorage.getItem(MB_KEY); if (x === 'lanes' || x === 'conversation') return x; } catch {} return 'lanes'; };
+  const MB_STATE = { working: ['run', 'working', true], over: ['warn', 'over budget'], merged: ['run', 'merged'], reported: ['run', 'reported'], blocked: ['bad', 'merge blocked'], idle: ['idle', 'waiting'] };
+  const LANE_TAIL = 6, CLAMP_AT = 220;
+  // A unit as the page draws it now: its clock keeps running between polls, so "over budget" can start between them.
+  const mbUnit = (u, now) => {
+    const elapsed = Math.max(0, (u.end != null ? u.end : u.state === 'idle' ? u.started : now) - u.started);
+    const state = u.state === 'working' && elapsed > u.budget_ms ? 'over' : u.state;
+    return { ...u, elapsed, state };
+  };
+  // Time used of the budget (the lane bar); the list ring fills when the unit is done (mbRing), as in the mockup.
+  const mbPct = u => Math.min(100, Math.round(u.elapsed / Math.max(1, u.budget_ms) * 100));
+  const mbRing = u => (u.state === 'merged' || u.state === 'reported' ? 100 : mbPct(u));
+  const mbTime = u => `${dur(u.elapsed)} of ${dur(u.budget_ms)}`;
+  const mbAuto = m => m.kind === 'nudge' && (m.from === 'proof' || /^you are over budget/i.test(m.body));
+  const MbTag = ({ m, id }) => html`<span class=${`mk mk-${m.kind}`} data-testid=${id}>${m.kind}${mbAuto(m) ? ' · auto' : ''}</span>`;
+  const MbBadge = ({ u, id }) => { const [cls, text, live] = MB_STATE[u.state] || MB_STATE.working; return html`<span class=${`badge ${cls}`} data-testid=${id}>${live ? html`<span class="dot live"></span>` : null}${text}</span>`; };
+  const MbBudget = ({ u, id }) => html`<div class=${`budget ${u.state === 'over' || u.state === 'blocked' || u.state === 'idle' ? u.state : ''}`} data-testid=${id}><i style=${`width:${mbPct(u)}%`}></i><span class="cap" style=${`left:${u.state === 'over' ? Math.round(u.budget_ms / u.elapsed * 100) : 100}%`}></span></div>`;
+  // Which unit Conversation opens on: a blocked merge, then over budget, then the one with the latest message.
+  const mbPick = units => units.find(u => u.state === 'blocked') || units.find(u => u.state === 'over') || units.slice().sort((a, b) => ((b.msgs.at(-1) || {}).t || 0) - ((a.msgs.at(-1) || {}).t || 0))[0];
+
+  function MbLanes({ units, set }) {
+    const [open, setOpen] = useState({}), [all, setAll] = useState({});
+    return html`<div class="lanes">${units.map((u, i0) => {
+      const i = i0 + 1, hidden = all[u.thread] ? 0 : Math.max(0, u.msgs.length - 1 - LANE_TAIL);
+      const shown = hidden ? [u.msgs[0], ...u.msgs.slice(-LANE_TAIL)] : u.msgs;
+      return html`<div class=${`card lane ${u.state === 'over' || u.state === 'blocked' ? u.state : ''}`} data-testid=${`lane-${i}`} key=${u.thread}>
+        <div class="lane-top"><b data-testid=${`lane-${i}-name`} title=${u.unit}>${u.unit}</b><${MbBadge} u=${u} id=${`lane-${i}-state`} /></div>
+        <${MbBudget} u=${u} id=${`lane-${i}-budget`} />
+        <div class="where"><span class=${`mono ${u.state === 'over' ? 'over-ink' : 'mf'}`} data-testid=${`lane-${i}-time`}>${mbTime(u)}</span><span class="mono mf" data-testid=${`lane-${i}-last`}>last ${clock((u.msgs.at(-1) || {}).t || u.started)}</span></div>
+        ${shown.map((m, j0) => {
+          const j = j0 + 1, long = m.body.length > CLAMP_AT, key = m.id || `${u.thread}-${j0}`, wide = !!open[key];
+          return html`${hidden && j === 2 ? html`<button class="earlier" data-testid=${`lane-${i}-earlier`} onClick=${() => setAll({ ...all, [u.thread]: true })}>${plural(hidden, 'earlier message')}</button>` : null}
+            <div class=${`note ${long && !wide ? 'clamp' : ''}`} data-testid=${`lane-${i}-msg-${j}`} key=${key}>
+              <div class="meta"><${MbTag} m=${m} id=${`lane-${i}-msg-${j}-kind`} /><span data-testid=${`lane-${i}-msg-${j}-time`}>${m.from === 'supervisor' ? '' : `${m.from} · `}${clock(m.t)}</span></div>
+              <p data-testid=${`lane-${i}-msg-${j}-body`}>${m.body}</p>
+              ${long ? html`<button class="more" data-testid=${`lane-${i}-msg-${j}-more`} onClick=${() => setOpen({ ...open, [key]: !wide })}>${wide ? 'Show less' : 'Show all'}</button>` : null}
+            </div>`;
+        })}
+        ${u.state === 'blocked' ? html`<button class="you-cta" data-testid=${`lane-${i}-open`} onClick=${() => set({ v: null, j: null, d: 'log', lt: '2' })}>Open the failing check</button>` : null}
+      </div>`;
+    })}</div>`;
+  }
+
+  function MbConversation({ units, pick, setPick }) {
+    const u = units.find(x => x.thread === pick) || mbPick(units);
+    return html`<div class="convo">
+      <div class="card units" role="list">${units.map((x, i0) => {
+        const i = i0 + 1, cls = ['over', 'blocked', 'idle'].includes(x.state) ? x.state : '';
+        return html`<button class=${`unit ${x === u ? 'sel' : ''}`} data-testid=${`unit-${i}`} role="listitem" aria-current=${x === u} key=${x.thread} onClick=${() => setPick(x.thread)}>
+          <span class=${`mring ${cls}`} style=${`--p:${mbRing(x)}`}></span>
+          <span style="min-width:0"><span class="t">${x.unit}</span><span class=${`s ${cls}`}>${(MB_STATE[x.state] || MB_STATE.working)[1]} · ${mbTime(x)}</span></span></button>`;
+      })}</div>
+      <div class="card thread" data-testid="thread">
+        <div class="thread-head"><b data-testid="thread-name">${u.unit}</b><${MbBadge} u=${u} id="thread-state" /><${MbBudget} u=${u} id="thread-budget" /><span class="mono mf" data-testid="thread-time">${mbTime(u)}</span></div>
+        ${u.msgs.map((m, j0) => { const j = j0 + 1, out = m.from === 'supervisor' || m.from === 'proof', blocked = m.kind === 'blocked' || (m.kind === 'merge' && /^\s*(merge\s+)?blocked\b/i.test(m.body));
+          return html`<div class=${`msg ${out ? 'out' : ''} ${m.kind === 'nudge' ? 'nudge' : ''} ${blocked ? 'blocked' : ''}`} data-testid=${`msg-${j}`} key=${m.id || j}>
+            <div class="meta"><${MbTag} m=${m} id=${`msg-${j}-kind`} /><span data-testid=${`msg-${j}-from`}>${m.from} · ${clock(m.t)}</span></div>
+            <p data-testid=${`msg-${j}-body`}>${m.body}</p></div>`; })}
+      </div></div>`;
+  }
+
+  function MbTask({ task, view, set, now }) {
+    const [pick, setPick] = useState(null);
+    // Switching to Conversation opens on the unit that most needs attention again.
+    useEffect(() => { if (view === 'conversation') setPick(null); }, [view]);
+    const units = task.units.map(u => mbUnit(u, now));
+    const merged = units.filter(u => u.state === 'merged').length;
+    const e = task.error;
+    return html`<div class="bar-top"><h2 data-testid="task-title" title=${task.task}>${task.task}</h2>
+        ${task.needsYou || units.some(u => u.state === 'blocked') ? html`<span class="badge solid-you" data-testid="task-state">needs you</span>`
+          : html`<span class="badge run" data-testid="task-state"><span class="dot"></span>${plural(units.length, 'unit')} · ${merged} merged</span>`}
+        <span class="mono mf" data-testid="task-elapsed">${dur(Math.max(0, ...units.map(u => u.elapsed)))}</span>
+</div>
+      ${e ? html`<div class="card mb-alert" data-testid="error"><span data-testid="error-body">${e.last ? `Couldn't read ${task.file}: the last line is cut off. Showing the ${plural(e.shown, 'message')} before it.` : `Couldn't read ${task.file}: line ${e.line} isn't a message. Showing the other ${plural(e.shown, 'message')}.`}</span><button data-testid="error-retry" onClick=${() => PULL()}>Reload</button></div>` : null}
+      ${!units.length ? null : view === 'conversation' ? html`<${MbConversation} units=${units} pick=${pick} setPick=${setPick} />` : html`<${MbLanes} units=${units} set=${set} />`}`;
+  }
+
+  // A session's mail at a glance: how many messages, and the units that need you (blocked, or past their budget now).
+  function mailOf(v, now = NOW()) {
+    const tasks = ((v && v.mail && v.mail.tasks) || []).filter(t => t.units.length);
+    const units = tasks.flatMap(t => t.units.map(u => mbUnit(u, now)));
+    const needs = units.filter(u => u.state === 'blocked' || u.state === 'over');
+    return { tasks, n: units.reduce((n, u) => n + (u.total || u.msgs.length), 0), units: units.length, needs };
+  }
+  function useMbView() {
+    const [view, setV] = useState(readMbView);
+    return [view, x => { setV(x); try { localStorage.setItem(MB_KEY, x); } catch {} }];
+  }
+  const MbSeg = ({ view, setView }) => html`<div class="seg" role="group" aria-label="Layout"><button data-testid="view-lanes" aria-pressed=${view === 'lanes'} onClick=${() => setView('lanes')}>Lanes</button><button data-testid="view-conversation" aria-pressed=${view === 'conversation'} onClick=${() => setView('conversation')}>Conversation</button></div>`;
+  const MbEmpty = () => html`<div class="card mb-empty" data-testid="empty"><h3 data-testid="empty-title">No supervised work yet</h3>
+    <p data-testid="empty-body">When the chat hands units to subagents, each one shows up here with its time budget and every message between them. Supervisor mode is on by default; a project turns it off with <code>"supervisor": false</code> in .claude/proof.json.</p></div>`;
+  const mailTasks = v => ((v.mail && v.mail.tasks) || []).filter(t => t.units.length || t.error);
+  // One session's tasks. Its set() carries the session, so "Open the failing check" lands on that session's Log.
+  function MailboxTasks({ v, set, view }) {
+    const now = NOW(), sset = p => set(typeof p === 'function' ? p : { s: v.id, ...p });
+    return html`<div class="mbx" data-testid="mailbox">${mailTasks(v).map(t => html`<${MbTask} key=${t.task} task=${t} view=${view} set=${sset} now=${now} />`)}</div>`;
+  }
+  // The Mailbox page: every session with mail, needs-you first, each with its tasks and a way into the session.
+  // Filtered (#f=you): only what needs you. A session's tasks keep just their blocked or over-budget units; a session
+  // that asked (no mail needing you) shows as one line into the session.
+  const needTasks = (v, now) => mailTasks(v).map(t => ({ ...t, units: t.units.filter(u => { const st = mbUnit(u, now).state; return st === 'blocked' || st === 'over'; }) })).filter(t => t.units.length);
+  function MailboxPage({ data, set, st }) {
+    const [view, setView] = useMbView();
+    if (st && st.f === 'you') {
+      const now = NOW(), groups = ordered(data.sessions).map(x => ({ x, tasks: needTasks(x, now), asked: NEEDS(x.status.state) })).filter(g => g.tasks.length || g.asked);
+      return html`<div class="head"><h1 data-testid="title">Mailbox</h1><span class="meta" data-testid="title-sub">Filtered to what needs you · ${plural(groups.length, 'session')}</span>
+          <div class="r"><button class="chip" data-testid="mail-filter-clear" onClick=${() => set({ f: null })}>Show all ${I.x}</button><${MbSeg} view=${view} setView=${setView} /></div></div>
+        <div class="mpage">${groups.map(({ x, tasks, asked }, gi) => html`<section class="mgroup" data-testid=${`g${gi + 1}`} key=${x.id}>
+            <div class="ghead"><span class=${`dot ${dotOf2(x)}`}></span><b data-testid=${`g${gi + 1}-title`}>${x.title}</b><span class="mf" data-testid=${`g${gi + 1}-task`}>${asked && !tasks.length ? (x.status.state === 'approval' ? 'asked you to approve a command' : 'asked you a question') : x.project}</span>
+              <button class="open" data-testid=${`g${gi + 1}-open`} onClick=${() => set(openSession(x, tasks.length ? { v: 'mail' } : {}))}>Open session ${I.right}</button></div>
+            ${tasks.length ? html`<div class="mbx" data-testid="mailbox">${tasks.map(t => html`<${MbTask} key=${t.task} task=${t} view=${view} set=${p => set(typeof p === 'function' ? p : { s: x.id, ...p })} now=${now} />`)}</div>` : null}</section>`)}</div>`;
+    }
+    const groups = ordered(data.sessions).filter(x => mailTasks(x).length);
+    const tasks = groups.reduce((n, x) => n + mailTasks(x).length, 0), units = groups.reduce((n, x) => n + mailOf(x).units, 0);
+    return html`<div class="head"><h1 data-testid="title">Mailbox</h1><span class="meta" data-testid="title-sub">${groups.length ? `${plural(groups.length, 'session')} · ${plural(tasks, 'task')} · ${plural(units, 'unit')}` : 'no supervised work'}</span>
+        <div class="r"><${MbSeg} view=${view} setView=${setView} /></div></div>
+      <div class="mpage">${groups.length ? groups.map((x, gi) => html`<section class="mgroup" data-testid=${`g${gi + 1}`} key=${x.id}>
+          <div class="ghead"><span class=${`dot ${dotOf2(x)}`}></span><b data-testid=${`g${gi + 1}-title`}>${x.title}</b><span class="mf" data-testid=${`g${gi + 1}-task`}>${x.project}${x.branch ? ` · ${x.branch}` : ''}</span>
+            <button class="open" data-testid=${`g${gi + 1}-open`} onClick=${() => set(openSession(x, { v: 'mail' }))}>Open session ${I.right}</button></div>
+          <${MailboxTasks} v=${x} set=${set} view=${view} /></section>`)
+        : html`<div class="mbx"><${MbEmpty} /></div>`}</div>`;
+  }
+  function SessionMail({ v, set }) {
+    const [view, setView] = useMbView();
+    return html`<${Head2} v=${v} right=${html`<${MbSeg} view=${view} setView=${setView} />`} />
+      ${mailTasks(v).length ? html`<${MailboxTasks} v=${v} set=${set} view=${view} />` : html`<div class="mbx"><${MbEmpty} /></div>`}`;
+  }
+
+  // ---- the Overview: every session at a glance -----------------------------------------------------------------------
+  // Work in the last hour, all sessions and agents together, in 3-minute columns (waiting on you and stalls left out).
+  function activityCols(sessions, now, n = 20, span = 3600e3) {
+    const w = span / n, t0 = now - span, out = Array(n).fill(0);
+    for (const x of sessions) for (const r of x.rows || []) for (const [a, b, cat] of r.lane || []) {
+      const g = GROUP[cat] || 'cmd'; if (g === 'you' || g === 'idle') continue;
+      const lo0 = Math.max(a, t0), hi0 = Math.min(b == null ? now : b, now);
+      for (let i = Math.max(0, Math.floor((lo0 - t0) / w)); i < n && t0 + i * w < hi0; i++) { const lo = Math.max(lo0, t0 + i * w), hi = Math.min(hi0, t0 + (i + 1) * w); if (hi > lo) out[i] += hi - lo; }
+    }
+    return out.map((ms, i) => ({ t: t0 + i * w, ms }));
+  }
+  function doingOf(x, now) {
+    const u = mailNeeds(x)[0], s = x.status, n = runningJobs(x).length;
+    if (u) return `${u.unit} is ${u.state === 'over' ? 'over budget' : 'blocked'}`;
+    if (s.state === 'approval') return 'Asked to approve a command';
+    if (s.state === 'needsInput') return 'Asked you a question';
+    if (s.state === 'agents' || n) return `${plural(n || s.agents || 0, 'agent')} running`;
+    if (s.state === 'thinking') return 'Thinking';
+    if (s.state === 'waiting') return `Finished ${coarse(now - (s.since || x.last))} ago`;
+    if (s.state === 'stalled') return `No activity for ${coarse(now - (s.since || x.last))}`;
+    return shortStep(s.label) || 'Working';
+  }
+  const stateOf = x => (needsYou(x) ? ['solid-you', 'needs you'] : isWorking(x) ? ['run', 'working'] : x.status.state === 'stalled' ? ['warn', 'stalled'] : ['', 'finished']);
+  function gateOf(x) {
+    if (x.status.cat === 'gate' && BUSY(x.status.state)) return ['', 'running'];
+    const e = x.events.find(y => y.kind === 'gatePass' || y.kind === 'gateFail');
+    return !e ? ['', '—'] : e.kind === 'gatePass' ? ['', 'passed'] : ['bad', 'failed'];
+  }
+  function Overview({ data, st, set }) {
+    const now = NOW(), list = ordered(data.sessions), sys = data.machine && data.machine.system;
+    const head = html`<div class="head"><h1 data-testid="title">Overview</h1>${list.length ? html`<span class="meta" data-testid="title-sub">${plural(list.length, 'session')} · ${plural(new Set(list.map(x => x.project)).size, 'project')}</span>` : null}
+      <div class="r"><${Chips} sessions=${list} sys=${sys} set=${set} /></div></div>`;
+    if (!list.length) return html`${head}<${Empty2} st=${st} set=${set} />`;
+    const need = list.filter(x => rankOf(x) === 0).length, busy = list.filter(x => rankOf(x) === 1).length;
+    const running = list.reduce((n, x) => n + runningJobs(x).length, 0), done = list.reduce((n, x) => n + doneUnits(x).length, 0);
+    const cols = activityCols(list, now), top = Math.max(1, ...cols.map(c => c.ms));
+    const samples = (data.machine && data.machine.samples) || [];
+    return html`${head}
+      <div class="ovk">
+        <div class="card"><span class="l" data-testid="k-sessions-l">Sessions</span><span class="v num" data-testid="k-sessions">${list.length}</span><span class="l" data-testid="k-sessions-s">${busy} working · ${need} ${need === 1 ? 'needs' : 'need'} you</span></div>
+        <div class="card"><span class="l" data-testid="k-agents-l">Agents</span><span class="v num" data-testid="k-agents">${running} running</span><span class="l" data-testid="k-agents-s">${done} done in the last ${plural(Math.round(DATA_WINDOW() / 3600e3), 'hour')}</span></div>
+        <div class="card"><span class="l" data-testid="k-activity-l">Activity, last hour</span><div class="abars" data-testid="k-activity">${cols.map(c => html`<i class=${c.ms ? '' : 'z'} style=${`height:${Math.max(6, Math.round(c.ms / top * 100))}%`} data-tip=${`<b>${clock(c.t)}</b> · ${c.ms ? `${dur(c.ms)} of work` : 'no work'}`}></i>`)}</div></div>
+        <div class="card"><span class="l" data-testid="k-mem-l">${sys ? `Memory · ${(sys.usedMB / 1024).toFixed(1)} of ${Math.round(sys.totalMB / 1024)} GB` : 'Memory'}</span>${sys ? html`<div style="margin-top:6px"><${Spark} series=${samples} w=${200} h=${30} fluid=${true} id="k-mem" color=${sys.pct >= sys.warnPct ? 'var(--warn)' : 'var(--c-think)'} /></div>` : html`<span class="l" data-testid="k-mem">not measured</span>`}</div>
+      </div>
+      <div class="card stbl" data-testid="sessions">
+        <div class="str th" data-testid="th"><span>Session</span><span>State</span><span>Doing</span><span>Agents</span><span>Gate</span><span>Progress</span></div>
+        ${list.map((x, i) => {
+          const k = i + 1, [cls, label] = stateOf(x), [gc, gt] = gateOf(x), f = x.features, n = runningJobs(x).length, d = doneUnits(x).length;
+          return html`<button class="str" data-testid=${`row-${k}`} key=${x.id} onClick=${() => set(openSession(x))}>
+            <span class="nm"><span class=${`dot ${dotOf2(x)}`}></span><b data-testid=${`row-${k}-title`}>${x.title}</b><small data-testid=${`row-${k}-meta`}>${[x.project, x.branch, spanOf2(x, now)].filter(Boolean).join(' · ')}</small></span>
+            <span class=${`badge ${cls}`} data-testid=${`row-${k}-state`}>${label}</span>
+            <span class="sub" data-testid=${`row-${k}-doing`}>${doingOf(x, now)}</span>
+            <span class="sub" data-testid=${`row-${k}-agents`}>${n ? `${n} running` : d ? `${d} done` : '—'}</span>
+            <span class=${`sub ${gc}`} data-testid=${`row-${k}-gate`}>${gt}</span>
+            ${f && f.total ? html`<span class="fprog" data-testid=${`row-${k}-progress`}><span class="mini"><i style=${`width:${Math.round(f.passing / f.total * 100)}%`}></i></span><span>${f.passing} of ${plural(f.total, 'feature')}</span></span>` : html`<span class="sub" data-testid=${`row-${k}-progress`}>—</span>`}
+          </button>`;
+        })}
+      </div>`;
+  }
+
+  // A session's page: its tabs, or one agent's drill-down.
+  function SessionView({ v, st, set, data, lastAt }) {
+    if (st.v === 'job' && st.j) return html`<${Job} v=${v} who=${st.j} st=${st} set=${set} />`;
+    const tab = tabOf(st);
+    if (tab === 'mail') return html`<${SessionMail} v=${v} set=${set} />`;
+    if (tab !== 'activity') return html`<${Head2} v=${v} /><div class="pane fill" data-testid="tab-pane">${tab === 'timeline' ? html`<${SheetTimeline} v=${v} st=${st} set=${set} data=${data} />` : tab === 'time' ? html`<${SheetTime} v=${v} st=${st} set=${set} />` : html`<${SheetLog} v=${v} st=${st} set=${set} />`}</div>`;
+    return isWorking(v) ? html`<${HomeWorking} v=${v} st=${st} set=${set} data=${data} lastAt=${lastAt} />`
+      : NEEDS(v.status.state) ? html`<${HomeNeedsYou} v=${v} st=${st} set=${set} data=${data} />`
+      : v.status.state === 'stalled' ? html`<${HomeStalled} v=${v} st=${st} set=${set} data=${data} />`
+      : html`<${HomeFinished} v=${v} st=${st} set=${set} data=${data} />`;
+  }
+
   // ---- the app ----------------------------------------------------------------------------------------------------------
   let NOW = () => Date.now();
   let DATA_WINDOW = () => 6 * 3600e3;
   let SET = () => {};
+  let ST = {};
+  let PULL = () => {};
   const readHash = () => Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   const writeHash = st => { const q = new URLSearchParams(Object.entries(st).filter(([, x]) => x != null && x !== '')).toString(); history.replaceState(null, '', `${location.pathname}${location.search}${q ? `#${q}` : ''}`); };
 
@@ -1268,8 +1645,9 @@ svg text { font-family: var(--font); }
         } catch { if (alive) setFailed(true); }
         if (alive && !DATA_URL) timerId = setTimeout(pull, 2000);
       };
+      PULL = () => { clearTimeout(timerId); pull(); };
       pull();
-      return () => { alive = false; clearTimeout(timerId); };
+      return () => { alive = false; clearTimeout(timerId); PULL = () => {}; };
     }, [st.h]);
     useEffect(() => { if (FROZEN) return; const i = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(i); }, []);
     useEffect(() => { const on = () => setSt(readHash()); addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
@@ -1279,10 +1657,15 @@ svg text { font-family: var(--font); }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); set({ m: '1' }); return; }
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         const k = e.key.toLowerCase();
-        if (/^[1-4]$/.test(k) && data) { const tab = tabsFor(data.sessions, data.sessions.find(x => x.id === st.s) || data.sessions[0])[Number(k) - 1]; if (tab) set({ s: tab.id, v: null, d: null, m: null }); return; }
-        if (k === 'backspace' && (st.v === 'job' || st.v === 'memory')) { set({ v: null, j: null, all: null }); return; }
-        if (k === 'escape') set(p => (p.m ? { m: null, q: null } : p.d ? { d: null } : { v: null, j: null, all: null }));
-        else if (k === 't' || k === 'w' || k === 'l') { const d = { t: 'timeline', w: 'time', l: 'log' }[k]; set({ d: st.d === d ? null : d, v: null }); }
+        const inSession = !!(st.s && data && data.sessions.some(x => x.id === st.s));
+        if (/^[1-9]$/.test(k) && data) { const x = ordered(data.sessions)[Number(k) - 1]; if (x) set(openSession(x)); return; }
+        // Back: an agent to its session, anything else to the Overview. Esc closes the palette first.
+        if (k === 'escape') { set(p => (p.m ? { m: null, q: null } : p.v === 'job' ? { v: null, j: null, all: null } : GO.overview)); return; }
+        if (k === 'backspace') { set(p => (p.v === 'job' ? { v: null, j: null, all: null } : GO.overview)); return; }
+        if (k === 'o') set(GO.overview);
+        else if (k === 'm') set(GO.mail);
+        else if (k === 'y' && data && data.machine) set(GO.memory);
+        else if (inSession && (k === 't' || k === 'w' || k === 'l')) { const d = { t: 'timeline', w: 'time', l: 'log' }[k]; set({ d: st.d === d ? null : d, v: null, j: null }); }
       };
       addEventListener('keydown', onKey);
       return () => removeEventListener('keydown', onKey);
@@ -1294,16 +1677,15 @@ svg text { font-family: var(--font); }
     if (SIM === 'loading') return html`<${Loading2} data=${data} st=${st} set=${set} />`;
     if (!data) return DATA_URL ? null : html`<${Loading2} st=${st} set=${set} />`;   // a fixed feed loads at once; no skeleton to catch mid-load
     const sessions = data.sessions;
-    const sel = sessions.find(x => x.id === st.s) || sessions[0];
+    ST = st;
+    const sel = st.s ? sessions.find(x => x.id === st.s) || null : null;
+    const page = st.v === 'memory' && data.machine ? 'memory' : sel ? 'session' : st.v === 'mail' ? 'mail' : 'overview';
     const live = !offline && !FROZEN || (DATA_URL && !offline);
-    const sys = data.machine && data.machine.system;
-    const banner = sys && sys.pct >= sys.warnPct && !offline;
     // Offline: when the last update came, and how long the monitor has been quiet (?simulate=offline: 3 minutes).
     const lastAt = SIM === 'offline' ? data.now : lastOk, quiet = SIM === 'offline' ? 3 * 60e3 : Date.now() - lastOk;
     const updated = offline ? `Last update ${coarse(quiet)} ago` : `Updated ${Math.max(1, Math.round(((FROZEN ? data.now : Date.now()) - lastOk) / 1000))}s ago`;
-    if (!sel) return html`<div class="app st-none"><${Top} st=${st} set=${set} data=${data} live=${live} noTabs=${true} /><${Empty2} st=${st} set=${set} /></div>`;
-    // The top glow: green while Claude works, coral when it needs you, amber past the memory warning line, none otherwise.
-    const glow = offline ? 'none' : NEEDS(sel.status.state) ? 'you' : banner ? 'warn' : BUSY(sel.status.state) ? 'run' : 'none';
+    // The top glow, on a session's page only: green while Claude works, coral when it needs you.
+    const glow = offline || page !== 'session' ? 'none' : needsYou(sel) ? 'you' : isWorking(sel) ? 'run' : 'none';
     // Hover tooltips: any element with data-tip (markup the page built, with feed text escaped) shows it by the pointer.
     const onMove = e => {
       const t = e.target.closest && e.target.closest('[data-tip]');
@@ -1311,21 +1693,18 @@ svg text { font-family: var(--font); }
       const r = e.currentTarget.getBoundingClientRect();
       setTip({ html: t.getAttribute('data-tip'), x: e.clientX - r.left + 14, y: e.clientY - r.top + 14 });
     };
-    const working = (BUSY(sel.status.state) || runningJobs(sel).length > 0) && !NEEDS(sel.status.state) && sel.status.state !== 'stalled';
-    return html`<div class=${`app st-${glow} ${FROZEN ? '' : 'animate'}`} onMouseMove=${onMove} onMouseLeave=${() => setTip(null)}>
-      <${Top} st=${st} set=${set} data=${data} sel=${sel} live=${live} />
-      ${data.replay ? html`<div class="alert grey" data-testid="replay-banner"><span>${I.clock}</span><div><div class="at" data-testid="replay-title">Replay of your ${data.replay.source || 'build'} build, as the dashboard showed it at ${clock(data.now)}.</div><div class="ad" data-testid="replay-sub">Live, it refreshes every 2 seconds and the timers tick.${data.machine && data.machine.example ? ' The memory figures are sample data: Claude Code\'s logs don\'t record memory.' : ''}</div></div></div>` : null}
-      ${offline ? html`<${OfflineAlert} quiet=${quiet} lastAt=${lastAt} />` : banner && st.v !== 'memory' ? html`<${MemAlert} data=${data} set=${set} />` : null}
-      <div class=${`main ${offline ? 'dim' : ''}`}>
-        ${!offline && st.v === 'memory' && data.machine ? html`<${Memory} data=${data} sel=${sel} set=${set} />`
-          : !offline && st.v === 'job' && st.j ? html`<${Job} v=${sel} who=${st.j} st=${st} set=${set} />`
-          : working ? html`<${HomeWorking} v=${sel} st=${st} set=${set} data=${data} banner=${banner} lastAt=${offline ? lastAt : null} />`
-          : NEEDS(sel.status.state) ? html`<${HomeNeedsYou} v=${sel} st=${st} set=${set} data=${data} />`
-          : sel.status.state === 'stalled' ? html`<${HomeStalled} v=${sel} st=${st} set=${set} data=${data} />`
-          : html`<${HomeFinished} v=${sel} st=${st} set=${set} data=${data} />`}
-        <${FootBar} st=${st} set=${set} v=${sel} updated=${updated} />
+    return html`<div class=${`app shell st-${glow} ${FROZEN ? '' : 'animate'}`} onMouseMove=${onMove} onMouseLeave=${() => setTip(null)}>
+      <${Rail} st=${st} set=${set} data=${data} live=${live} updated=${updated} page=${page} sel=${sel} />
+      <div class="content">
+        ${data.replay ? html`<div class="alert grey" data-testid="replay-banner"><span>${I.clock}</span><div><div class="at" data-testid="replay-title">Replay of your ${data.replay.source || 'build'} build, as the dashboard showed it at ${clock(data.now)}.</div><div class="ad" data-testid="replay-sub">Live, it refreshes every 2 seconds and the timers tick.${data.machine && data.machine.example ? ' The memory figures are sample data: Claude Code\'s logs don\'t record memory.' : ''}</div></div></div>` : null}
+        ${offline ? html`<${OfflineAlert} quiet=${quiet} lastAt=${lastAt} />` : null}
+        <div class=${`main ${offline ? 'dim' : ''}`}>
+          ${page === 'memory' ? html`<${Memory} data=${data} set=${set} />`
+            : page === 'mail' ? html`<${MailboxPage} data=${data} set=${set} st=${st} />`
+            : page === 'session' ? html`<${SessionView} v=${sel} st=${st} set=${set} data=${data} lastAt=${offline ? lastAt : null} />`
+            : html`<${Overview} data=${data} st=${st} set=${set} />`}
+        </div>
       </div>
-      ${st.d && !offline && st.v !== 'memory' && !(st.v === 'job' && st.j) ? html`<${Sheet} v=${sel} st=${st} set=${set} data=${data} />` : null}
       ${st.m ? html`<${Palette} data=${data} sel=${sel} st=${st} set=${set} />` : null}
       ${tip ? html`<div class="tip" style=${`left:${tip.x}px;top:${tip.y}px`} dangerouslySetInnerHTML=${{ __html: tip.html }}></div>` : null}
     </div>`;

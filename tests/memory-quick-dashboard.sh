@@ -103,6 +103,22 @@ expect "93%: clicking in a browser that's already open is fine" "grep -q 'exit=0
 expect "93%: Claude in Chrome (your own browser) is never blocked" "grep -q 'exit=0' <<<\"\$(admit mcp__claude-in-chrome__navigate)\""
 fake_mem 9000; expect "40%: a new agent starts" "[ \"\$(admit Agent)\" = 'exit=0' ]"
 
+echo "== agents started together take turns for memory"
+rm -rf "$T/data/holds"
+fake_mem 21500   # 87%: 618 MB under the 90% ceiling, room for one 400 MB agent, not two
+expect "the first of two agents started together is let in" "grep -q 'exit=0' <<<\"\$(admit Agent)\""
+( hook Agent s "" | PROOF_ADMIT_WAIT=30 node "$S/admit.mjs" >/dev/null 2>"$T/err2"; echo "exit=$?" > "$T/second" ) & SP=$!
+sleep 1.5
+expect "the second waits its turn: the first holds its room" "[ ! -s \"$T/second\" ]"
+fake_mem 9000; wait $SP
+expect "and starts once memory frees" "grep -q 'exit=0' $T/second"
+rm -rf "$T/data/holds"; fake_mem 21500
+admit Agent >/dev/null
+out=$(hook Agent s "" | PROOF_ADMIT_WAIT=2 node "$S/admit.mjs" 2>"$T/err2"; echo "exit=$?")
+expect "if memory doesn't free within its wait, it is refused with what to do" "grep -q 'exit=2' <<<\"\$out\" && grep -q 'not able to start another agent' $T/err2"
+expect "and gives up its place (only the first agent's hold is left)" "[ \$(ls $T/data/holds | wc -l) -eq 1 ]"
+rm -rf "$T/data/holds"; fake_mem 9000
+
 echo "== memory pressure and swap (the percentage alone can look calm)"
 printf '{"totalMB":24576,"usedMB":17000,"pressure":"critical","swapMB":9000}' > "$T/mem.json"
 out=$(wrap s6 'npx jest --ci')

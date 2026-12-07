@@ -8,6 +8,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { backfillDone, markerPath, progressPath } from './backfill.mjs';
 import { ledgerPath, readLedger, tally } from './ledger.mjs';
+import { mailRoot, tasks as mailTasks } from './mail.mjs';
 import { CATEGORIES, intervals, loadSessions, normCmd, sessionEnd, simplify, sweep } from './timeline.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -180,7 +181,7 @@ export function sessionView(s, now, windowMs) {
 export function board(sessions, { now = Date.now(), windowMs = 6 * 3600e3, machine = null, replay = null, live = true } = {}) {
   const views = sessions.map(s => sessionView(s, now, windowMs)).sort((a, b) => rank(b, now) - rank(a, now));
   const rc = recapOf(now);
-  for (const v of views) v.recap = rc.session(v.id);
+  for (const v of views) { v.recap = rc.session(v.id); v.mail = mailbox(v.cwd, { now }); }
   return {
     version: VERSION, now, windowMs, replay, live,
     categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, v.label])),
@@ -188,6 +189,64 @@ export function board(sessions, { now = Date.now(), windowMs = 6 * 3600e3, machi
     recap: rc.data,
     sessions: views,
   };
+}
+
+// ---- the Mailbox tab: supervisor <-> subagent mail (mail.mjs), per task, for the session's repo -------------------------
+// Read on every refresh (the page polls every 2 seconds), so a message sent with mail.mjs shows within one poll. The
+// file is parsed here rather than with mail.read(), which skips a bad line silently: the page shows the rest and says
+// which line it couldn't read. A unit is one dispatch's thread. Its state, most urgent first: blocked (a merge message
+// that says it was blocked, with no merge after it: needs you), merged, reported (the clock stops at the report),
+// idle (a dispatch that says "Queued" and nothing since), over (past its budget), working.
+const MAIL_MAX = 400;
+const BLOCKED = /^\s*(merge\s+)?blocked\b/i;
+const rootMemo = new Map();
+function rootOf(cwd, now) {
+  const hit = rootMemo.get(cwd);
+  if (hit && now - hit.at < 60e3) return hit.root;
+  const root = mailRoot(cwd);
+  rootMemo.set(cwd, { at: now, root });
+  return root;
+}
+export function mailbox(cwd, { now = Date.now() } = {}) {
+  if (!cwd) return { tasks: [] };
+  const root = rootOf(cwd, now);
+  const out = [];
+  for (const task of mailTasks(root)) {
+    let lines = [];
+    try { lines = readFileSync(join(root, '.proof', 'mail', `${task}.jsonl`), 'utf8').split('\n'); } catch { continue; }
+    if (lines.at(-1) === '') lines.pop();
+    const msgs = [];
+    let bad = null;
+    lines.forEach((l, i) => {
+      if (!l.trim()) return;
+      try { const m = JSON.parse(l); if (m && typeof m === 'object' && m.kind) msgs.push(m); else throw new Error('not a message'); }
+      catch { bad = bad || { line: i + 1, last: i === lines.length - 1 }; }
+    });
+    const units = [];
+    const byThread = new Map();
+    for (const m of msgs) {
+      if (m.kind === 'dispatch') {
+        const u = { unit: String(m.unit || m.to), to: m.to, thread: m.thread || m.id, budget_ms: Number(m.budget_ms) || 30 * 60e3, started: m.sent_at, end: null, msgs: [] };
+        units.push(u); byThread.set(u.thread, u);
+      }
+      const u = byThread.get(m.thread) || units.filter(x => x.unit === m.unit).at(-1);
+      if (u) u.msgs.push({ id: m.id, kind: m.kind, from: m.from, to: m.to, body: String(m.body ?? ''), t: m.sent_at });
+    }
+    for (const u of units) {
+      const report = u.msgs.findLast(m => m.kind === 'report');
+      const merge = u.msgs.findLast(m => m.kind === 'merge' || m.kind === 'blocked');
+      u.end = report ? report.t : null;
+      const elapsed = (u.end ?? now) - u.started;
+      u.state = merge && (merge.kind === 'blocked' || BLOCKED.test(merge.body)) ? 'blocked' : merge ? 'merged' : report ? 'reported'
+        : u.msgs.length === 1 && /^\s*queued\b/i.test(u.msgs[0].body) ? 'idle' : elapsed > u.budget_ms ? 'over' : 'working';
+      u.total = u.msgs.length;
+      if (u.msgs.length > MAIL_MAX) u.msgs = [u.msgs[0], ...u.msgs.slice(-(MAIL_MAX - 1))];
+    }
+    const last = msgs.reduce((n, m) => Math.max(n, m.sent_at || 0), 0);
+    out.push({ task, file: `.proof/mail/${task}.jsonl`, units, last, needsYou: units.some(u => u.state === 'blocked'),
+      error: bad ? { ...bad, shown: msgs.length } : null });
+  }
+  return { tasks: out.sort((a, b) => b.last - a.last) };
 }
 
 // ---- what proof caught (the "What proof caught" card), from the ledger ------------------------------------------------

@@ -26,7 +26,7 @@ if command -v claude >/dev/null 2>&1; then
 fi
 
 suites=("$@")
-[ ${#suites[@]} -gt 0 ] || suites=(memory-reading gate gate-guard memory-quick-dashboard dashboard updates release setup ledger agents rounds)
+[ ${#suites[@]} -gt 0 ] || suites=(memory-reading gate gate-classify gate-background gate-guard gate-merge gate-subagent supervisor memory-quick-dashboard dashboard updates release setup ledger agents rounds mail mail-hook mailbox)
 for s in "${suites[@]}"; do
   echo; echo "#### $s"
   bash "tests/$s.sh" || fail=1

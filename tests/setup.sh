@@ -123,7 +123,7 @@ printf 'lint:\n\techo\ntest:\n\techo\n' > Makefile
 out=$(node "$DET")
 expect "Makefile: lint and test targets" "grep -q 'make lint' <<<\"\$out\" && grep -q 'make test' <<<\"\$out\""
 
-echo "== jest and vitest get a per-reply fast command"
+echo "== jest, vitest, node --test and pytest get a per-reply fast command"
 clean
 printf '{"scripts":{"test":"echo jest"}}' > package.json; : > package-lock.json
 node "$DET" --write >/dev/null
@@ -132,6 +132,14 @@ clean
 printf '{"scripts":{"test":"echo vitest"}}' > package.json; : > package-lock.json
 node "$DET" --write >/dev/null
 expect "vitest: fast uses vitest related" "grep -q 'vitest related --run {files}' .claude/proof.json"
+clean
+printf '{"scripts":{"test":"node --test"}}' > package.json; : > package-lock.json
+node "$DET" --write >/dev/null
+expect "node --test: fast runs related.mjs, falling back to the test script" "grep -q \"related.mjs.*--run 'node --test' --full 'npm run test' -- {files}\" .claude/proof.json"
+clean
+printf '[tool.pytest.ini_options]\n' > pyproject.toml
+node "$DET" --write >/dev/null
+expect "pytest: fast runs related.mjs over test_*.py, with conftest in fullWhen" "grep -q \"related.mjs.*--run 'pytest -q' --full 'pytest'\" .claude/proof.json && grep -q conftest .claude/proof.json"
 clean
 printf '{"scripts":{"test":"echo tests"}}' > package.json; : > package-lock.json
 node "$DET" --write >/dev/null

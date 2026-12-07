@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proof home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ======================================================================================================
+   proof dashboard — home rework, direction A (sidebar), approved 2026-11-26 (mockup/v3/home-directions.html).
+   A slim left rail: nav (Overview · Mailbox · Memory) and every session, one line each, always visible.
+   Overview = summary tiles + session table. Mailbox and Memory cover every session. Clicking a session opens its
+   detail (today's session view, unchanged below its header). Alerts are header chips, never banners: orange
+   "needs you" (opens the Mailbox / the session), amber memory (closable until it gets worse).
+   v2 "Pulse" tokens. Orange only for "needs you now".
+   ====================================================================================================== */
+.theme-light {
+  --background: #fafafa; --card: #ffffff; --foreground: #09090b; --muted: #f4f4f5; --muted-foreground: #63636b;
+  --border: #e4e4e7; --subtle: #6b6b74; --track: #ececef; --rail: #f4f4f5;
+  --run: #16a34a; --run-ink: #15803d; --run-soft: #f0fdf4; --run-line: #bbf7d0;
+  --you: #ea580c; --you-ink: #c2410c; --you-soft: #fff7ed; --you-line: #fed7aa; --solid-you: #c2410c; --on-solid-you: #ffffff;
+  --warn: #d97706; --warn-ink: #b45309; --warn-soft: #fffbeb; --warn-line: #fde68a;
+  --bad: #dc2626; --bad-ink: #b91c1c; --bad-soft: #fef2f2; --bad-line: #fecaca;
+  --c-work: #2563eb; --c-work-ink: #1d4ed8;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .05);
+}
+.theme-dark {
+  --background: #09090b; --card: #111113; --foreground: #fafafa; --muted: #1c1c1f; --muted-foreground: #a1a1aa;
+  --border: #27272a; --subtle: #8b8b94; --track: #26262b; --rail: #0c0c0e;
+  --run: #22c55e; --run-ink: #4ade80; --run-soft: #052e16; --run-line: #14532d;
+  --you: #f97316; --you-ink: #fb923c; --you-soft: #2a1306; --you-line: #7c2d12; --solid-you: #f97316; --on-solid-you: #1a0b04;
+  --warn: #f59e0b; --warn-ink: #fbbf24; --warn-soft: #1f1606; --warn-line: #713f12;
+  --bad: #ef4444; --bad-ink: #f87171; --bad-soft: #2a0f0f; --bad-line: #7f1d1d;
+  --c-work: #3b82f6; --c-work-ink: #60a5fa;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .4);
+}
+:root {
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs: 13.5px; --fs-md: 15px; --fs-lg: 20px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --radius: 10px; --radius-sm: 6px; --radius-md: 8px;
+  --rail-w: 248px; --row-h: 52px; --rail-row-h: 34px;
+  --dur-fast: 120ms; --ease: cubic-bezier(0.2, 0, 0, 1); --pulse: 1800ms;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #52525b; font-family: var(--font); padding: 40px 0 80px; -webkit-font-smoothing: antialiased; display: grid; gap: 14px; justify-items: center; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+.caption { width: 1280px; color: #fafafa; font-size: 13.5px; margin-top: 28px; line-height: 1.5; }
+[data-screen] { width: 1280px; height: 800px; flex-shrink: 0; overflow: hidden; background: var(--background); color: var(--foreground); font-size: var(--fs); display: grid; grid-template-columns: var(--rail-w) 1fr; }
+.mut { color: var(--muted-foreground); }
+.mono { font-family: var(--mono); font-size: 12px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-xs); min-width: 0; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--subtle); }
+.dot.run { background: var(--run); animation: pulse var(--pulse) var(--ease) infinite; } .dot.you { background: var(--you); } .dot.idle { background: transparent; border: 1.5px solid var(--subtle); }
+@keyframes pulse { 50% { opacity: .35; } } @media (prefers-reduced-motion: reduce) { .dot.run { animation: none; } }
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: var(--radius-sm); font-size: 11.5px; font-weight: 500; border: 1px solid var(--border); white-space: nowrap; color: var(--muted-foreground); justify-self: start; }
+.badge.you { background: var(--solid-you); border-color: var(--solid-you); color: var(--on-solid-you); font-weight: 600; }
+.badge.run { background: var(--run-soft); border-color: var(--run-line); color: var(--run-ink); }
+.badge.warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn-ink); }
+.badge.bad { background: var(--bad-soft); border-color: var(--bad-line); color: var(--bad-ink); }
+
+/* rail */
+.rail { background: var(--rail); border-right: 1px solid var(--border); padding: var(--s4) var(--s3); display: grid; grid-template-rows: auto auto auto 1fr auto; gap: var(--s4); min-height: 0; }
+.logo { font-weight: 700; font-size: 16px; padding: 4px var(--s2); } .logo i { color: var(--run-ink); font-style: normal; }
+.nav { display: grid; gap: 2px; }
+.nav button { height: 32px; padding: 0 10px; border-radius: var(--radius-md); font-weight: 500; color: var(--muted-foreground); display: flex; align-items: center; gap: 8px; transition: background var(--dur-fast) var(--ease); }
+.nav button.on { background: var(--muted); color: var(--foreground); }
+.nav .kbd { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--subtle); }
+.cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; background: var(--muted); color: var(--muted-foreground); border: 1px solid var(--border); }
+.cnt.you { background: var(--solid-you); border-color: var(--solid-you); color: var(--on-solid-you); }
+.sec { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--subtle); padding: 0 10px; display: flex; justify-content: space-between; }
+.slist { display: grid; gap: 1px; align-content: start; overflow: hidden; min-height: 0; }
+.srow { display: grid; grid-template-columns: 8px 1fr auto; gap: 10px; align-items: center; height: var(--rail-row-h); padding: 0 10px; border-radius: var(--radius-md); transition: background var(--dur-fast) var(--ease); }
+.srow.on { background: var(--muted); }
+.srow .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 13px; }
+.srow .m { font-size: 11px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.srow .yb { width: 18px; height: 18px; border-radius: 5px; background: var(--solid-you); color: var(--on-solid-you); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.more { height: 30px; padding: 0 10px; font-size: var(--fs-sm); color: var(--muted-foreground); border-radius: var(--radius-md); }
+.rfoot { border-top: 1px solid var(--border); padding: var(--s3) 10px 0; display: grid; gap: 6px; }
+.memline { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-xs); color: var(--muted-foreground); }
+.memline b { font-weight: 500; font-variant-numeric: tabular-nums; } .memline b.hi { color: var(--warn-ink); }
+.membar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; } .membar i { display: block; height: 100%; background: var(--subtle); } .membar.hi i { background: var(--warn); }
+.updated { font-size: 11px; color: var(--subtle); }
+
+/* main */
+.main { padding: var(--s6) var(--s8); display: grid; gap: var(--s5); align-content: start; min-width: 0; overflow: hidden; }
+.head { display: flex; align-items: center; gap: var(--s3); min-height: 32px; }
+.head h1 { font-size: var(--fs-md); font-weight: 600; white-space: nowrap; }
+.head .chips { margin-left: auto; display: flex; gap: var(--s2); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font-size: var(--fs-sm); font-weight: 500; border: 1px solid var(--border); color: var(--muted-foreground); white-space: nowrap; }
+.chip.you { border-color: var(--you-line); color: var(--you-ink); background: var(--you-soft); }
+.chip.warn { border-color: var(--warn-line); color: var(--warn-ink); background: var(--warn-soft); }
+.chip .cd { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip-x { height: 28px; width: 24px; margin-left: -8px; color: var(--warn-ink); display: inline-grid; place-items: center; font-size: 12px; }
+.crumb button { height: 28px; padding: 0 4px; border-radius: var(--radius-sm); } .crumb { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-weight: 500; }
+.crumb b { color: var(--foreground); font-weight: 600; font-size: var(--fs-md); }
+
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); }
+.kpi { padding: var(--s4); display: grid; gap: 4px; align-content: start; height: 100px; }
+.kpi .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .l { font-size: var(--fs-xs); color: var(--muted-foreground); }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: 6px; }
+.bars i { flex: 1; background: var(--c-work); border-radius: 2px; opacity: .8; }
+.spark { height: 30px; width: 100%; margin-top: 6px; }
+
+.tbl { display: grid; }
+.tr { display: grid; grid-template-columns: minmax(0, 2.3fr) 104px minmax(0, 1.4fr) 92px 72px 120px; gap: var(--s4); align-items: center; height: var(--row-h); padding: 0 var(--s4); border-top: 1px solid var(--border); width: 100%; transition: background var(--dur-fast) var(--ease); }
+.tr.th { height: 36px; border-top: 0; font-size: var(--fs-xs); color: var(--muted-foreground); }
+.tr .nm { display: grid; grid-template-columns: 8px 1fr; gap: 10px; align-items: center; min-width: 0; }
+.tr .nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.tr .nm small { grid-column: 2; font-size: 11px; color: var(--muted-foreground); }
+.tr .sub { font-size: var(--fs-xs); color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr .sub.bad { color: var(--bad-ink); }
+.mini { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; } .mini i { display: block; height: 100%; background: var(--run); }
+.prog { display: grid; gap: 4px; } .prog span { font-size: 11px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* mailbox (all sessions) */
+.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--radius-md); background: var(--muted); border: 1px solid var(--border); }
+.seg button { height: 28px; min-width: 104px; padding: 0 12px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 500; color: var(--muted-foreground); text-align: center; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-xs); }
+.group { display: grid; gap: var(--s3); }
+.ghead { display: flex; align-items: center; gap: var(--s3); }
+.ghead b { font-weight: 600; } .ghead .open { margin-left: auto; font-size: var(--fs-sm); color: var(--muted-foreground); height: 28px; padding: 0 8px; border-radius: var(--radius-sm); }
+.lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+.lane { padding: var(--s4); display: grid; gap: 10px; align-content: start; }
+.lane.over { border-color: var(--warn-line); } .lane.blocked { border-color: var(--bad-line); }
+.lane .lt { display: flex; gap: 8px; align-items: center; } .lane .lt b { font-weight: 600; } .lane .lt .badge { margin-left: auto; }
+.budget { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; } .budget i { display: block; height: 100%; background: var(--run); } .budget.over i { background: var(--warn); } .budget.blocked i { background: var(--bad); }
+.note { padding: 8px 10px; border-radius: var(--radius-md); background: var(--muted); display: grid; gap: 4px; font-size: var(--fs-sm); line-height: 1.45; }
+.note .meta { font-size: 11px; color: var(--muted-foreground); }
+
+/* session detail stand-in (today's view, unchanged below the header) */
+.dgrid { display: grid; grid-template-columns: 340px 1fr; gap: var(--s4); }
+.dcard { padding: var(--s5); display: grid; gap: var(--s3); align-content: start; height: 240px; }
+.ring { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(closest-side, var(--card) 80%, transparent 81%), conic-gradient(var(--run) 79%, var(--track) 0); }
+.d4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); }
+.d4 .card { padding: var(--s4); height: 110px; display: grid; gap: 6px; align-content: start; }
+.tabs2 { display: flex; gap: 2px; border-bottom: 1px solid var(--border); }
+.tabs2 button { height: 36px; padding: 0 12px; font-size: var(--fs-sm); font-weight: 500; color: var(--muted-foreground); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs2 button.on { color: var(--foreground); border-bottom-color: var(--foreground); }
+.agents { display: grid; gap: 8px; } .agent { display: flex; gap: 10px; align-items: center; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: var(--fs-sm); } .agent .r { margin-left: auto; color: var(--muted-foreground); font-size: 11px; }
+
+/* memory */
+.memgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.mcard { padding: var(--s5); display: grid; gap: var(--s3); align-content: start; }
+.big { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.proc { display: grid; grid-template-columns: 1fr 80px; gap: 8px; font-size: var(--fs-sm); }
+.proc span:nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+
+/* empty */
+.empty { justify-self: center; align-self: center; text-align: center; display: grid; gap: var(--s2); max-width: 420px; margin-top: 160px; }
+.empty b { font-size: var(--fs-md); } .empty code { font-family: var(--mono); font-size: 12px; background: var(--muted); padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<script>
+// ---- data (realistic: the sessions on this machine today) --------------------------------------------------------
+const SESS = [
+  { id: 1, t: 'Proof supervisor-subagent model', p: 'proof · main', st: 'you', state: 'needs you', what: 'unit-1 is over budget', ag: '7 done', gate: '11/21', gbad: true, time: '6h 24m', prog: [11, 14], mail: 2 },
+  { id: 2, t: 'Hyper-personalized LinkedIn outreach', p: 'reach · feat/compose', st: 'run', state: 'working', what: 'Editing src/compose.ts', ag: '2 running', gate: 'passed', time: '1h 12m', prog: [5, 11] },
+  { id: 3, t: 'Checkout flow e2e', p: 'shop · main', st: 'run', state: 'working', what: 'Running e2e tests · 3 of 9', ag: '1 running', gate: 'running', time: '41m', prog: [3, 10] },
+  { id: 4, t: 'Onboarding copy pass', p: 'agendum · copy', st: 'you', state: 'needs you', what: 'Asked you a question', ag: '—', gate: 'failed', gbad: true, time: '18m', prog: [3, 5] },
+  { id: 5, t: 'Internationalization for web', p: 'agendum · i18n', st: 'idle', state: 'waiting', what: 'Waiting on you · 14m', ag: '—', gate: 'passed', time: '3h 05m', prog: [9, 9] },
+  { id: 6, t: 'Untitled session', p: 'site · main', st: 'idle', state: 'finished', what: 'Finished 2h ago', ag: '—', gate: '—', time: '22m', prog: null },
+];
+const MORE = ['Pricing page polish', 'Stripe webhook retries', 'Release 0.9.1 notes', 'Flaky gate-guard test', 'Agendum calendar sync', 'Video end card', 'Docs: setup skill', 'Memory chart on site', 'OG image refresh']
+  .map((t, i) => ({ id: 7 + i, t, p: 'misc', st: 'idle', state: 'finished', what: `Finished ${i + 3}h ago`, ag: '—', gate: 'passed', time: `${12 + i * 7}m`, prog: null }));
+
+const chip = { you: (n, what) => `<button class="chip you" data-testid="chip-you"><span class="cd"></span>${n > 1 ? `${n} need you` : what}</button>`,
+  mem: () => `<button class="chip warn" data-testid="chip-mem">Memory 81% · runs wait</button><button class="chip-x" aria-label="Hide until memory gets worse" data-testid="chip-mem-x">✕</button>` };
+
+function rail(sel, { list = SESS, nav = 'overview', light, memHi = true } = {}) {
+  const shown = list.slice(0, 12), extra = list.length - shown.length;
+  return `<aside class="rail">
+    <div class="logo" data-testid="logo">proof<i>.</i></div>
+    <div class="nav">
+      <button class="${nav === 'overview' ? 'on' : ''}" data-testid="nav-overview">Overview <span class="kbd">O</span></button>
+      <button class="${nav === 'mail' ? 'on' : ''}" data-testid="nav-mail">Mailbox <span class="cnt you">2</span><span class="kbd">M</span></button>
+      <button class="${nav === 'memory' ? 'on' : ''}" data-testid="nav-memory">Memory <span class="kbd">Y</span></button>
+    </div>
+    <div class="sec" data-testid="sec-sessions"><span>Sessions</span><span>${list.length}</span></div>
+    <div class="slist">${shown.map((s, i) => `<button class="srow ${s.id === sel ? 'on' : ''}" data-testid="rail-${i + 1}" title="${s.t}"><span class="dot ${s.st}"></span><span class="t">${s.t}</span>${s.st === 'you' ? '<span class="yb" aria-label="needs you">!</span>' : `<span class="m">${s.time}</span>`}</button>`).join('')}
+      ${extra > 0 ? `<button class="more" data-testid="rail-more">Show ${extra} more</button>` : ''}</div>
+    <div class="rfoot">
+      <div class="memline" data-testid="rail-mem"><span>Memory</span><b class="${memHi ? 'hi' : ''}">${memHi ? '81%' : '58%'}</b></div>
+      <div class="membar ${memHi ? 'hi' : ''}" data-testid="rail-membar"><i style="width:${memHi ? 81 : 58}%"></i></div>
+      <span class="updated" data-testid="rail-updated">Updated 1s ago</span>
+    </div>
+  </aside>`;
+}
+const bars = (id, n = 28) => `<div class="bars" data-testid="${id}">${Array.from({ length: n }, (_, k) => `<i style="height:${18 + Math.round(76 * Math.abs(Math.sin(k * 1.7 + 3)))}%"></i>`).join('')}</div>`;
+const spark = id => `<svg class="spark" viewBox="0 0 200 30" preserveAspectRatio="none" data-testid="${id}"><polyline fill="none" stroke="var(--warn)" stroke-width="1.5" vector-effect="non-scaling-stroke" points="0,22 20,20 40,21 60,16 80,13 100,14 120,11 140,10 160,8 180,9 200,7"/></svg>`;
+const kpis = list => `<div class="kpis">
+  <div class="card kpi"><span class="l" data-testid="k-sessions-l">Sessions</span><span class="v" data-testid="k-sessions">${list.length}</span><span class="l" data-testid="k-sessions-s">2 working · 2 need you</span></div>
+  <div class="card kpi"><span class="l" data-testid="k-agents-l">Agents</span><span class="v" data-testid="k-agents">3 running</span><span class="l" data-testid="k-agents-s">14 done today</span></div>
+  <div class="card kpi"><span class="l" data-testid="k-activity-l">Activity, last hour</span>${bars('k-activity')}</div>
+  <div class="card kpi"><span class="l" data-testid="k-mem-l">Memory · 19.3 of 24 GB</span>${spark('k-mem')}</div>
+</div>`;
+const table = list => `<div class="card tbl" data-testid="sessions">
+  <div class="tr th" data-testid="th"><span>Session</span><span>State</span><span>Doing</span><span>Agents</span><span>Gate</span><span>Progress</span></div>
+  ${list.slice(0, 9).map((s, i) => `<button class="tr" data-testid="row-${i + 1}"><span class="nm"><span class="dot ${s.st}"></span><b>${s.t}</b><small>${s.p} · ${s.time}</small></span><span class="badge ${s.st === 'you' ? 'you' : s.st === 'run' ? 'run' : ''}">${s.state}</span><span class="sub">${s.what}</span><span class="sub">${s.ag}</span><span class="sub ${s.gbad ? 'bad' : ''}">${s.gate}</span>${s.prog ? `<span class="prog"><span class="mini"><i style="width:${Math.round(s.prog[0] / s.prog[1] * 100)}%"></i></span><span>${s.prog[0]} of ${s.prog[1]} features</span></span>` : '<span class="sub">—</span>'}</button>`).join('')}
+</div>`;
+
+const overview = ({ list = SESS, memChip = true } = {}) => rail(0, { list }) + `<main class="main">
+  <div class="head"><h1 data-testid="title">Overview</h1><span class="mut" data-testid="title-sub">${list.length} sessions · ${list === SESS ? 5 : 6} projects</span>
+    <div class="chips">${chip.you(2)}${memChip ? chip.mem() : ''}</div></div>
+  ${kpis(list)}${table(list)}
+</main>`;
+
+const lane = (id, name, cls, badge, pct, time, last, meta) => `<div class="card lane ${cls}" data-testid="${id}"><div class="lt"><b>${name}</b><span class="badge ${badge[0]}">${badge[1]}</span></div><div class="budget ${cls}"><i style="width:${pct}%"></i></div><span class="mut" style="font-size:11.5px">${time}</span><div class="note"><span>${last}</span><span class="meta">${meta}</span></div></div>`;
+const mailbox = () => rail(0, { nav: 'mail' }) + `<main class="main">
+  <div class="head"><h1 data-testid="title">Mailbox</h1><span class="mut" data-testid="title-sub">2 sessions · 2 tasks · 5 units</span>
+    <div class="chips"><div class="seg"><button aria-pressed="true" data-testid="view-lanes">Lanes</button><button aria-pressed="false" data-testid="view-conversation">Conversation</button></div></div></div>
+  <section class="group" data-testid="g1">
+    <div class="ghead"><span class="dot you"></span><b data-testid="g1-title">Proof supervisor-subagent model</b><span class="mut" data-testid="g1-task">task demo · 2 units</span><button class="open" data-testid="g1-open">Open session →</button></div>
+    <div class="lanes">${lane('g1-lane-1', 'unit-1', 'over', ['warn', 'over budget'], 100, '29m of 20m', 'form renders, wiring submit', 'unit-1 → supervisor · 31m ago')}${lane('g1-lane-2', 'unit-2', 'blocked', ['bad', 'merge blocked'], 60, '12m of 20m', 'Merge blocked: tests/auth.sh fails', 'proof → unit-2 · 4m ago')}</div>
+  </section>
+  <section class="group" data-testid="g2">
+    <div class="ghead"><span class="dot run"></span><b data-testid="g2-title">Hyper-personalized LinkedIn outreach</b><span class="mut" data-testid="g2-task">task compose · 3 units</span><button class="open" data-testid="g2-open">Open session →</button></div>
+    <div class="lanes">${lane('g2-lane-1', 'templates', '', ['run', 'working'], 40, '8m of 20m', 'Three tone presets wired; adding tests', 'templates → supervisor · 2m ago')}${lane('g2-lane-2', 'scoring', '', ['run', 'merged'], 100, '17m of 30m', 'Merged worktree-agent-a91c', 'proof → scoring · 9m ago')}${lane('g2-lane-3', 'export', '', ['', 'waiting'], 0, 'queued', 'Queued: CSV export after scoring', 'supervisor → export · 20m ago')}</div>
+  </section>
+</main>`;
+
+const detail = () => rail(1) + `<main class="main">
+  <div class="head"><div class="crumb"><button data-testid="crumb-overview">Overview</button><span data-testid="crumb-sep">/</span><b data-testid="title">Proof supervisor-subagent model</b></div><span class="mut" data-testid="title-sub">proof · main · started 6h 24m ago · Opus 5.5</span>
+    <div class="chips"><button class="chip you" data-testid="chip-you"><span class="cd"></span>unit-1 over budget</button></div></div>
+  <div class="tabs2"><button class="on" data-testid="dt-activity">Activity</button><button data-testid="dt-mail">Mailbox <span class="cnt you">2</span></button><button data-testid="dt-timeline">Timeline</button><button data-testid="dt-time">Where the time went</button><button data-testid="dt-log">Log</button></div>
+  <div class="dgrid">
+    <div class="card dcard"><div style="display:flex;gap:20px;align-items:center"><div class="ring" data-testid="d-ring"></div><div style="display:grid;gap:6px"><span class="badge run" data-testid="d-live">Live</span><b style="font-size:22px" data-testid="d-state">Working</b><span class="mut" data-testid="d-doing">Drawing the home mockup</span></div></div>
+      <div class="mut" style="font-size:12px" data-testid="d-split">Claude working 53m · waiting on you 3h 58m · agents 7 of 7</div></div>
+    <div class="card dcard"><b data-testid="d-agents-h">Agents · 7 done</b><div class="agents">
+      <div class="agent" data-testid="d-a1"><span class="dot"></span>Lane A2+A3: supervisor mode<span class="r">4m</span></div>
+      <div class="agent" data-testid="d-a2"><span class="dot"></span>Lane A4+A5: mail delivery<span class="r">2m</span></div>
+      <div class="agent" data-testid="d-a3"><span class="dot"></span>Lane A6: merges through the gate<span class="r">2m</span></div>
+      <div class="agent" data-testid="d-a4"><span class="dot"></span>Probe: worktree subagent payload<span class="r">6s</span></div></div></div>
+  </div>
+  <div class="d4">
+    <div class="card" data-testid="d-tasks"><span class="mut" style="font-size:11.5px">Tasks</span><b>4 of 6</b></div>
+    <div class="card" data-testid="d-features"><span class="mut" style="font-size:11.5px">Features · features.json</span><b>11 of 14</b></div>
+    <div class="card" data-testid="d-gate"><span class="mut" style="font-size:11.5px">Gate checks</span><span class="badge bad">Last round failed</span></div>
+    <div class="card" data-testid="d-mem"><span class="mut" style="font-size:11.5px">Memory</span><span class="badge warn">Runs wait their turn</span></div>
+  </div>
+</main>`;
+
+const memory = () => rail(0, { nav: 'memory' }) + `<main class="main">
+  <div class="head"><h1 data-testid="title">Memory</h1><span class="mut" data-testid="title-sub">19.3 of 24 GB · ceiling 90%</span></div>
+  <div class="memgrid">
+    <div class="card mcard"><span class="mut" data-testid="m-now-l">Now</span><span class="big" data-testid="m-now">81%</span><span class="badge warn" data-testid="m-state">Runs and agents wait their turn</span>${spark('m-spark')}</div>
+    <div class="card mcard"><span class="mut" data-testid="m-apps-l">Using the most</span>
+      <div class="proc" data-testid="m-apps"><span>Brave Browser</span><span>3.4 GB</span><span>Orca</span><span>3.1 GB</span><span>proof sessions (6)</span><span>2.2 GB</span><span>Docker</span><span>1.8 GB</span></div>
+      <span class="mut" style="font-size:12px" data-testid="m-advice">Closing Brave Browser and Orca would free about 6.5 GB, so checks and agents run side by side again.</span></div>
+  </div>
+</main>`;
+
+const empty = () => rail(0, { list: [], memHi: false }) + `<main class="main">
+  <div class="head"><h1 data-testid="title">Overview</h1></div>
+  <div class="empty"><b data-testid="empty-title">No sessions yet</b><span class="mut" data-testid="empty-body">Start Claude Code in a project with proof turned on and it shows up here within a couple of seconds. To turn proof on, ask for <code>proof:setup</code>.</span></div>
+</main>`;
+
+const frames = [
+  ['overview', 'dark', '1 · Overview (the page the dashboard opens on). Rail: nav + every session, one line each; orange "!" = needs you. Header chips replace both banners: the orange one opens what needs you, the amber memory chip has ✕. Tiles keep today\'s graphs (activity bars, memory spark). Click a row → session detail.', overview],
+  ['overview-light', 'light', '2 · Light theme.', overview],
+  ['mailbox', 'dark', '3 · Mailbox across every session: grouped by session, lanes per unit (Conversation toggle kept). "Open session →" goes to that session.', mailbox],
+  ['session', 'dark', '4 · Session detail (rail item or table row). Breadcrumb back to Overview. Today\'s session view below the header; the old footer drawers (Timeline, Where the time went, Log) become tabs, plus this session\'s Mailbox.', detail],
+  ['memory', 'dark', '5 · Memory: the full view moves here from the banner; the banner is gone.', memory],
+  ['mem-dismissed', 'dark', '6 · Memory chip closed with ✕: hidden until memory crosses the next line (critical) or the page reloads; the rail footer still shows it.', () => overview({ memChip: false })],
+  ['long', 'dark', '7 · Many sessions: the rail shows 12 and "Show N more"; the table shows needs-you and working first.', () => overview({ list: [...SESS, ...MORE] })],
+  ['empty', 'dark', '8 · No sessions yet.', empty],
+];
+for (const [id, theme, cap, f] of frames) document.write(`<div class="caption" data-testid="cap-${id}">${cap}</div><div class="theme-${theme}" data-screen="${id}">${f()}</div>`);
+</script>
+</body>
+</html>
