@@ -221,6 +221,7 @@ Checked at every step. Your agent plans it, designs it, then builds it. Each ste
 | [`/proof:design`](plugins/proof/skills/design/SKILL.md) | Spec → HTML mockup | Every screen, state and test ID exists |
 | [`/proof:build`](plugins/proof/skills/build/SKILL.md) | Any code change | Tests come first, the app is run, screens match the mockup |
 | [`/proof:quick`](plugins/proof/skills/quick/SKILL.md) | Fixes up to 3 files | The narrowest check passes, then the commit gate |
+| [`/proof:cite`](plugins/proof/skills/cite/SKILL.md) | Papers, theses and reports with references | Every DOI, arXiv ID, ISBN and link resolves, and is the work the reference names |
 | [`/proof:watch`](plugins/proof/skills/watch/SKILL.md) | Long or parallel work | Opens the live dashboard |
 
 The second agent is `proof:verifier`: before each unit of work is called done, it reviews it against what was asked, in a fresh context.
@@ -363,7 +364,7 @@ you, flaky checks (failed, then passed on the same code) and time spent in check
 
 ## Privacy
 
-proof makes one network call: at most once a day, in the background, it reads the released version number from GitHub (`raw.githubusercontent.com`) to tell you about updates. Nothing is sent. Turn it off with `"updateCheck": false` in `~/.config/proof/machine.json`. The dashboard listens on 127.0.0.1 only. It reads Claude Code's own logs in `~/.claude` to draw the dashboard (for other agents, a log proof's hooks write in its data folder), and only ever stops processes Claude started.
+proof makes one network call: at most once a day, in the background, it reads the released version number from GitHub (`raw.githubusercontent.com`) to tell you about updates. Nothing is sent. Turn it off with `"updateCheck": false` in `~/.config/proof/machine.json`. If you add the [citations check](plugins/proof/skills/cite/SKILL.md#check) to a project, it also looks up that project's references: it sends each DOI, arXiv ID, ISBN and link (nothing else) to Crossref, DataCite, doi.org, arXiv, Open Library, Google Books and the cited sites. The dashboard listens on 127.0.0.1 only. It reads Claude Code's own logs in `~/.claude` to draw the dashboard (for other agents, a log proof's hooks write in its data folder), and only ever stops processes Claude started.
 
 ## Limits
 
