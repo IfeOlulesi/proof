@@ -23,7 +23,7 @@ import os from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  cacheGet, cachePut, dataDir, git, gitRoot, loadConfig, loadState, protectedSnapshot, saveState, sha, shellCode, treeFingerprint,
+  cacheGet, cachePut, dataDir, git, gitRoot, loadConfig, loadState, protectedSnapshot, PROTECTED_ON_CREATE, saveState, sha, shellCode, treeFingerprint,
 } from './lib.mjs';
 import { hookInput } from './agents/index.mjs';
 import { mergeAbortNote, mergeRefusal } from './merge.mjs';
@@ -429,9 +429,10 @@ function checkTamper(st) {
   if (!st.protectedAtStart) return null;
   const now = protectedSnapshot(base);
   const diffs = Object.keys(now)
-    .filter(p => now[p] !== st.protectedAtStart[p] && (st.protectedAtStart[p] !== null || p === '.claude/settings.json'))
+    .filter(p => now[p] !== st.protectedAtStart[p] && (st.protectedAtStart[p] !== null || PROTECTED_ON_CREATE.includes(p)))
     .map(p => ({ p, why: !now[p] ? null : p === '.claude/proof.json' ? loosened(st.checksAtStart) : [] }))
-    .filter(d => d.p !== '.claude/proof.json' || !d.why || d.why.length);
+    .filter(d => d.p !== '.claude/proof.json' || !d.why || d.why.length)
+    .filter(d => !(d.p === '.claude/citations-allow.txt' && d.why === null));   // deleting the allowlist only tightens
   if (!diffs.length) return null;
   const sig = sha(JSON.stringify(diffs.map(({ p }) => [p, now[p]])));
   if (st.ackedProtected === sig) return null;

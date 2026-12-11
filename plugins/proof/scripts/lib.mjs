@@ -12,7 +12,11 @@ export const PROTECTED = [
   'fidelity/extract-inventory.mjs',
   'fidelity/verify-screen.mjs',
   'fidelity/verify-screen.sh',
+  '.claude/citations-allow.txt',
 ];
+// Of those, the ones whose creation already loosens a check: every entry in the citations allowlist is a reference
+// the citations check no longer looks up.
+export const PROTECTED_ON_CREATE = ['.claude/settings.json', '.claude/citations-allow.txt'];
 
 export const sha = s => createHash('sha256').update(s).digest('hex');
 

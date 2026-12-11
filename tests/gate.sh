@@ -133,6 +133,9 @@ git checkout -q .claude/proof.json
 echo '{"disableAllHooks":true}' > .claude/settings.json; out=$(stop s1 p9f)
 expect "creating .claude/settings.json is caught" "grep -q 'changed: .claude/settings.json' <<<\"\$out\""
 rm .claude/settings.json
+echo 'https://paywalled.example/article' > .claude/citations-allow.txt; out=$(stop s1 p9g)
+expect "creating .claude/citations-allow.txt is caught (it switches references off)" "grep -q 'changed: .claude/citations-allow.txt' <<<\"\$out\""
+rm .claude/citations-allow.txt
 
 echo "== a session that sets the gate up isn't asked to have it reviewed"
 mv .claude/proof.json "$T/proof.json"; ss s3 >/dev/null; cp "$T/proof.json" .claude/proof.json
