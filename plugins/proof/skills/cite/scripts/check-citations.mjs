@@ -15,6 +15,7 @@
 // (one URL, DOI, arXiv ID, ISBN or BibTeX key per line, # for comments); proof asks the user before that file changes.
 // Network: only the identifiers and links are sent, to the services above and to the cited sites. Lookups that
 // succeeded are cached in proof's data folder (30 days for identifiers, a day for links); failures never are.
+// PROOF_CITE_DEBUG=1 prints each lookup, its status and how long it took.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { dataDir, git, gitRoot } from '../../../scripts/lib.mjs';
@@ -106,12 +107,16 @@ function findIds(text) {
 const STOP = new Set(('a an and are as at be by for from has have in into is it its of on or that the their this to was ' +
   'were with without via using use based towards toward new study analysis approach between over under than vs versus ' +
   'der die das und von zur des les la le et en de du').split(' '));
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 function words(s) {
   return String(s || '')
     .replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;|&#\d+;/gi, ' ')
     .replace(/\\[a-zA-Z]+\*?/g, ' ').replace(/[{}$]/g, '')
-    .normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !STOP.has(w));
+    .normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    // Chinese and Japanese aren't written with spaces: each character counts as a word.
+    .flatMap(w => (CJK.test(w) ? [...w] : [w]))
+    .filter(w => (w.length >= 3 || CJK.test(w)) && !STOP.has(w));
 }
 // Share of the record's title words that the reference text contains.
 function recall(title, text) {
@@ -126,6 +131,16 @@ function dice(a, b) {
   for (const w of x) if (y.has(w)) n++;
   return (2 * n) / (x.size + y.size);
 }
+// A record's title without its subtitle or edition notes ("Elementary Statistics: A Step by Step Approach/With
+// Student Solutions Manual"): references often cite only the main title, so it counts as a match too.
+const mainTitle = t => String(t || '').split(/\s*[:?\/]\s*|\s+[-\u2013\u2014]\s+|\.\s+/)[0];
+// The best match over every title the record gives (original language, translated, short) and their main titles.
+const best = (f, res, other) => {
+  // Markup in a title ("An<i>In Vitro</i>Synergistic") reads as a word break or as nothing, depending on who copied it.
+  const all = [...new Set([res.title, ...(res.titles || [])].filter(Boolean).flatMap(t => [t, t.replace(/<[^>]+>/g, '')]))];
+  const scores = all.flatMap(t => [f(t, other), words(mainTitle(t)).length >= 2 ? f(mainTitle(t), other) : null]).filter(x => x !== null);
+  return scores.length ? Math.max(...scores) : null;
+};
 const cut = (s, n = 90) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -144,7 +159,9 @@ async function get(url, { accept = '*/*', body = true } = {}) {
   let last;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
+      const t0 = Date.now();
       const r = await fetch(url, { headers: { 'user-agent': UA, accept }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
+      if (process.env.PROOF_CITE_DEBUG) console.error(`[cite] ${r.status} ${Date.now() - t0} ms ${url}`);
       if ((r.status === 429 || r.status >= 500) && attempt === 0) {
         r.body?.cancel().catch(() => {});
         await sleep(Math.min(5000, 1000 * (Number(r.headers.get('retry-after')) || 1.5)));
@@ -171,14 +188,14 @@ async function resolveDoi(doi) {
   const cr = await get(`https://api.crossref.org/works/${enc}`, { accept: 'application/json' });
   if (cr.status === 200) {
     const m = json(cr.text)?.message || {};
-    return { ok: true, where: 'Crossref', title: m.title?.[0] || null,
+    return { ok: true, where: 'Crossref', title: m.title?.[0] || null, titles: [...(m.title || []), ...(m['original-title'] || []), ...(m['short-title'] || [])],
       authors: (m.author || []).map(a => a.family || a.name).filter(Boolean),
       years: yearsOf(m.issued, m['published-print'], m['published-online'], m.published) };
   }
   const dc = await get(`https://api.datacite.org/dois/${enc}`, { accept: 'application/vnd.api+json' });
   if (dc.status === 200) {
     const a = json(dc.text)?.data?.attributes || {};
-    return { ok: true, where: 'DataCite', title: a.titles?.[0]?.title || null,
+    return { ok: true, where: 'DataCite', title: a.titles?.[0]?.title || null, titles: (a.titles || []).map(t => t.title),
       authors: (a.creators || []).map(c => c.familyName || c.name).filter(Boolean),
       years: a.publicationYear ? [Number(a.publicationYear)] : [] };
   }
@@ -493,7 +510,7 @@ for (const r of refs) {
   if (r.bib) {   // BibTeX: the entry must be this work
     let bad = false;
     if (res.title && r.bib.title) {
-      const s = dice(res.title, r.bib.title);
+      const s = best(dice, res, r.bib.title);
       if (s !== null && s < (r.kind === 'isbn' ? 0.4 : 0.5)) { fails.push(`${at} ${r.label} ${what}: the title doesn't match — ${on}, the entry says "${cut(r.bib.title, 80)}"`); bad = true; }
     }
     const y = Number(/\d{4}/.exec(r.bib.year || '')?.[0]);
@@ -513,7 +530,7 @@ for (const r of refs) {
   }
 
   if (r.context !== null && r.context !== undefined) {   // an entry in a reference list
-    const s = res.title ? recall(res.title, r.context) : null;
+    const s = res.title ? best(recall, res, r.context) : null;
     if (s === null || words(r.context).length < 3) {
       if (!res.title) notes.push(`${at} ${what} is registered, but ${res.where} gives no title, so the title wasn't compared`);
       continue;

@@ -23,6 +23,14 @@ cat > "$PROOF_CITE_FIXTURES" <<'JSON'
   "https://export.arxiv.org/api/query?id_list=1706.03762&max_results=1": { "body":
     "<feed><entry><id>http://arxiv.org/abs/1706.03762v7</id><published>2017-06-12T17:57:34Z</published><title>Attention Is All You Need</title><author><name>Ashish Vaswani</name></author></entry></feed>" },
   "https://openlibrary.org/isbn/9780262035613.json": { "body": { "title": "Deep Learning", "publish_date": "2016" } },
+  "https://openlibrary.org/isbn/9780075610496.json": { "body": { "title": "Elementary Statistics: A Step by Step Approach/With Student Solutions Manual" } },
+  "https://api.crossref.org/works/10.1000/ru1": { "body": { "message": {
+    "title": ["Демографические изменения в Республике Корея", "Demographic Changes in the Republic of Korea"],
+    "author": [{ "family": "Мурадьянц" }, { "family": "Мосейчук" }], "issued": { "date-parts": [[2023]] } } } },
+  "https://api.crossref.org/works/10.1000/zh1": { "body": { "message": { "title": ["深度学习在医学影像中的应用"],
+    "author": [{ "family": "王" }], "issued": { "date-parts": [[2020]] } } } },
+  "https://api.crossref.org/works/10.1000/tags": { "body": { "message": { "title": ["An<i>In Vitro</i>Synergistic Interaction of Thyme Oil and Antibiotics"],
+    "author": [{ "family": "Ilić" }], "issued": { "date-parts": [[2014]] } } } },
   "https://good.org/page": { "status": 200 },
   "https://good.org/gone": { "status": 404 },
   "https://blocked.org/p": { "status": 403 }
@@ -52,6 +60,7 @@ curl https://good.org/gone   # in a code block: not a citation
 - Typo, T. (2016). A book. ISBN 978-0262035614
 - Nobody, N. (2029). A preprint from the future. arXiv:2999.00001
 - LeCun, Y. (2015). Deep learning. https://onlinelibrary.wiley.com/doi/10.1038/nature14539
+- Bluman, A. (1992). Elementary Statistics. ISBN 9780075610496
 
 # Appendix
 
@@ -69,6 +78,13 @@ cat > refs.bib <<'BIB'
 @article{wrongtitle, title = {Gradient descent for protein folding}, author = {LeCun, Yann}, year = {2015}, doi = {10.1038/nature14539}}
 @misc{vaswani, title = {Attention is all you need}, author = {Vaswani, Ashish}, year = 2017, eprint = {1706.03762}, archivePrefix = {arXiv}}
 @book{nolink, title = {A Book}, author = {X, Y}, year = 2001}
+@article{ruEnglish, title = {Demographic changes in the Republic of Korea}, author = {Мурадьянц, В.А.}, year = 2023, doi = {10.1000/ru1}}
+@article{ruRussian, title = {Демографические изменения в Республике Корея}, author = {Мурадьянц, В.А.}, year = 2023, doi = {10.1000/ru1}}
+@article{arabicWrong, title = {تمرينات مصاحبة لمكمل الميلاتونين في الإجهاد التأكسدي}, author = {مرعيد, مريم}, year = 2023, doi = {10.1000/ru1}}
+@article{tagsGlued, title = {AnIn VitroSynergistic Interaction of Thyme Oil and Antibiotics}, author = {Ilic, B.}, year = 2014, doi = {10.1000/tags}}
+@article{tagsSpaced, title = {An In Vitro Synergistic Interaction of Thyme Oil and Antibiotics}, author = {Ilić, B.}, year = 2014, doi = {10.1000/tags}}
+@article{zhRight, title = {深度学习在医学影像中的应用}, author = {王, 伟}, year = 2020, doi = {10.1000/zh1}}
+@article{zhWrong, title = {量子计算的新算法}, author = {王, 伟}, year = 2020, doi = {10.1000/zh1}}
 BIB
 cat > thesis.tex <<'TEX'
 \section{Method}
@@ -95,15 +111,20 @@ expect "a real ISBN passes" "! has 'paper.md:19 '"
 expect "an ISBN with a wrong check digit fails" "has 'paper.md:20 ISBN 9780262035614: not a valid ISBN'"
 expect "an arXiv ID with no paper fails" "has 'paper.md:21 arXiv 2999.00001: arXiv has no paper'"
 expect "a publisher link carrying a DOI is checked as the DOI, not fetched" "! has 'paper.md:22 ' && ! has 'wiley'"
+expect "a reference giving only the main title matches a record with a subtitle" "! has 'paper.md:23 '"
 expect "an inline arXiv mention in prose is looked up, without a title match" "! has 'paper.md:3 '"
 expect "links in a Markdown code block are skipped" "! has 'paper.md:6 '"
-expect "text outside a references section needs no identifier" "! has 'paper.md:26'"
+expect "text outside a references section needs no identifier" "! has 'paper.md:27'"
 expect "BibTeX: a matching entry passes (DOI given as a URL, braces in the title)" "! has '{lecun2015}'"
 expect "BibTeX: @comment is skipped" "! has 'ignored'"
 expect "BibTeX: wrong year fails" "has '@article{wrongyear} DOI 10.1038/nature14539: the year doesn' && has 'Crossref has 2015, the entry says 2009'"
 expect "BibTeX: an author not on record fails" "has '@article{wrongauthor}' && has 'Okafor, Chidi isn'"
 expect "BibTeX: a real DOI under another title fails" "has '@article{wrongtitle} DOI 10.1038/nature14539: the title doesn'"
 expect "BibTeX: an arXiv eprint passes" "! has '{vaswani}'"
+expect "any script: a record in Russian matches its English title, and a Cyrillic author" "! has '{ruEnglish}' && ! has '{ruRussian}'"
+expect "any script: an Arabic title under that DOI fails" "has '@article{arabicWrong} DOI 10.1000/ru1: the title doesn'"
+expect "any script: Chinese titles are compared character by character" "! has '{zhRight}' && has '@article{zhWrong} DOI 10.1000/zh1: the title doesn'"
+expect "a title with markup matches however it was copied (and Ilic matches Ilić)" "! has '{tagsGlued}' && ! has '{tagsSpaced}'"
 expect "BibTeX: an entry with nothing to check fails" "has '@book{nolink} has no DOI'"
 expect "LaTeX: a \\bibitem that resolves passes" "! has 'thesis.tex:4 '"
 expect "LaTeX: a \\bibitem with nothing to check fails" "has 'thesis.tex:5 reference has no DOI'"
@@ -118,14 +139,14 @@ expect "a file that isn't there fails" "[ $code -eq 1 ] && grep -q 'missing.md: 
 
 echo "== fixed: the bad references corrected or removed, the blocked page vouched for by the user"
 grep -vE 'Smith, J\.|Doe, A\.|Old, C\.|Brown, K\.|A page \(2020\)|Typo, T\.|Nobody, N\.' paper.md > "$T/p" && cp "$T/p" paper.md
-grep -vE 'wrongyear|wrongauthor|wrongtitle|nolink' refs.bib > "$T/b" && cp "$T/b" refs.bib
+grep -vE 'wrongyear|wrongauthor|wrongtitle|nolink|arabicWrong|zhWrong' refs.bib > "$T/b" && cp "$T/b" refs.bib
 grep -v 'bibitem{lit}' thesis.tex > "$T/t" && cp "$T/t" thesis.tex
 out=$(node "$C" 2>&1); code=$?
 expect "the refused page still fails until the user vouches for it" "[ $code -eq 1 ] && grep -q 'blocked.org' <<<\"\$out\""
 mkdir -p .claude && printf '# opened by hand on 11 Dec\nhttps://blocked.org/p\n' > .claude/citations-allow.txt
 out=$(node "$C" 2>&1); code=$?
 expect "passes" "[ $code -eq 0 ]"
-expect "and says what it checked and what the user vouched for" "grep -q 'PASS citations: 2 DOIs, 1 arXiv ID, 1 ISBN and 1 link resolve' <<<\"\$out\" && grep -q '1 vouched for in .claude/citations-allow.txt' <<<\"\$out\""
+expect "and says what it checked and what the user vouched for" "grep -q 'PASS citations: 5 DOIs, 1 arXiv ID, 2 ISBNs and 1 link resolve' <<<\"\$out\" && grep -q '1 vouched for in .claude/citations-allow.txt' <<<\"\$out\""
 
 echo "== nothing to check"
 mkdir -p "$T/empty" && cd "$T/empty" && git init -q && echo '# Notes' > notes.md
