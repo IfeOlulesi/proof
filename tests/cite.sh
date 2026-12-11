@@ -31,6 +31,13 @@ cat > "$PROOF_CITE_FIXTURES" <<'JSON'
     "author": [{ "family": "王" }], "issued": { "date-parts": [[2020]] } } } },
   "https://api.crossref.org/works/10.1000/tags": { "body": { "message": { "title": ["An<i>In Vitro</i>Synergistic Interaction of Thyme Oil and Antibiotics"],
     "author": [{ "family": "Ilić" }], "issued": { "date-parts": [[2014]] } } } },
+  "https://api.crossref.org/works/10.1080/01639625.2025.2453821": { "body": { "message": { "title": ["An anatomy of \u2018pig butchering scams\u2019: Chinese victims\u2019 and police officers\u2019 perspectives"],
+    "author": [{ "family": "Han" }], "issued": { "date-parts": [[2025]] } } } },
+  "https://news.site/2023/7/27/ai-openai-data-privacy": { "status": 403 },
+  "https://api.crossref.org/works?query.bibliographic=D.%20Nadeau*": { "body": { "message": { "items": [
+    { "DOI": "10.1075/bct.19.03nad", "title": ["A survey of named entity recognition and classification"], "issued": { "date-parts": [[2009]] } } ] } } },
+  "https://api.crossref.org/works?query.bibliographic=M.%20Honnibal*": { "body": { "message": { "items": [
+    { "DOI": "10.9999/other", "title": ["Something else about parsing entirely"], "issued": { "date-parts": [[2017]] } } ] } } },
   "https://good.org/page": { "status": 200 },
   "https://good.org/gone": { "status": 404 },
   "https://blocked.org/p": { "status": 403 }
@@ -95,6 +102,25 @@ We follow \cite{v}. % https://good.org/gone in a comment is not a citation
 \end{thebibliography}
 TEX
 
+# An IEEE list copied out of a PDF: entries run over several lines, a line can start with a year, and links and DOIs
+# break at the end of a line.
+cat > ieee.md <<'MD'
+## References
+
+[8] B. Han and M. B., "An anatomy of 'pig butchering scams': Chinese victims' and police officers' perspectives,"
+Deviant Behavior, pp. 1-19, 2025. [Online]. Available: https://doi.org/10.
+1080/01639625.2025.2453821
+[9] D. Nadeau and S. Sekine, "A survey of named entity recognition and
+classification," in Named Entities. John Benjamins, 2009, pp. 3-28.
+[10] M. Honnibal and I. Montani, "spaCy 2: Natural language understanding
+with Bloom embeddings," 2017, to appear.
+[14] S. Morrison, "The tricky truth about how generative AI uses your data,"
+2023. [Online]. Available: https://news.site/2023/7/27/
+ai-openai-data-privacy
+[23] A. Vaswani et al., "Attention is all you need,"
+2023. [Online]. Available: https://arxiv.org/abs/1706.03762
+MD
+
 echo "== a paper with real, fake and mismatched references"
 out=$(node "$C" 2>&1); code=$?
 has() { grep -qF -- "$1" <<<"$out"; }
@@ -129,7 +155,14 @@ expect "BibTeX: an entry with nothing to check fails" "has '@book{nolink} has no
 expect "LaTeX: a \\bibitem that resolves passes" "! has 'thesis.tex:4 '"
 expect "LaTeX: a \\bibitem with nothing to check fails" "has 'thesis.tex:5 reference has no DOI'"
 expect "LaTeX: links in comments are skipped" "! has 'thesis.tex:2 '"
-expect "failures come in file and line order" "[ \"\$(grep '^FAIL' <<<\"\$out\" | cut -d' ' -f2 | cut -d: -f1 | uniq | tr '\n' ' ')\" = 'paper.md refs.bib thesis.tex ' ]"
+expect "failures come in file and line order" "[ \"\$(grep '^FAIL' <<<\"\$out\" | cut -d' ' -f2 | cut -d: -f1 | uniq | tr '\n' ' ')\" = 'ieee.md paper.md refs.bib thesis.tex ' ]"
+
+echo "== a reference list copied from a PDF (IEEE style)"
+expect "a DOI broken across two lines is joined and passes" "! has 'ieee.md:3 ' && ! has 'ieee.md:4 ' && ! has 'ieee.md:5 '"
+expect "a link broken across two lines is checked whole" "has 'ieee.md:11 link https://news.site/2023/7/27/ai-openai-data-privacy:'"
+expect "a line starting with a year belongs to the entry above, so [23]'s arXiv ID matches its title" "! has 'ieee.md:14 '"
+expect "an entry with nothing to look up names the DOI Crossref has for it" "has 'ieee.md:6 reference has no DOI' && has 'https://doi.org/10.1075/bct.19.03nad. If that'"
+expect "and names none when Crossref's best guess is a different title" "has 'ieee.md:8 reference has no DOI' && ! has '10.9999/other'"
 
 echo "== one file at a time (the gate's per-reply run)"
 out=$(node "$C" thesis.tex 2>&1)
@@ -143,6 +176,7 @@ grep -vE 'wrongyear|wrongauthor|wrongtitle|nolink|arabicWrong|zhWrong' refs.bib 
 grep -v 'bibitem{lit}' thesis.tex > "$T/t" && cp "$T/t" thesis.tex
 out=$(node "$C" 2>&1); code=$?
 expect "the refused page still fails until the user vouches for it" "[ $code -eq 1 ] && grep -q 'blocked.org' <<<\"\$out\""
+rm ieee.md
 mkdir -p .claude && printf '# opened by hand on 11 Dec\nhttps://blocked.org/p\n' > .claude/citations-allow.txt
 out=$(node "$C" 2>&1); code=$?
 expect "passes" "[ $code -eq 0 ]"

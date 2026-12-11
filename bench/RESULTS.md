@@ -61,6 +61,8 @@ Earlier versions of the check failed on three things the benchmark found, each n
 - A real DOI under an Arabic title passed, because titles were reduced to Latin letters and an Arabic title had nothing left to compare. Titles and author names are now compared in any script (Chinese and Japanese character by character), against every title the record lists, including the original-language one.
 - A real article was flagged because Crossref stores its title with markup and no spaces ("An&lt;i&gt;In Vitro&lt;/i&gt;Synergistic"), and the reference had copied it as "AnIn VitroSynergistic". Titles with markup are now read both ways.
 
+A real IEEE reference list copied out of a PDF (23 entries) found two more, also now tested: a line starting with a year ("2023. [Online]. Available: ...") was read as a new entry, and a DOI or link broken at the end of a line was checked in pieces. On that list the check now resolves every DOI, arXiv ID and link it has. For the 8 entries with nothing to look up, it named the DOI Crossref holds for 6 of them, and each of those 6 resolves and matches its entry's title.
+
 ## What it doesn't measure
 
 - Whether a cited work supports the sentence that cites it. No lookup can tell.

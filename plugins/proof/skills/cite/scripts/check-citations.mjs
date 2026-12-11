@@ -151,7 +151,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function get(url, { accept = '*/*', body = true } = {}) {
   if (FIX) {
-    const f = FIX[url];
+    const f = FIX[url] ?? Object.entries(FIX).find(([k]) => k.endsWith('*') && url.startsWith(k.slice(0, -1)))?.[1];
     if (!f) return { error: 'no such host (offline fixture)' };
     if (f.error) return { error: f.error };
     return { status: f.status ?? 200, text: typeof f.body === 'string' ? f.body : JSON.stringify(f.body ?? '') };
@@ -275,7 +275,7 @@ async function resolveUrl(url) {
   if (r.status < 400) return { ok: true, where: `HTTP ${r.status}` };
   if (r.status === 404 || r.status === 410) return { ok: false, why: `dead link (HTTP ${r.status})` };
   if ([401, 403, 429, 999].includes(r.status)) {
-    return { ok: false, why: `the site refused an automated check (HTTP ${r.status}). Cite its DOI instead if it has one; otherwise ask the user to open it and, if it's right, add it to ${ALLOW_FILE}` };
+    return { ok: false, why: `the site refused an automated check (HTTP ${r.status}). Cite its DOI instead if it has one; otherwise ask the user to open it and, if it's right, add it to ${ALLOW_FILE}.` };
   }
   return { ok: false, why: `the site answered HTTP ${r.status}` };
 }
@@ -297,6 +297,7 @@ const cached = key => {
 // Reading each file into references: { file, line, ids, text (what to compare with), strict (bib), bibTitle, ... }.
 
 const refs = [];       // every place an identifier appears
+const unlinked = [];   // reference-list entries with nothing to look up: { at, text }
 const lineOf = (text, at) => text.slice(0, at).split('\n').length;
 
 function parseBib(text) {
@@ -381,7 +382,36 @@ function readBib(file, text) {
 }
 
 const HEADING_REFS = /^(references?|bibliography|works cited|literature cited|cited works|citations|sources|further reading)\b/i;
-const LIST = /^\s*(?:[-*+]|\d+[.)]|\[\d+\])\s+/;
+// A list item: "- ", "12. ", "3) " or "[7] ". Up to three digits, so a line that starts with a year ("2023. [Online].")
+// is the rest of an entry, not a new one.
+const LIST = /^\s*(?:[-*+]|\d{1,3}[.)]|\[\d+\])\s+/;
+
+// Text copied from a PDF breaks links, DOIs and words at the end of a line ("https://doi.org/10." then
+// "1080/01639625.2025.2453821"; "cor-" then "pus"). Join them back, keeping a map to the original offsets so lines
+// are still reported where they are in the file.
+const URL_TAIL = /(?:https?:\/\/|\b10\.\d{0,9})\S*[\/.\-_=?&]$/;
+const URL_MORE = /^[a-z0-9%~][\w%~.\/\-=?&#]*$/;
+function unwrap(text) {
+  let out = '';
+  const map = [];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '\n') {
+      const before = out.slice(out.lastIndexOf('\n') + 1).split(/\s+/).pop() || '';
+      let j = i + 1;
+      while (j < text.length && (text[j] === ' ' || text[j] === '\t')) j++;
+      const next = /^\S+/.exec(text.slice(j))?.[0] || '';
+      const nextWord = next.replace(/[.,;:)\]]+$/, '');
+      if ((URL_TAIL.test(before) && URL_MORE.test(nextWord) && /[\/\-.\d]/.test(nextWord))) { i = j - 1; continue; }
+      if (/\p{Ll}-$/u.test(before) && /^\p{Ll}/u.test(next) && !/^https?:/.test(before)) {
+        out = out.slice(0, -1); map.pop(); i = j - 1; continue;
+      }
+    }
+    out += text[i];
+    map.push(i);
+  }
+  map.push(text.length);
+  return { text: out, map };
+}
 
 function readText(file, text) {
   const md = /\.(md|markdown|qmd|rmd)$/i.test(file), tex = /\.tex$/i.test(file);
@@ -422,17 +452,20 @@ function readText(file, text) {
   flush();
 
   for (const b of blocks) {
+    const u = unwrap(b.text);
+    const orig = b.text;
+    b.text = u.text;
     const ids = findIds(b.text);
     const plain = b.text.replace(RX.url, ' ');
     const looksLikeRef = b.ref && (b.item || /\b(1[89]|20)\d{2}\b/.test(plain)) && words(plain).length >= 3;
     if (!ids.length) {
-      if (looksLikeRef && !/^\s*\\(begin|end)\b/.test(b.text)) fails.push(`${show(file)}:${b.start + 1} reference has no DOI, arXiv ID, ISBN or link to check — "${cut(b.text, 70)}"`);
+      if (looksLikeRef && !/^\s*\\(begin|end)\b/.test(b.text)) unlinked.push({ at: `${show(file)}:${b.start + 1}`, text: b.text });
       continue;
     }
     const scholarly = ids.filter(x => x.kind !== 'url');
     let prev = 0;
     for (const x of ids) {
-      const line = b.start + lineOf(b.text, x.at);
+      const line = b.start + lineOf(orig, u.map[x.at]);
       // What the identifier is cited as: in a reference list, the text before it back to the previous identifier,
       // or the whole entry when it carries only one.
       let context = null;
@@ -441,7 +474,7 @@ function readText(file, text) {
         for (const y of ids) context = context.split(y.raw).join(' ');
       }
       if (x.kind !== 'url') prev = x.end;
-      refs.push({ file, line, kind: x.kind, id: x.id, label: x.raw, context });
+      refs.push({ file, line, kind: x.kind, id: x.id, label: x.raw, context, entry: b.ref ? b.text : null });
     }
   }
 }
@@ -493,6 +526,38 @@ if (CACHE_ON) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// A reference with nothing to look up still fails, but where Crossref holds a work whose title the reference gives in
+// full (and a year within one, if it names a year), the message names its DOI, so the fix is to add it, then re-run.
+
+async function suggest(text) {
+  const q = text.replace(RX.url, ' ').replace(/^\s*(?:[-*+]|\d{1,3}[.)]|\[\d+\])\s+/, '').replace(/\\[a-zA-Z]+\*?(\{[^}]*\})?/g, ' ')
+    .replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (words(q).length < 4) return null;
+  const r = await get(`https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(q)}&rows=3&select=DOI,title,issued`, { accept: 'application/json' });
+  const items = r.status === 200 ? json(r.text)?.message?.items || [] : [];
+  const year = Number(/\b(1[89]|20)\d{2}\b/.exec(q)?.[0]);
+  for (const it of items) {
+    const title = it.title?.[0];
+    if (!title || words(title).length < 3) continue;
+    const res = { title, titles: it.title };
+    const s = best(recall, res, q);
+    const y = it.issued?.['date-parts']?.[0]?.[0];
+    if (s !== null && s >= 0.9 && (!year || !y || Math.abs(y - year) <= 1)) return { doi: it.DOI, title, year: y };
+  }
+  return null;
+}
+const hint = m => (m ? ` Crossref has a close match: "${cut(m.title, 80)}"${m.year ? ` (${m.year})` : ''}, https://doi.org/${m.doi}. If that's this work, add its DOI.` : '');
+await pool(unlinked, 4, async u => {
+  const m = await suggest(u.text);
+  fails.push(`${u.at} reference has no DOI, arXiv ID, ISBN or link to check — "${cut(u.text, 70)}".${hint(m)}`);
+});
+const refusedHints = new Map();
+await pool(refs.filter(r => r.kind === 'url' && r.entry && /refused/.test(results.get(`url:${r.id}`)?.why || '')), 4, async r => {
+  const m = await suggest(r.entry);
+  if (m && !refs.some(o => o.kind === 'doi' && o.id === m.doi.toLowerCase())) refusedHints.set(r, m);   // not one cited already
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Judge each reference.
 
 const NAME = { doi: 'DOI', arxiv: 'arXiv', isbn: 'ISBN', url: 'link' };
@@ -502,7 +567,7 @@ for (const r of refs) {
   if (r.allowed) continue;
   const res = results.get(`${r.kind}:${r.id}`);
   const at = `${show(r.file)}:${r.line}`, what = `${NAME[r.kind]} ${r.kind === 'url' ? r.id : r.id}`;
-  if (!res || !res.ok) { fails.push(`${at} ${what}: ${res?.why || 'not checked'}`); continue; }
+  if (!res || !res.ok) { fails.push(`${at} ${what}: ${res?.why || 'not checked'}${hint(refusedHints.get(r))}`); continue; }
   counts[r.kind].add(r.id);
   if (r.kind === 'url') continue;
   const on = `${res.where} has "${cut(res.title || '', 80)}"`;

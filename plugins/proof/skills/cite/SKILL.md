@@ -24,12 +24,12 @@ It proves each reference exists and is the work its entry names. It can't tell w
 
 `node "${CLAUDE_SKILL_DIR}/scripts/check-citations.mjs" [file ...]`
 
-With no files it reads every `.bib`, `.tex`, `.md`, `.qmd`, `.rmd`, `.rst`, `.txt` and `.typ` file in the repo. It fails when:
+With no files it reads every `.bib`, `.tex`, `.md`, `.qmd`, `.rmd`, `.rst`, `.txt` and `.typ` file in the repo. Reference lists copied from a PDF work as they are: entries over several lines, and links and DOIs broken at a line end. It fails when:
 - a DOI isn't registered, or is registered but its page is gone
 - an arXiv ID or ISBN has no record (an ISBN with a wrong check digit fails without a lookup)
 - a link is dead, unreachable or refuses the check
 - in a BibTeX entry, a references section or a `thebibliography` list, the record's title doesn't match the reference; in BibTeX, the year (within one) and an author must match too
-- a BibTeX entry, `\bibitem` or reference-list item has nothing to look up
+- a BibTeX entry, `\bibitem` or reference-list item has nothing to look up (when Crossref has a work with the same title and year, the message gives its DOI to add)
 
 Lookups go to Crossref, DataCite, doi.org, arXiv, Open Library, Google Books and the cited sites. Only identifiers and links are sent. Successful lookups are cached for 30 days (a day for links); failures are always checked again.
 
