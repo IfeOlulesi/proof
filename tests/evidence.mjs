@@ -146,3 +146,9 @@ test('dashboard and offline consumers receive exactly the shared snapshot facts'
   assert.ok(html.includes('proofEvidenceReport'));
   assert.ok(!/<script[^>]+src=/.test(html), 'a replay must embed its renderer');
 });
+
+test('equal timestamps never create a strict observed-order link', () => {
+  const out = buildEvidence(session(), { ledger: [row(1100, false), row(2100, true)] });
+  const byId = new Map(out.nodes.map(n => [n.id, n]));
+  assert.ok(out.links.filter(l => l.relationship === 'observed-order').every(l => byId.get(l.from).t < byId.get(l.to).t));
+});
