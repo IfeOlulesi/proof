@@ -203,7 +203,13 @@ export class Session {
       if (c.type !== 'tool_use' || this.byId.has(c.id)) continue;
       const input = c.input || {};
       const rec = { id: c.id, name: c.name, cat: classifyTool(c.name, input), desc: describe(c.name, input), start: t, end: null, ok: null, cwd: this.cwd };
-      if (c.name === 'Bash') { rec.cmd = String(input.command || '').slice(0, 400); if (input.run_in_background) rec.background = true; }
+      if (c.name === 'Bash') {
+        const command = String(input.command || '');
+        rec.cmd = command.slice(0, 400);
+        // Keep the transcript record, but do not assign another repository's commit to this tool's starting cwd.
+        rec.commitCwd = /^\s*git\s+commit\b/.test(command) && !/[;&|\n`]|\$\(/.test(command) ? this.cwd : null;
+        if (input.run_in_background) rec.background = true;
+      }
       const fp = input.file_path || input.notebook_path || input.path;
       if (typeof fp === 'string' && fp.startsWith('/')) rec.file = fp;
       if (/^(Task|Agent)$/.test(c.name)) { rec.agentType = input.subagent_type || 'general-purpose'; rec.agentDesc = input.description || ''; rec.agentPrompt = String(input.prompt || '').slice(0, 600); if (input.run_in_background) rec.background = true; }
@@ -256,7 +262,7 @@ export class Session {
           }
           if (rec.name === 'Bash' && /(^|[\s;&|(])git\b[^;&|]*\bcommit\b/.test(rec.cmd || '') && !c.is_error) {
             const m = text.match(/\[([^\]\s]+)(?: \(root-commit\))? ([0-9a-f]{7,})\] ([^\n]*)/) || text.match(/^()([0-9a-f]{7,12}) ([^\n]+)$/m);
-            if (m && !this.commits.some(x => x.sha === m[2])) this.commits.push({ t, sha: m[2], msg: m[3].slice(0, 120), cwd: rec.cwd });
+            if (m && !this.commits.some(x => x.sha === m[2])) this.commits.push({ t, sha: m[2], msg: m[3].slice(0, 120), cwd: rec.commitCwd });
           }
         }
         if (/\[proof guard\] stopped this run — (?:machine memory|the machine)/.test(text)) { this.counts.memoryStops++; this.event(t, 'memory', firstLine(text, /\[proof guard\][^\n]*/)); }
