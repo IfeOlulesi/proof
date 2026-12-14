@@ -504,6 +504,7 @@ console.log('== source-backed evidence and offline export');
   await id('evidence-pane').waitFor();
   await expect('a frozen capture does not claim an epoch-sized live-update age', async () => (await page.locator('.rfoot').innerText()).includes('Captured snapshot'));
   await expect('Evidence renders shared nodes and declares the scripted fixture', async () => await count('evidence-node-1') === 1 && (await text('evidence-origin')).includes('Scripted fixture') && await page.locator('[data-testid="evidence-table"] tbody tr').count() === data.sessions[0].evidence.nodes.length);
+  await expect('drawn arrows represent strict timestamp relationships, with no arrow between tied records', async () => await page.evaluate(() => [...document.querySelectorAll('.evidence-graph li')].filter(li => /[→↓]/.test(getComputedStyle(li, '::before').content)).length) === data.sessions[0].evidence.links.filter(l => l.relationship === 'observed-order').length);
   await id('evidence-node-6').focus();
   await page.keyboard.press('Enter');
   await expect('keyboard selection exposes the passing check source and comparable changed code', async () => (await text('evidence-facts')).includes('bbbbbbbb') && (await text('evidence-comparison')).includes('changed-code'));

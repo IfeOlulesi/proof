@@ -526,7 +526,7 @@ button.str:hover { background: var(--muted); }
 .evidence-panel p { margin:8px 0;overflow-wrap:anywhere; }
 .evidence-graph { display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0;margin:18px 0; }
 .evidence-graph li { flex:1 1 155px;min-width:0;position:relative; }
-.evidence-graph li+li::before { content:'→';position:absolute;left:-11px;top:40%;font-size:11px;color:var(--muted-foreground); }
+.evidence-graph li.ordered::before { content:'→';position:absolute;left:-11px;top:40%;font-size:11px;color:var(--muted-foreground); }
 .evidence-graph button { display:flex;flex-direction:column;gap:7px;width:100%;height:100%;padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--background);text-align:left;overflow-wrap:anywhere; }
 .evidence-graph button.on { outline:2px solid var(--foreground);outline-offset:2px; }
 .evidence-graph small { color:var(--muted-foreground); }
@@ -542,7 +542,7 @@ button.str:hover { background: var(--muted); }
 .evidence-panel button:focus-visible { outline:3px solid var(--foreground);outline-offset:3px; }
 .evidence-preview { border:1px solid var(--border);border-radius:8px;width:100%;height:520px;background:white;margin-top:14px; }
 .evidence-links { display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:13px; }
-@media(max-width:1024px) { .evidence-panel { padding:16px;overflow:visible; }.evidence-graph { display:grid;grid-template-columns:minmax(0,1fr); }.evidence-graph li+li::before { content:'↓';top:-14px;left:50%; } }
+@media(max-width:1024px) { .evidence-panel { padding:16px;overflow:visible; }.evidence-graph { display:grid;grid-template-columns:minmax(0,1fr); }.evidence-graph li.ordered::before { content:'↓';top:-14px;left:50%; } }
 </style>
 </head>
 <body>
@@ -1647,6 +1647,7 @@ button.str:hover { background: var(--muted); }
     const [attachments, setAttachments] = useState([]), [reading, setReading] = useState(false);
     const generation = useRef(0);
     const nodes = snapshot?.nodes || [], sources = snapshot?.sources || [];
+    const shown = nodes.slice(-24);
     const chosen = nodes.find(n => n.id === selected) || nodes[0];
     const source = sources.find(s => s.id === chosen?.source);
     const selectImages = async event => {
@@ -1684,7 +1685,7 @@ button.str:hover { background: var(--muted); }
         <p class="desc">Events appear in timestamp order. Order alone does not establish causation. Gate permission is separate from a commit record.</p>
         <p class="desc">${nodes.some(n => n.kind === 'commit') ? 'Scoped commit-output records are present; Git object existence is not verified here.' : 'Commit records: unavailable. No independently scoped commit record was supplied.'}</p>
         ${snapshot?.completeness.partial ? html`<p class="evidence-notice" data-testid="evidence-partial">Partial evidence: ${snapshot.completeness.reasons.join(', ')}. Omitted nodes: ${snapshot.completeness.omitted}.</p>` : null}
-        ${nodes.length ? html`<ol class="evidence-graph" data-testid="evidence-graph">${nodes.slice(-24).map((n, i) => html`<li key=${n.id}><button class=${chosen?.id === n.id ? 'on' : ''} aria-pressed=${chosen?.id === n.id} data-testid=${`evidence-node-${i + 1}`} onClick=${() => setSelected(n.id)}><small>${new Date(n.t).toLocaleTimeString()}</small><b>${n.label}</b><span class=${`badge ${['failed','block','commitBlocked','timed-out','interrupted'].includes(n.status) ? 'bad' : ['passed','pass'].includes(n.status) ? 'run' : ''}`}>${n.status}</span></button></li>`)}</ol>` : html`<p data-testid="evidence-empty">No recorded evidence available for this session.</p>`}
+        ${nodes.length ? html`<ol class="evidence-graph" data-testid="evidence-graph">${shown.map((n, i) => html`<li key=${n.id} class=${i > 0 && shown[i - 1].t < n.t ? 'ordered' : ''}><button class=${chosen?.id === n.id ? 'on' : ''} aria-pressed=${chosen?.id === n.id} data-testid=${`evidence-node-${i + 1}`} onClick=${() => setSelected(n.id)}><small>${new Date(n.t).toLocaleTimeString()}</small><b>${n.label}</b><span class=${`badge ${['failed','block','commitBlocked','timed-out','interrupted'].includes(n.status) ? 'bad' : ['passed','pass'].includes(n.status) ? 'run' : ''}`}>${n.status}</span></button></li>`)}</ol>` : html`<p data-testid="evidence-empty">No recorded evidence available for this session.</p>`}
         ${(snapshot?.links || []).filter(l => l.relationship !== 'observed-order').map(l => html`<div class="evidence-links" key=${`${l.from}-${l.to}`} data-testid="evidence-relationship"><button class="btn ghost" onClick=${() => setSelected(l.from)}>Failure source</button><span aria-hidden="true">→</span><button class="btn ghost" onClick=${() => setSelected(l.to)}>Later passing source</button><span>${l.relationship}</span></div>`)}
         ${nodes.length > 24 ? html`<p class="desc">Graph shows the latest 24 events; the table includes all ${nodes.length} retained events.</p>` : null}
       </div>
