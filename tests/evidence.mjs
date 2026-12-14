@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildEvidence, readEvidenceLedger } from '../plugins/proof/scripts/evidence.mjs';
@@ -151,4 +151,28 @@ test('equal timestamps never create a strict observed-order link', () => {
   const out = buildEvidence(session(), { ledger: [row(1100, false), row(2100, true)] });
   const byId = new Map(out.nodes.map(n => [n.id, n]));
   assert.ok(out.links.filter(l => l.relationship === 'observed-order').every(l => byId.get(l.from).t < byId.get(l.to).t));
+});
+
+test('a session with no project scope stays visible with unavailable evidence', () => {
+  const s = new EventSession('/tmp/events/codex/no-project.jsonl');
+  s.feed({ v: 1, t: 1000, kind: 'sessionStart' });
+  const data = board([s], { now: 2000, evidenceLedger: { entries: [] } });
+  assert.equal(data.sessions.length, 1);
+  assert.ok(data.sessions[0].evidence.completeness.reasons.includes('identity-unavailable'));
+});
+
+test('a linked worktree and its subdirectories retain their own evidence scope', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'proof-worktree-'));
+  try {
+    const worktree = join(dir, 'worktree'), cwd = join(worktree, 'src');
+    mkdirSync(cwd, { recursive: true });
+    writeFileSync(join(worktree, '.git'), `gitdir: ${join(dir, 'main/.git/worktrees/example')}\n`);
+    const s = new EventSession('/tmp/events/codex/session-secret.jsonl');
+    s.feed({ v: 1, t: 1000, kind: 'toolStart', cwd, tool: { id: 't1', name: 'shell', raw: 'Bash' } });
+    const entry = row(1100, true, undefined, { root: worktree, treeMeta: { kind: 'content', algorithm: 'git-write-tree-v1', scope: worktree } });
+    const data = board([s], { now: 2000, evidenceLedger: { entries: [entry] } });
+    assert.equal(checks(data.sessions[0].evidence).length, 1);
+    assert.equal(data.sessions[0].evidence.nodes.filter(n => n.kind === 'tool').length, 1);
+    assert.equal(checks(data.sessions[0].evidence)[0].codeState.kind, 'content');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

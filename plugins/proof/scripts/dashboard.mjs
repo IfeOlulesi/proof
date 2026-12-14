@@ -183,7 +183,7 @@ export function board(sessions, { now = Date.now(), windowMs = 6 * 3600e3, machi
   // One bounded ledger read per refresh, shared across sessions. The safe snapshot is also the export input.
   const evidence = evidenceLedger || readEvidenceLedger();
   const views = sessions.map(s => ({ ...sessionView(s, now, windowMs), evidence: buildEvidence(s, {
-    now, root: rootOf(s.cwd, now) || s.cwd, ledger: evidence.entries, input: evidence,
+    now, ledger: evidence.entries, input: evidence,
   }) })).sort((a, b) => rank(b, now) - rank(a, now));
   const rc = recapOf(now);
   for (const v of views) { v.recap = rc.session(v.id); v.mail = mailbox(v.cwd, { now }); }

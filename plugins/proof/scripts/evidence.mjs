@@ -1,8 +1,8 @@
 // One read-only, shareable projection for the dashboard and offline reports.
 // Raw hook records, prompts, commands, names and filesystem paths never cross this boundary.
 import { createHash } from 'node:crypto';
-import { closeSync, openSync, readSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { closeSync, existsSync, openSync, readSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { ledgerPath } from './ledger.mjs';
 
 export const EVIDENCE_LIMITS = Object.freeze({ ledgerBytes: 4 * 2 ** 20, records: 1000, nodes: 300, logBytes: 8 * 2 ** 20 });
@@ -12,6 +12,17 @@ const pathOf = value => typeof value === 'string' && value ? resolve(value) : nu
 const AGENTS = new Set(['claude', 'codex', 'opencode', 'gemini', 'cursor', 'grok', 'antigravity']);
 const CATEGORIES = new Set(['test', 'edit', 'read', 'build', 'git', 'shell', 'plan', 'fidelity', 'subagent', 'web', 'typecheck']);
 const OUTCOMES = new Set(['pass', 'fail', 'block', 'gaveUp', 'askedUser', 'commitAllowed', 'commitBlocked', 'clean']);
+
+// Evidence belongs to the working tree that ran the check. Unlike mailbox routing,
+// a linked worktree must not resolve to the main checkout's common Git directory.
+function projectRoot(cwd) {
+  const start = pathOf(cwd);
+  if (!start) return null;
+  for (let dir = start;; dir = dirname(dir)) {
+    if (existsSync(join(dir, '.git'))) return dir; // directory in a checkout, file in a linked worktree
+    if (dirname(dir) === dir) return start;
+  }
+}
 
 // The tail is bounded before allocation. A clipped first line is omitted, not parsed as a complete record.
 export function readEvidenceLedger(path = ledgerPath(), { maxBytes = EVIDENCE_LIMITS.ledgerBytes } = {}) {
@@ -59,7 +70,7 @@ function checkStatus(check) {
   return check.ok === true ? 'passed' : check.ok === false ? 'failed' : 'unknown';
 }
 
-export function buildEvidence(session, { ledger = [], root: project = session?.cwd, now = Date.now(), maxNodes = EVIDENCE_LIMITS.nodes, input = {} } = {}) {
+export function buildEvidence(session, { ledger = [], root: project = projectRoot(session?.cwd), now = Date.now(), maxNodes = EVIDENCE_LIMITS.nodes, input = {} } = {}) {
   const root = pathOf(project), agent = session?.harness || 'claude';
   const scope = hash(`${agent}\0${session?.id}\0${root}`);
   const capturedAt = finite(now) ? now : Date.now();
@@ -78,7 +89,12 @@ export function buildEvidence(session, { ledger = [], root: project = session?.c
   if (input.sessionMalformed) reasons.add('malformed-session-records');
   if (!root || !session?.id) reasons.add('identity-unavailable');
   const inWindow = t => finite(t) && t <= capturedAt && (!finite(session?.start) || t >= session.start);
-  const sameRoot = cwd => root && pathOf(cwd) === root;
+  const rootCache = new Map();
+  const sameRoot = cwd => {
+    if (!root) return false;
+    if (!rootCache.has(cwd)) rootCache.set(cwd, projectRoot(cwd));
+    return rootCache.get(cwd) === root;
+  };
   const seen = new Set(), aliases = new Map(), previous = new Map();
   const entries = Array.isArray(ledger) ? ledger : [];
   if (entries.length > EVIDENCE_LIMITS.records) reasons.add('ledger-record-limit');
