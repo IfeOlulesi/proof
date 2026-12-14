@@ -12,7 +12,7 @@ Date: 2026-12-14. Baseline: f77a318. Host: Linux, Node 24.21.0, Codex CLI 0.172.
 | `node tests/agents.mjs` | 60 fixtures passed | Existing documented adapter input/output contracts |
 | Scripted hook session preflight | unavailable, exit 2 | The host cannot support the synchronous subprocess capture used by the unchanged hooks |
 | Actual `codex exec --ephemeral` invocation | unavailable, exit 1 | The client failed before app-server initialization; no model turn or hook acceptance was observed |
-| Original GitHub pipeline | not inspected | GitHub API access was unavailable in this environment |
+| Original GitHub pipeline | inspected through public API on follow-up | Baseline Linux/manifest jobs passed; macOS could not acquire a hosted runner. Earlier upstream dashboard failure has no retained job details |
 
 The actual client was invoked in an isolated Git fixture using `--no-daemon`, `--sandbox read-only`, `--ask-for-approval never`, and `exec --ephemeral --json --skip-git-repo-check`. It warned that project configuration was untrusted and failed with `failed to initialize in-process app-server client: Read-only file system (os error 30)`. The validation did not change hook trust, user configuration, `HOME`, or `CODEX_HOME`.
 
@@ -58,3 +58,5 @@ The dedicated Linux/macOS CI job now runs the isolated protocol and then `node t
 Only the diagnostic receipt and filtered snapshot/report are uploaded. A prerequisite failure is a job failure, not a successful skip. This job has not run remotely in this environment. A fresh local attempt still exits unavailable with synchronous-capture `EPERM`; the browser runner still fails on loopback `listen EPERM`.
 
 Fresh `gh run list` and `gh api` attempts cannot reach `api.github.com`. `gh auth status` also reports invalid authentication for the configured account. Remote authentication and connectivity must be restored before inspecting or triggering the real pipeline. No token was printed or modified.
+
+Public REST access later became available through `curl`; see the [pipeline investigation](github-pipeline-validation.md). That permits read-only inspection without resolving the `gh` command's authenticated access. Failure of `gh auth status` while connectivity fails is not independent proof that the stored token is invalid.
