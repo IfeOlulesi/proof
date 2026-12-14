@@ -1,6 +1,6 @@
 # Codex evidence delivery
 
-Baseline: upstream main at f77a318. Delivery branch: `feat/codex-evidence`. No upstream merge, promotion, deployment, user hook-trust change, or telemetry export is part of this delivery.
+Baseline: upstream main at f77a318. Delivery branch: `feat/codex-workflow-dashboard-evidence-reports`. No upstream merge, promotion, deployment, user hook-trust change, or telemetry export is part of this delivery.
 
 ## Implemented
 
@@ -31,12 +31,12 @@ Local Chrome clamps the requested 390 px window to 500 CSS px. Do not claim a lo
 
 The tests were observed failing before the corresponding corrections. Each fix and regression is committed together:
 
-- `915de3a`: equal timestamps no longer create strict observed-order links.
-- `523ad76`: the image budget accounts for base64 expansion of four valid 2 MiB screenshots while preserving the 12 MiB whole-report limit.
-- `6e3e5cd`: missing project identity and linked worktrees use evidence scope rather than shared-mailbox scope.
-- `748ef24`: cross-directory commit commands do not assign another project's output to the starting directory; absent scoped commit records are disclosed.
-- `21d562c`: the visual-arrow correction draws only supported timestamp relationships. Its browser regression checks four supported arrows rather than six arrows across tied timestamps.
-- `e68ec29`: long titles no longer force horizontal page overflow; detail tabs wrap on narrow layouts.
+- `09160b5`: equal timestamps no longer create strict observed-order links.
+- `ca678d2`: the image budget accounts for base64 expansion of four valid 2 MiB screenshots while preserving the 12 MiB whole-report limit.
+- `b0e5590`: missing project identity and linked worktrees use evidence scope rather than shared-mailbox scope.
+- `173de9c`: cross-directory commit commands do not assign another project's output to the starting directory; absent scoped commit records are disclosed.
+- `906f8f8`: the visual-arrow correction draws only supported timestamp relationships. Its browser regression checks four supported arrows rather than six arrows across tied timestamps.
+- `e4e14f0`: long titles no longer force horizontal page overflow; detail tabs wrap on narrow layouts.
 
 Local red receipts are retained in `.proof/evidence-final/validation/`. No existing guard assertion or gate outcome was weakened.
 
@@ -64,7 +64,7 @@ These artifacts are intentionally outside tracked source and contain only the co
 
 ## History and next verification
 
-Responsibilities have separate branches and atomic behavior/test commits. Their merge commits on `feat/codex-evidence` preserve the groups without squash. The next validation is an unrestricted run of the existing suites and browser CI, followed by a trusted disposable Codex session. Promotion to another branch or release remains separate.
+Responsibilities have separate branches and atomic behavior/test commits. Their merge commits on `feat/codex-workflow-dashboard-evidence-reports` preserve the groups without squash. The next validation is an unrestricted run of the existing suites and browser CI, followed by a trusted disposable Codex session. Promotion to another branch or release remains separate.
 
 The PR description is prepared in [PR_DESCRIPTION.md](PR_DESCRIPTION.md). It reports the implementation and verification limits without claiming a green remote pipeline.
 

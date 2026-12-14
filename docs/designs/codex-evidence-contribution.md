@@ -209,7 +209,7 @@ Estimates are planning ranges, not measured timings. Research and actual-client 
 
 ### Implementation disposition
 
-The selected graph, offline report, dashboard layout, browser CI, regression coverage, protocol tooling, and telemetry assessment are implemented on `feat/codex-evidence`. Actual authenticated Codex validation and unrestricted CI remain unavailable on this host. The implementation receipts and remaining verification are recorded in [the delivery report](../delivery/codex-evidence.md); planned verification is not retroactively counted as passing execution.
+The selected graph, offline report, dashboard layout, browser CI, regression coverage, protocol tooling, and telemetry assessment are implemented on `feat/codex-workflow-dashboard-evidence-reports`. Actual authenticated Codex validation and unrestricted CI remain unavailable on this host. The implementation receipts and remaining verification are recorded in [the delivery report](../delivery/codex-evidence.md); planned verification is not retroactively counted as passing execution.
 
 ### Completion summary
 
