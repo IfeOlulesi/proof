@@ -281,6 +281,10 @@ function serve() {
       try { return send(res, 200, 'application/json', data(Number(url.searchParams.get('hours')) || 6)); }
       catch (e) { return send(res, 500, 'application/json', JSON.stringify({ error: String(e.message || e) })); }
     }
+    if (url.pathname === '/evidence-report.cjs') {
+      try { return send(res, 200, 'text/javascript; charset=utf-8', readFileSync(join(here, 'evidence-report.cjs'), 'utf8')); }
+      catch { return send(res, 500, 'text/plain', 'Evidence renderer unavailable'); }
+    }
     res.writeHead(404); res.end();
   });
   server.on('error', e => { if (e.code === 'EADDRINUSE') process.exit(0); process.exit(1); });

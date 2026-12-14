@@ -78,21 +78,7 @@ function screenshot(path) {
     if (length > 2 * 2 ** 20) throw new Error('Screenshot size limit is 2 MiB');
     data = buf.subarray(0, length);
   } finally { if (fd !== undefined) closeSync(fd); }
-  let mime, width = 0, height = 0;
-  if (data.length >= 24 && data.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) && data.toString('ascii', 12, 16) === 'IHDR') {
-    mime = 'png'; width = data.readUInt32BE(16); height = data.readUInt32BE(20);
-  } else if (data[0] === 255 && data[1] === 216) {
-    mime = 'jpeg';
-    for (let i = 2; i + 9 < data.length;) {
-      if (data[i] !== 255) break;
-      const marker = data[i + 1], length = data.readUInt16BE(i + 2);
-      if (length < 2 || i + 2 + length > data.length) break;
-      if ([192, 193, 194, 195, 197, 198, 199, 201, 202, 203, 205, 206, 207].includes(marker)) { height = data.readUInt16BE(i + 5); width = data.readUInt16BE(i + 7); break; }
-      i += length + 2;
-    }
-  }
-  if (!mime || !width || !height) throw new Error('Screenshot must have a valid PNG or JPEG raster header');
-  if (width * height > 20e6) throw new Error('Screenshot pixel limit is 20 million');
+  const { mime } = renderer.evidenceImageType(data);
   return { data: `data:image/${mime};base64,${data.toString('base64')}` };
 }
 

@@ -1,6 +1,27 @@
 // Authored once: loaded as a classic browser script and as CommonJS by report.mjs.
 // Output is static HTML. No script or network resource is needed to inspect a saved report.
 (function () {
+  // The CLI and browser use this same bounded raster-header validation.
+  function evidenceImageType(bytes) {
+    if (!(bytes instanceof Uint8Array) || bytes.length > 2 * 2 ** 20) throw new Error('Screenshot size limit is 2 MiB');
+    const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let mime, width = 0, height = 0;
+    if (bytes.length >= 24 && [137,80,78,71,13,10,26,10].every((b, i) => bytes[i] === b) && [73,72,68,82].every((b, i) => bytes[i + 12] === b)) {
+      mime = 'png'; width = data.getUint32(16); height = data.getUint32(20);
+    } else if (bytes[0] === 255 && bytes[1] === 216) {
+      mime = 'jpeg';
+      for (let i = 2; i + 9 < bytes.length;) {
+        if (bytes[i] !== 255) break;
+        const marker = bytes[i + 1], length = data.getUint16(i + 2);
+        if (length < 2 || i + 2 + length > bytes.length) break;
+        if ([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker)) { height = data.getUint16(i + 5); width = data.getUint16(i + 7); break; }
+        i += length + 2;
+      }
+    }
+    if (!mime || !width || !height) throw new Error('Screenshot must have a valid PNG or JPEG raster header');
+    if (width * height > 20e6) throw new Error('Screenshot pixel limit is 20 million');
+    return { mime, width, height };
+  }
   function renderEvidenceReport(snapshot, attachments = []) {
     if (!snapshot || snapshot.version !== 1 || !Array.isArray(snapshot.nodes) || !Array.isArray(snapshot.sources)) throw new Error('Unsupported evidence snapshot');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -55,6 +76,6 @@ ${partial ? `<p class="notice"><strong>Partial evidence</strong> · ${text(reaso
 <section><h2>Timing and omissions</h2><p>Each duration states its provenance. Parallel durations are not added into a wall-time total. Unmatched tool ends have unavailable durations.</p><p>Model time and token usage: unavailable. Hook gaps alone do not measure model execution or cost.</p><p>Raw prompts, command output, private paths and unrelated sessions are excluded. Check names and project/session identifiers are represented by aliases.</p></section>
 <section><h2>Selected screenshots</h2>${attachments.length ? attachments.map((a, i) => `<figure><img src="${a.data}" alt="Explicitly selected screenshot ${i + 1}"><figcaption>Selected screenshot ${i + 1}. Its pixels were explicitly included; inspect the exact image before sharing.</figcaption></figure>`).join('') : '<p>No screenshots selected.</p>'}</section></main></html>`;
   }
-  if (typeof module === 'object' && module.exports) module.exports = { renderEvidenceReport };
-  else globalThis.proofEvidenceReport = renderEvidenceReport;
+  if (typeof module === 'object' && module.exports) module.exports = { renderEvidenceReport, evidenceImageType };
+  else { globalThis.proofEvidenceReport = renderEvidenceReport; globalThis.proofEvidenceImageType = evidenceImageType; }
 })();
