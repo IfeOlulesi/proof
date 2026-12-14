@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Publish only projected facts from a successful scripted execution of the real hooks.
-import { readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateReport } from '../plugins/proof/scripts/report.mjs';
 
 export function exportProtocolReport(directory, { now = Date.now() } = {}) {
-  const out = resolve(directory), validation = join(out, 'validation.json');
+  const out = realpathSync(directory), validation = join(out, 'validation.json');
   if (statSync(validation).size > 64 * 1024) throw new Error('Protocol receipt exceeds its size limit');
   const receipt = JSON.parse(readFileSync(validation, 'utf8'));
   if (receipt.version !== 1 || receipt.source !== 'scripted Codex hook protocol' || receipt.liveClient !== false || receipt.status !== 'passed'
