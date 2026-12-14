@@ -69,11 +69,13 @@ export function buildEvidence(session, { ledger = [], root: project = session?.c
     nodes.push({ ...node, source });
     sources.push({ id: source, kind, record, facts });
   };
-  const out = { version: 1, capturedAt, session: { id: `session-${scope}`, project: `project-${hash(root)}`, agent: AGENTS.has(agent) ? agent : 'unknown' },
+  const out = { version: 1, capturedAt, origin: input.fixture === true ? 'scripted-fixture' : 'imported-records', session: { id: `session-${scope}`, project: `project-${hash(root)}`, agent: AGENTS.has(agent) ? agent : 'unknown' },
     nodes, links, sources, completeness: { partial: false, reasons: [], omitted: 0 }, telemetry: { status: 'unavailable', tokens: null, modelTime: null } };
   if (input.truncated) reasons.add('ledger-byte-limit');
   if (input.malformed) reasons.add('malformed-ledger-records');
   if (input.missing) reasons.add('ledger-unavailable');
+  if (input.logTruncated) reasons.add('session-byte-limit');
+  if (input.sessionMalformed) reasons.add('malformed-session-records');
   if (!root || !session?.id) reasons.add('identity-unavailable');
   const inWindow = t => finite(t) && t <= capturedAt && (!finite(session?.start) || t >= session.start);
   const sameRoot = cwd => root && pathOf(cwd) === root;
