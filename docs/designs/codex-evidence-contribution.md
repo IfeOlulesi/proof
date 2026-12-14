@@ -207,6 +207,10 @@ Parallel worktrees may isolate reliability and layout from core implementation. 
 
 Estimates are planning ranges, not measured timings. Research and actual-client access may dominate T1 and T5. No tests are retired. No new TODO beyond the already selected optional telemetry assessment.
 
+### Implementation disposition
+
+The selected graph, offline report, dashboard layout, browser CI, regression coverage, protocol tooling, and telemetry assessment are implemented on `feat/codex-evidence`. Actual authenticated Codex validation and unrestricted CI remain unavailable on this host. The implementation receipts and remaining verification are recorded in [the delivery report](../delivery/codex-evidence.md); planned verification is not retroactively counted as passing execution.
+
 ### Completion summary
 
 Scope accepted as-is. Architecture: 1 implementation obligation; code quality: 1; tests: 1; performance: 1. Coverage diagram produced; proposed boundary tests are not yet passing tests. Critical silent failure gaps: zero after planned visible errors and coverage. Three premises remain unverified; they are runtime/access limits, not open scope decisions. Outside voice coverage is recorded separately. Parallelization: three isolated workspaces, followed by sequential shared dashboard integration. Lake Score: N/A, no completeness-scored questions were needed under explicit autonomous authorization.

@@ -1,0 +1,23 @@
+# Add source-backed evidence graphs and offline session reports
+
+Proof already records gate outcomes and session activity, but inspecting a failure-to-pass sequence or sharing its supporting evidence requires reading separate logs. This change adds an Evidence tab and a self-contained HTML report driven by one scoped projection. A maintainer can inspect check results, code-state comparisons, available commit-output records, and explicitly selected screenshots without running the monitor.
+
+The projection distinguishes recorded, inferred, and unavailable facts. It compares only compatible content fingerprints, preserves incomplete/cached/skipped/interrupted states, isolates working trees and sessions, and never treats gate permission as a completed commit. Reports exclude raw prompts, commands/output, private paths, and unrelated records by default. Screenshot inclusion is explicit and bounded; saved reports disable scripts and network resources.
+
+The dashboard also wraps long titles and narrow navigation tabs instead of creating horizontal page overflow. A dedicated Chromium CI job preserves existing dashboard interactions and adds evidence/export regressions with screenshots and traces.
+
+Validation:
+
+- 23 evidence/report cases and 60 adapter fixtures pass locally.
+- The existing ledger suite passes all 46 checks.
+- Direct Chrome checks at 500, 768, 1024, and 1280 px show no horizontal overflow or page errors. The prepared browser report exactly matches the CLI output.
+- Regression cases were observed failing before the ordering, screenshot-budget, project-scope, commit-scope, and title-overflow fixes.
+
+Remaining verification:
+
+- Full browser CI and the 390 px case need an unrestricted runner.
+- The installed manifest validator cannot start its check here. Broader monitor/installer tests are affected by loopback/subprocess restrictions; the full suite is not claimed green.
+- Codex CLI 0.172.0 cannot initialize its client state in this environment. Scripted fixtures and the hook-protocol runner are explicitly distinguished from authenticated client validation.
+- The originally reported remote pipeline remains unverified. Native telemetry was assessed separately; no exporter or collector was enabled without actual payload/correlation evidence.
+
+See `plugins/proof/docs/evidence.md` for usage and `docs/delivery/codex-evidence.md` for validation receipts and limitations. Commit groups preserve responsibility history without squash. No deployment or upstream merge is included.

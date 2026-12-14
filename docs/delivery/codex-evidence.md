@@ -1,0 +1,68 @@
+# Codex evidence delivery
+
+Baseline: upstream main at f77a318. Delivery branch: `feat/codex-evidence`. No upstream merge, promotion, deployment, user hook-trust change, or telemetry export is part of this delivery.
+
+## Implemented
+
+- A shared, read-only evidence projection with project/agent/session isolation, working-tree scope, typed provenance, bounded inputs, and explicit incomplete states.
+- A live Evidence tab with selectable records, source facts, relationship links, and a keyboard-usable event table.
+- A static offline HTML report from either the exact browser preview or an explicitly selected CLI session, with bounded optional raster screenshots.
+- Long-title wrapping, wrapping narrow navigation tabs, and scoped thin native scrollbars.
+- A dedicated browser CI job preserving existing interactions and adding overflow, evidence selection, invalid-image recovery, offline export, and exact-preview download assertions.
+- An isolated hook-protocol runner, actual-client availability diagnostics, and a native Codex telemetry feasibility assessment. A telemetry bridge was not enabled without verified payload/correlation evidence.
+
+## Passing local evidence
+
+| Check | Observed result |
+|---|---|
+| `node tests/evidence.mjs` | 16 passed |
+| `node tests/report.mjs` | 7 passed |
+| `node tests/agents.mjs` | 60 adapter fixtures passed |
+| Existing ledger suite | 46 passed, zero failed |
+| Syntax checks | Updated ESM/CommonJS/browser-runner scripts valid |
+| Long-title regression | Baseline document width 2021 at a 500 px viewport; corrected widths fit 500, 768, 1024, and 1280 px |
+| Final Evidence view in direct Chrome | Seven graph/table records, source selection and changed-code relationship, prepared report present, zero page errors, no horizontal overflow at those four widths |
+| Browser/CLI report parity | The actual browser-prepared HTML equals the CLI-generated HTML byte-for-byte at all four locally measured widths |
+
+Local Chrome clamps the requested 390 px window to 500 CSS px. Do not claim a local 390 px result; that width is configured in browser CI.
+
+## Observed failures and corrections
+
+The tests were observed failing before the corresponding corrections. Each fix and regression is committed together:
+
+- `915de3a`: equal timestamps no longer create strict observed-order links.
+- `523ad76`: the image budget accounts for base64 expansion of four valid 2 MiB screenshots while preserving the 12 MiB whole-report limit.
+- `6e3e5cd`: missing project identity and linked worktrees use evidence scope rather than shared-mailbox scope.
+- `748ef24`: cross-directory commit commands do not assign another project's output to the starting directory; absent scoped commit records are disclosed.
+- `21d562c`: the visual-arrow correction draws only supported timestamp relationships. Its browser regression checks four supported arrows rather than six arrows across tied timestamps.
+- `e68ec29`: long titles no longer force horizontal page overflow; detail tabs wrap on narrow layouts.
+
+Local red receipts are retained in `.proof/evidence-final/validation/`. No existing guard assertion or gate outcome was weakened.
+
+## Validation limits and release blockers
+
+- The installed manifest validator reports `Not validated: couldn't start the check`. Therefore `bash tests/run.sh evidence` exits nonzero despite passing syntax and all evidence/report cases.
+- The broader targeted run reported dashboard 37 passed and 2 failed because monitor response files were empty after loopback `listen EPERM`; the ledger portion passed all 46 checks. Installer-output assertions failed under restricted subprocess capture, and the agent portion reached the 120-second bound. This is not a passing full suite.
+- Full Playwright execution is unavailable locally because browser launch and loopback server setup hit `EPERM`. Direct Chrome fixture rendering was used for the explicitly listed local checks. CI execution is still required.
+- Actual Codex CLI 0.172.0 stopped before app-server initialization on read-only client state; the disposable project was untrusted. No authenticated model turn or accepted live hook invocation was observed. The protocol runner reports unavailable rather than manufacturing a failure/pass cycle on this host.
+- The original reported GitHub pipeline and the contributor's separate unmerged changes remain inaccessible. No claim is made that their failure was reproduced or fixed.
+- The optional outside review wrapper could not stage its prompt (`EPERM` on write); no external model review completed. Native review and observed regression fixes do not replace that missing coverage.
+
+See [runtime diagnostics](codex-runtime-validation.md) and [telemetry assessment](../../plugins/proof/docs/codex-telemetry.md). Guard behavior was preserved because the safe diagnostics established an environment limitation, not a production defect.
+
+## Inspectable local artifacts
+
+These artifacts are intentionally outside tracked source and contain only the committed scripted fixture:
+
+- `.proof/evidence-final/dashboard.html`: current embedded dashboard.
+- `.proof/evidence-final/report.html`: actual static report, explicitly marked as a scripted fixture.
+- `.proof/evidence-final/dashboard-1280.png` and `dashboard-500.png`: implemented live view captures.
+- `.proof/evidence-final/report-1280.png`: implemented offline report capture.
+- `.proof/evidence-final/measurements.json`: actual viewport, overflow, source-selection, error, and exact-preview parity receipts.
+- `.proof/evidence-final/layout-observations.json`: the observed long-title failure and corrected dimensions.
+
+## History and next verification
+
+Responsibilities have separate branches and atomic behavior/test commits. Their merge commits on `feat/codex-evidence` preserve the groups without squash. The next validation is an unrestricted run of the existing suites and browser CI, followed by a trusted disposable Codex session. Promotion to another branch or release remains separate.
+
+The PR description is prepared in [PR_DESCRIPTION.md](PR_DESCRIPTION.md). It reports the implementation and verification limits without claiming a green remote pipeline.
