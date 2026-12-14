@@ -202,7 +202,7 @@ export class Session {
       if (c.type === 'text' && c.text?.trim()) this.lastText = c.text.slice(-3000);
       if (c.type !== 'tool_use' || this.byId.has(c.id)) continue;
       const input = c.input || {};
-      const rec = { id: c.id, name: c.name, cat: classifyTool(c.name, input), desc: describe(c.name, input), start: t, end: null, ok: null };
+      const rec = { id: c.id, name: c.name, cat: classifyTool(c.name, input), desc: describe(c.name, input), start: t, end: null, ok: null, cwd: this.cwd };
       if (c.name === 'Bash') { rec.cmd = String(input.command || '').slice(0, 400); if (input.run_in_background) rec.background = true; }
       const fp = input.file_path || input.notebook_path || input.path;
       if (typeof fp === 'string' && fp.startsWith('/')) rec.file = fp;
@@ -236,7 +236,7 @@ export class Session {
         const rec = this.open.get(c.tool_use_id);
         const text = textOf(c.content);
         if (rec) {
-          rec.end = t; rec.ok = !c.is_error; this.open.delete(c.tool_use_id);
+          rec.end = t; rec.ok = !c.is_error; rec.endEvidence = 'tool-id'; rec.endCwd = this.cwd; this.open.delete(c.tool_use_id);
           if (c.is_error) this.counts.toolErrors++;
           const pd = r.permissionDecision;
           if (pd && pd.source && !/^(config|hook)$/.test(pd.source)) { rec.approval = true; this.counts.approvals++; }
@@ -245,6 +245,7 @@ export class Session {
           if (rec.background || /Async agent launched|running in the background|in the background with ID/i.test(text)) {
             rec.background = true;
             rec.end = Math.min(t, rec.start + 2000);
+            rec.endEvidence = 'inferred';
             if (bgId) this.bg.set(bgId, rec);
           }
           if (rec.cat === 'subagent') this.counts.agentsLaunched++;
@@ -255,7 +256,7 @@ export class Session {
           }
           if (rec.name === 'Bash' && /(^|[\s;&|(])git\b[^;&|]*\bcommit\b/.test(rec.cmd || '') && !c.is_error) {
             const m = text.match(/\[([^\]\s]+)(?: \(root-commit\))? ([0-9a-f]{7,})\] ([^\n]*)/) || text.match(/^()([0-9a-f]{7,12}) ([^\n]+)$/m);
-            if (m && !this.commits.some(x => x.sha === m[2])) this.commits.push({ t, sha: m[2], msg: m[3].slice(0, 120) });
+            if (m && !this.commits.some(x => x.sha === m[2])) this.commits.push({ t, sha: m[2], msg: m[3].slice(0, 120), cwd: rec.cwd });
           }
         }
         if (/\[proof guard\] stopped this run — (?:machine memory|the machine)/.test(text)) { this.counts.memoryStops++; this.event(t, 'memory', firstLine(text, /\[proof guard\][^\n]*/)); }
@@ -450,7 +451,7 @@ export class EventSession extends Session {
         const input = tool.name === 'shell' ? { command: tool.summary } : tool.name === 'subagent' ? { description: tool.summary } : { file_path: tool.summary, description: tool.summary };
         const id = tool.id || `e${this.tools.length}`;
         if (this.byId.has(id)) break;
-        const rec = { id, name, cat: classifyTool(name, input), desc: describe(name, input), start: t, end: null, ok: null };
+        const rec = { id, name, cat: classifyTool(name, input), desc: describe(name, input), start: t, end: null, ok: null, cwd: this.cwd };
         if (name === 'Bash') rec.cmd = String(tool.summary || '').slice(0, 400);
         if (typeof tool.summary === 'string' && tool.summary.startsWith('/') && tool.name !== 'shell') rec.file = tool.summary;
         if (name === 'Agent') { rec.agentType = 'subagent'; rec.agentDesc = tool.summary || ''; this.counts.agentsLaunched++; }
@@ -466,7 +467,7 @@ export class EventSession extends Session {
         const id = r.tool?.id;
         // Without call ids, a tool end closes the oldest open call of the same tool.
         const rec = (id && this.open.get(id)) || [...this.open.values()].find(x => x.name === toolName(r.tool || {}));
-        if (rec) { rec.end = t; rec.ok = r.ok ?? null; this.open.delete(rec.id); if (r.ok === false) this.counts.toolErrors++; }
+        if (rec) { rec.end = t; rec.ok = r.ok ?? null; rec.endEvidence = id && this.open.has(id) ? 'tool-id' : 'inferred'; rec.endCwd = this.cwd; this.open.delete(rec.id); if (r.ok === false) this.counts.toolErrors++; }
         this.lastKind = 'result'; this.sinceThink = t;
         break;
       }
