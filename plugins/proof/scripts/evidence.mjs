@@ -135,7 +135,7 @@ export function buildEvidence(session, { ledger = [], root: project = session?.c
   const ids = new Set(nodes.map(n => n.id)), sourceIds = new Set(nodes.map(n => n.source));
   for (const node of nodes) if (node.comparison && !ids.has(node.comparison.previous)) node.comparison = { previous: null, relationship: 'unknown' };
   out.links = links.filter(l => ids.has(l.from) && ids.has(l.to));
-  for (let i = 1; i < nodes.length; i++) out.links.push({ from: nodes[i - 1].id, to: nodes[i].id, relationship: 'observed-order', provenance: 'timestamps' });
+  for (let i = 1; i < nodes.length; i++) if (nodes[i - 1].t < nodes[i].t) out.links.push({ from: nodes[i - 1].id, to: nodes[i].id, relationship: 'observed-order', provenance: 'timestamps' });
   out.sources = sources.filter(s => sourceIds.has(s.id));
   if (!nodes.length) reasons.add('no-recorded-evidence');
   out.completeness.reasons = [...reasons].sort();
