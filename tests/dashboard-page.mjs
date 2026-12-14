@@ -5,10 +5,11 @@
 // Or use an existing static server: node tests/dashboard-page.mjs [http://127.0.0.1:47400]
 // Not part of tests/run.sh, which runs without a browser.
 import { chromium } from 'playwright';
-import { appendFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { mailbox } from '../plugins/proof/scripts/dashboard.mjs';
+import { board, exampleMachine, mailbox } from '../plugins/proof/scripts/dashboard.mjs';
+import { EventSession } from '../plugins/proof/scripts/timeline.mjs';
 import { send } from '../plugins/proof/scripts/mail.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:47400';
@@ -489,6 +490,54 @@ console.log('== mailbox');
     await closePage(m);
   }
   await page.unroute('**/data.json*');
+}
+
+console.log('== source-backed evidence and offline export');
+{
+  const s = new EventSession(new URL('fixtures/evidence/events/codex/scripted-codex-example.jsonl', import.meta.url).pathname);
+  for (const line of readFileSync(s.file, 'utf8').trim().split('\n')) s.feed(JSON.parse(line));
+  const entries = readFileSync(new URL('fixtures/evidence/ledger.jsonl', import.meta.url), 'utf8').trim().split('\n').map(JSON.parse);
+  const now = 1797206411000;
+  const data = board([s], { now, live: false, machine: exampleMachine(now), evidenceLedger: { entries, fixture: true } });
+  await page.route('**/evidence-sample.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+  await page.goto(`${PAGE}?data=/evidence-sample.json#s=${s.id}&d=evidence`);
+  await id('evidence-pane').waitFor();
+  await expect('a frozen capture does not claim an epoch-sized live-update age', async () => (await page.locator('.rfoot').innerText()).includes('Captured snapshot'));
+  await expect('Evidence renders shared nodes and declares the scripted fixture', async () => await count('evidence-node-1') === 1 && (await text('evidence-origin')).includes('Scripted fixture') && await page.locator('[data-testid="evidence-table"] tbody tr').count() === data.sessions[0].evidence.nodes.length);
+  await id('evidence-node-6').focus();
+  await page.keyboard.press('Enter');
+  await expect('keyboard selection exposes the passing check source and comparable changed code', async () => (await text('evidence-facts')).includes('bbbbbbbb') && (await text('evidence-comparison')).includes('changed-code'));
+  const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZfsAAAAASUVORK5CYII=', 'base64');
+  await id('evidence-files').setInputFiles({ name: 'selected.png', mimeType: 'image/png', buffer: image });
+  await expect('valid selected screenshot permits preparing a report', async () => await id('evidence-prepare').isEnabled());
+  await id('evidence-prepare').click();
+  await id('evidence-preview').waitFor();
+  const exact = await id('evidence-preview').getAttribute('srcdoc');
+  await expect('the preview contains offline source facts, selected image and explicit fixture disclosure', async () => exact.includes('data:image/png;base64,') && exact.includes('Scripted fixture') && exact.includes('changed-code') && !/<script\b/.test(exact));
+  const downloaded = page.waitForEvent('download');
+  await id('evidence-download').click();
+  const file = await (await downloaded).path(), exported = readFileSync(file, 'utf8');
+  await expect('download is byte-for-byte the previewed snapshot', async () => exported === exact);
+  writeFileSync(join(artifacts, 'evidence-report.html'), exported);
+  await page.screenshot({ path: join(artifacts, 'evidence-desktop.png'), fullPage: true });
+  const offline = await newPage({ viewport: { width: 768, height: 1024 } });
+  const requests = [];
+  offline.on('request', r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
+  await offline.context().setOffline(true);
+  await offline.goto(`file://${file}`);
+  await expect('export opens without a server or network and retains the same event count', async () => await offline.locator('h1').innerText() === 'Evidence report' && await offline.locator('details').count() === data.sessions[0].evidence.nodes.length && requests.length === 0);
+  await offline.screenshot({ path: join(artifacts, 'evidence-offline.png'), fullPage: true });
+  await closePage(offline);
+  await id('evidence-files').setInputFiles({ name: 'rejected.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
+  await expect('non-raster selection clears the prior preview and reports an actionable error', async () => await count('evidence-error') === 1 && await count('evidence-preview') === 0 && await id('evidence-download').isDisabled());
+  await id('evidence-files').setInputFiles([]);
+  await expect('clearing the rejected selection recovers preparation', async () => await count('evidence-error') === 0 && await id('evidence-prepare').isEnabled());
+  for (const width of [390, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(`Evidence at ${width}px has no horizontal page overflow`, async () => await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (width === 390) await page.screenshot({ path: join(artifacts, 'evidence-mobile.png'), fullPage: true });
+  }
+  await page.unroute('**/evidence-sample.json*');
 }
 
 await expect('no page errors', async () => errors.length === 0);

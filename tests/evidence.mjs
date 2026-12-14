@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildEvidence, readEvidenceLedger } from '../plugins/proof/scripts/evidence.mjs';
 import { EventSession } from '../plugins/proof/scripts/timeline.mjs';
+import { board, renderPage } from '../plugins/proof/scripts/dashboard.mjs';
 
 const root = '/private/secret-project';
 const session = (extra = {}) => ({ id: 'session-secret', harness: 'codex', cwd: root, start: 1000, end: 4000, tools: [], commits: [], ...extra });
@@ -130,4 +131,18 @@ test('real hook-session parsing retains tool scope and exact versus inferred end
   const tools = out.nodes.filter(n => n.kind === 'tool');
   assert.equal(tools.length, 2);
   assert.deepEqual(tools.map(n => n.duration.provenance), ['measured', 'inferred']);
+});
+
+test('dashboard and offline consumers receive exactly the shared snapshot facts', () => {
+  const path = new URL('fixtures/evidence/events/codex/scripted-codex-example.jsonl', import.meta.url);
+  const s = new EventSession(path.pathname);
+  for (const line of readFileSync(path, 'utf8').trim().split('\n')) s.feed(JSON.parse(line));
+  const ledger = readFileSync(new URL('fixtures/evidence/ledger.jsonl', import.meta.url), 'utf8').trim().split('\n').map(JSON.parse);
+  const now = 1797206411000;
+  const expected = buildEvidence(s, { root: '/fixture/project', ledger, now });
+  const data = board([s], { now, live: false, evidenceLedger: { entries: ledger } });
+  assert.deepEqual(data.sessions[0].evidence, expected);
+  const html = renderPage(data);
+  assert.ok(html.includes('proofEvidenceReport'));
+  assert.ok(!/<script[^>]+src=/.test(html), 'a replay must embed its renderer');
 });
