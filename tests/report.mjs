@@ -101,3 +101,14 @@ test('scripted fixture reports explicitly disclose that no client or model run o
     assert.match(generateReport({ ...options, fixture: true }).html, /Scripted fixture/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('four valid screenshots at the individual size limit fit the report budget', () => {
+  const { dir, options } = fixture();
+  try {
+    const bytes = Buffer.alloc(2 * 2 ** 20); png.copy(bytes);
+    const screenshots = Array.from({ length: 4 }, (_, i) => { const path = join(dir, `screen-${i}.png`); writeFileSync(path, bytes); return path; });
+    const { html } = generateReport({ ...options, screenshots });
+    assert.equal((html.match(/data:image\/png;base64,/g) || []).length, 4);
+    assert.ok(Buffer.byteLength(html) < 12 * 2 ** 20);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

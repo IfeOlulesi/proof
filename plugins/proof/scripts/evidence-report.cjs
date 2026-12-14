@@ -52,7 +52,8 @@
       if (typeof a?.data !== 'string' || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(a.data) || a.data.length > 3 * 2 ** 20) throw new Error('Invalid report attachment');
       attachmentBytes += a.data.length;
     }
-    if (attachmentBytes > 10 * 2 ** 20) throw new Error('Attachment total limit exceeded');
+    // Base64 expands four 2 MiB files to about 10.67 MiB; the whole report remains capped at 12 MiB.
+    if (attachmentBytes > 11 * 2 ** 20) throw new Error('Attachment total limit exceeded');
     const nodes = snapshot.nodes.slice(-300), ids = new Set(nodes.map(n => n.id));
     const sourceIds = new Set(nodes.map(n => n.source));
     const sources = snapshot.sources.filter(s => sourceIds.has(s.id)).slice(-300);
