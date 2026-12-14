@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildEvidence, readEvidenceLedger } from '../plugins/proof/scripts/evidence.mjs';
-import { EventSession } from '../plugins/proof/scripts/timeline.mjs';
+import { EventSession, Session } from '../plugins/proof/scripts/timeline.mjs';
 import { board, renderPage } from '../plugins/proof/scripts/dashboard.mjs';
 
 const root = '/private/secret-project';
@@ -175,4 +175,16 @@ test('a linked worktree and its subdirectories retain their own evidence scope',
     assert.equal(data.sessions[0].evidence.nodes.filter(n => n.kind === 'tool').length, 1);
     assert.equal(checks(data.sessions[0].evidence)[0].codeState.kind, 'content');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('commit output from an explicit different-directory command is not attached to the starting project', () => {
+  for (const [command, expected] of [['git commit -m update', 1], ['git -C /other commit -m update', 0], ['cd /other && git commit -m update', 0]]) {
+    const s = new Session('/tmp/commit-scope.jsonl', { id: 'commit-scope' });
+    s.feed({ type: 'assistant', timestamp: new Date(1000).toISOString(), cwd: root, message: { id: 'm1', content: [{ type: 'tool_use', id: 'c1', name: 'Bash', input: { command } }] } });
+    s.feed({ type: 'user', timestamp: new Date(1100).toISOString(), cwd: root, message: { content: [{ type: 'tool_result', tool_use_id: 'c1', content: '[main abcdef1] update' }] } });
+    assert.equal(s.commits.length, 1, 'preserve the original transcript record');
+    const out = buildEvidence(s, { now: 2000 });
+    assert.equal(out.nodes.filter(n => n.kind === 'commit').length, expected, command);
+    if (!expected) assert.ok(out.completeness.reasons.includes('unscoped-commits'));
+  }
 });

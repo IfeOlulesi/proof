@@ -140,7 +140,8 @@ export function buildEvidence(session, { ledger = [], root: project = projectRoo
     add(node, { status: node.status, duration }, 'session-tool', i + 1);
   }
   for (const [i, commit] of (session?.commits || []).entries()) {
-    if (!inWindow(commit.t) || !sameRoot(commit.cwd) || !/^[a-f0-9]{7,64}$/.test(commit.sha || '')) continue;
+    if (!inWindow(commit.t) || !/^[a-f0-9]{7,64}$/.test(commit.sha || '')) continue;
+    if (!sameRoot(commit.cwd)) { reasons.add('unscoped-commits'); continue; }
     const node = { id: `commit-${scope}-${commit.sha}`, t: commit.t, kind: 'commit', label: 'Commit record observed', status: 'recorded', sha: commit.sha };
     if (nodes.some(n => n.id === node.id)) continue;
     add(node, { sha: commit.sha, provenance: 'transcript-commit-record' }, 'session-commit', i + 1);

@@ -41,6 +41,7 @@ test('explicit session exports one offline report with projected source facts, n
     for (const secret of ['project-secret', 'session-private', 'secret prompt', '--token', 'private test name']) assert.ok(!html.includes(secret), secret);
     for (const source of snapshot.sources) assert.ok(html.includes(source.id));
     assert.match(html, /Imported source records/);
+    assert.match(html, /Commit records: unavailable/);
     assert.throws(() => generateReport(options), /exist/i);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
