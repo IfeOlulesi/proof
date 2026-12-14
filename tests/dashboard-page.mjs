@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // The dashboard page in a real browser: the interactions in mockup/interactions.json and mockup/v3/interactions.json
 // (the rail, Overview, session tabs, Mailbox and Memory pages of mockup/v3/home.html), live polling and going offline.
-// Needs Playwright and a static server at the repo root (python3 -m http.server 47400 --bind 127.0.0.1):
-//   node tests/dashboard-page.mjs [http://127.0.0.1:47400]
+// Run with the isolated server: node tests/browser-run.mjs (requires Playwright).
+// Or use an existing static server: node tests/dashboard-page.mjs [http://127.0.0.1:47400]
 // Not part of tests/run.sh, which runs without a browser.
 import { chromium } from 'playwright';
 import { appendFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { mailbox } from '../plugins/proof/scripts/dashboard.mjs';
 import { send } from '../plugins/proof/scripts/mail.mjs';
 
@@ -15,17 +15,44 @@ const BASE = process.argv[2] || 'http://127.0.0.1:47400';
 const PAGE = `${BASE}/plugins/proof/scripts/dashboard.html`;
 const FIX = `${BASE}/tests/fixtures/dashboard`;
 let pass = 0, fail = 0;
+const artifacts = process.env.PROOF_BROWSER_ARTIFACTS ? resolve(process.env.PROOF_BROWSER_ARTIFACTS) : mkdtempSync(join(tmpdir(), 'proof-browser-'));
+mkdirSync(artifacts, { recursive: true });
+let captureCount = 0;
+async function captureFailure(name) {
+  for (const context of browser.contexts()) for (const p of context.pages()) {
+    if (captureCount >= 12) return;
+    const file = `${++captureCount}-${name.replace(/[^a-z0-9]+/gi, '-').slice(0, 70)}.png`;
+    try { await p.screenshot({ path: join(artifacts, file), fullPage: true, timeout: 5000 }); } catch {}
+  }
+}
 // expect(name, check): passes once check() is true, polling for up to a second (the page re-renders asynchronously).
 const expect = async (name, check) => {
   let ok = false;
   for (let i = 0; i < 20 && !ok; i++) { try { ok = !!(await check()); } catch { ok = false; } if (!ok) await new Promise(r => setTimeout(r, 50)); }
   console.log(`  ${ok ? 'ok  ' : 'FAIL'}  ${name}`); ok ? pass++ : fail++;
+  if (!ok) await captureFailure(name);
 };
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
-page.on('pageerror', e => errors.push(e.message));
+const traces = new Map();
+let pageNumber = 0;
+async function newPage(options) {
+  const p = await browser.newPage(options);
+  p.on('pageerror', error => errors.push(error.message));
+  await p.context().tracing.start({ screenshots: true, snapshots: true });
+  traces.set(p.context(), ++pageNumber);
+  return p;
+}
+async function closePage(p) {
+  const context = p.context(), number = traces.get(context);
+  if (number != null) {
+    await context.tracing.stop({ path: join(artifacts, `page-${number}-trace.zip`) });
+    traces.delete(context);
+  }
+  await p.close();
+}
+const page = await newPage({ viewport: { width: 1440, height: 900 } });
 const id = t => page.locator(`[data-testid="${t}"]`).first();
 const text = async t => (await id(t).innerText()).replace(/\s+/g, ' ').trim();
 const count = t => page.locator(`[data-testid="${t}"]`).count();
@@ -36,6 +63,7 @@ const firstId = async fixture => { try { return (await (await fetch(`${FIX}/${fi
 const open = async (q = '', fixture = 'home--working') => { const h = q.includes('#') ? '' : `#s=${await firstId(fixture)}`; await page.goto(`${PAGE}?data=/tests/fixtures/dashboard/${fixture}.json${q}${h}&r=${Math.random()}`); await id('title').waitFor(); };
 const overview = async (q = '', fixture = 'home--working') => { await page.goto(`${PAGE}?data=/tests/fixtures/dashboard/${fixture}.json${q}&r=${Math.random()}`); await id('title').waitFor(); };
 
+try {
 console.log('== overview and rail');
 await overview();
 await expect('the dashboard opens on the Overview of every session', async () => (await text('title')) === 'Overview' && !(await hash()).includes('s=') && (await id('nav-overview').getAttribute('aria-current')) === 'page');
@@ -253,7 +281,7 @@ await page.waitForTimeout(2500);
 await expect('and recovers by itself', async () => !(await count('offline-banner')));
 
 console.log('== reduced motion');
-const rm = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+const rm = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 await rm.goto(`${PAGE}?data=/tests/fixtures/dashboard/home--working.json#s=checkout`);
 await rm.locator('[data-testid="title"]').waitFor();
 await expect('no pulse, spin, wire flow or ring animation', async () => (await rm.evaluate(() => document.getAnimations().length)) === 0);
@@ -276,15 +304,38 @@ await expect('a flat build (no nesting) shows no tree card', async () => (await 
 console.log('== responsive layout');
 for (const [w, h] of [[390, 844], [768, 1024]]) {
   for (const [name, fixture, hash] of [['overview', 'home--working', ''], ['home', 'home--working', '#s=checkout'], ['job', 'job--nested', '#s=s1&v=job&j=' + encodeURIComponent('Lane A unit 2: cart')]]) {
-    const m = await browser.newPage({ viewport: { width: w, height: h } });
+    const m = await newPage({ viewport: { width: w, height: h } });
     await m.goto(`${PAGE}?data=/tests/fixtures/dashboard/${fixture}.json&theme=light${hash}`);
     await m.locator('[data-testid="title"]').waitFor();
     await m.waitForTimeout(400);
     await expect(`${name} at ${w}px: no horizontal page scroll`, async () => (await m.evaluate(() => document.documentElement.scrollWidth)) <= w);
     await expect(`${name} at ${w}px: every chart and graph has a height`, async () => (await m.evaluate(() => [...document.querySelectorAll('.main svg')].every(s => s.getBoundingClientRect().height > 0))));
     await expect(`${name} at ${w}px: the run graph keeps its width and scrolls inside its box`, async () => (await m.evaluate(() => { const g = document.querySelector('.graph-wrap'); return !g || (getComputedStyle(g).overflowX === 'auto' && g.firstElementChild.getBoundingClientRect().width >= 560); })));
-    await m.close();
+    await m.screenshot({ path: join(artifacts, `dashboard-${name}-${w}.png`), fullPage: true });
+    await closePage(m);
   }
+}
+
+console.log('== long session labels and keyboard-reachable detail tabs');
+const longLabels = JSON.parse(await (await fetch(`${FIX}/home--working.json`)).text());
+longLabels.sessions = longLabels.sessions.map(s => ({ ...s,
+  title: 'Very long Codex session title for validating checkout flow '.repeat(5),
+  project: 'long-project-name-without-a-break-'.repeat(4),
+}));
+for (const [w, h] of [[390, 844], [768, 600], [1024, 600], [1280, 600]]) {
+  const m = await newPage({ viewport: { width: w, height: h } });
+  await m.route('**/long-labels.json', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(longLabels) }));
+  await m.goto(`${PAGE}?data=/tests/fixtures/dashboard/long-labels.json&theme=light#s=checkout`);
+  await m.locator('[data-testid="title"]').waitFor();
+  await expect(`long title at ${w}px: no horizontal page scroll`, async () => m.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await expect(`long title at ${w}px: its text wraps inside the page`, async () => m.locator('[data-testid="title"]').evaluate(e => e.getBoundingClientRect().right <= innerWidth && e.scrollWidth <= e.clientWidth + 1));
+  if (w <= 1024) await expect(`detail tabs at ${w}px: every button fits without a horizontal strip`, async () => m.locator('[data-testid="dtabs"]').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+  await m.screenshot({ path: join(artifacts, `dashboard-long-title-${w}.png`), fullPage: true });
+  const log = m.locator('[data-testid="dt-log"]');
+  await log.focus();
+  await m.keyboard.press('Enter');
+  await expect(`detail tabs at ${w}px: keyboard opens Log`, async () => (await log.getAttribute('aria-selected')) === 'true' && await m.locator('[data-testid="log-card"]').isVisible());
+  await closePage(m);
 }
 
 console.log('== mailbox');
@@ -429,19 +480,30 @@ console.log('== mailbox');
 
   console.log('  -- light and narrow');
   for (const [w, theme] of [[1440, 'light'], [390, 'dark']]) {
-    const m = await browser.newPage({ viewport: { width: w, height: 900 } });
+    const m = await newPage({ viewport: { width: w, height: 900 } });
     await m.route('**/data.json*', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...base, now: Date.now(), live: true, sessions: base.sessions.map((s, i) => (i ? s : { ...s, mail: mailbox(dir) })) }) }));
     await m.goto(`${PAGE}?theme=${theme}#v=mail`);
     await m.locator('[data-testid="lane-1"]').waitFor();
     await expect(`mailbox at ${w}px ${theme}: no horizontal page scroll (lanes scroll inside their box)`, async () => (await m.evaluate(() => document.documentElement.scrollWidth)) <= w);
-    await m.screenshot({ path: join(tmpdir(), `proof-mailbox-${w}-${theme}.png`), fullPage: true });
-    await m.close();
+    await m.screenshot({ path: join(artifacts, `proof-mailbox-${w}-${theme}.png`), fullPage: true });
+    await closePage(m);
   }
   await page.unroute('**/data.json*');
 }
 
 await expect('no page errors', async () => errors.length === 0);
 if (errors.length) console.log(errors);
-await browser.close();
+} catch (error) {
+  fail++;
+  console.error(error);
+  await captureFailure('uncaught-error');
+} finally {
+  for (const context of browser.contexts()) {
+    const number = traces.get(context);
+    if (number != null) try { await context.tracing.stop({ path: join(artifacts, `page-${number}-trace.zip`) }); } catch {}
+  }
+  await browser.close();
+}
+console.log(`Browser artifacts: ${artifacts}`);
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

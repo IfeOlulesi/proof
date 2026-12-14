@@ -27,6 +27,29 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: bash tests/run.sh
 
+  browser:
+    name: dashboard browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROOF_BROWSER_ARTIFACTS: .proof/browser-artifacts
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --no-save --package-lock=false playwright@1.65.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-run.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dashboard-browser-evidence
+          path: .proof/browser-artifacts/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
   manifests:
     name: plugin manifests
     runs-on: ubuntu-latest
