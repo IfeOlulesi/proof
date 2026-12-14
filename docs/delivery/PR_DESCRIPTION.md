@@ -18,7 +18,7 @@ Remaining verification:
 - Full browser CI and the 390 px case need an unrestricted runner.
 - The installed manifest validator cannot start its check here. Broader monitor/installer tests are affected by loopback/subprocess restrictions; the full suite is not claimed green.
 - Codex CLI 0.172.0 cannot initialize its client state in this environment. Scripted fixtures and the hook-protocol runner are explicitly distinguished from authenticated client validation.
-- The originally reported remote pipeline remains unverified. Native telemetry was assessed separately; no exporter or collector was enabled without actual payload/correlation evidence.
+- The baseline remote test run was inspected: Linux and manifest jobs passed, while macOS could not acquire a hosted runner. The new contribution still needs its own remote runs. Earlier dashboard work passed on the owner fork, but its historical upstream failure has no retained job details. Native telemetry was assessed separately; no exporter or collector was enabled without actual payload/correlation evidence.
 
 See `plugins/proof/docs/evidence.md` for usage and `docs/delivery/codex-evidence.md` for validation receipts and limitations. Commit groups preserve responsibility history without squash. No deployment or upstream merge is included.
 
