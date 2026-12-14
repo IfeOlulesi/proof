@@ -31,12 +31,12 @@ Local Chrome clamps the requested 390 px window to 500 CSS px. Do not claim a lo
 
 The tests were observed failing before the corresponding corrections. Each fix and regression is committed together:
 
-- `09160b5`: equal timestamps no longer create strict observed-order links.
-- `ca678d2`: the image budget accounts for base64 expansion of four valid 2 MiB screenshots while preserving the 12 MiB whole-report limit.
-- `b0e5590`: missing project identity and linked worktrees use evidence scope rather than shared-mailbox scope.
-- `173de9c`: cross-directory commit commands do not assign another project's output to the starting directory; absent scoped commit records are disclosed.
-- `906f8f8`: the visual-arrow correction draws only supported timestamp relationships. Its browser regression checks four supported arrows rather than six arrows across tied timestamps.
-- `e4e14f0`: long titles no longer force horizontal page overflow; detail tabs wrap on narrow layouts.
+- `9e227cd`: equal timestamps no longer create strict observed-order links.
+- `cd4ed94`: the image budget accounts for base64 expansion of four valid 2 MiB screenshots while preserving the 12 MiB whole-report limit.
+- `83abea0`: missing project identity and linked worktrees use evidence scope rather than shared-mailbox scope.
+- `f317283`: cross-directory commit commands do not assign another project's output to the starting directory; absent scoped commit records are disclosed.
+- `886005a`: the visual-arrow correction draws only supported timestamp relationships. Its browser regression checks four supported arrows rather than six arrows across tied timestamps.
+- `d151cd1`: long titles no longer force horizontal page overflow; detail tabs wrap on narrow layouts.
 
 Local red receipts are retained in `.proof/evidence-final/validation/`. No existing guard assertion or gate outcome was weakened.
 
