@@ -34,8 +34,14 @@ The browser's failure screenshot shows a JSON document in place of the dashboard
 
 For macOS, the foreground guard exits separately from its detached watcher, whose footprint sampling can still be running. The absent peak file was observed; the precise scheduling delay is inferred from that lifecycle, not measured in the remote log. Commit `feb6526` replaces fixed sleeps with a bounded wait for complete JSON and the specific worker record before retaining the original assertions. The memory thresholds, worker count, guard timeouts, and gate decisions remain unchanged. Four helper tests pass locally. A fresh macOS run must confirm the correction.
 
+## Follow-up run
+
+The [follow-up run](https://github.com/Y4NN777/mishkan-proof-layer-base/actions/runs/49196356601) tests published commit `e73bcaa`. All three full Linux suites, the full macOS suite, manifest validation, and both protocol jobs passed. This confirms the macOS synchronization correction. The browser job was still running when this update was written; its success is not asserted.
+
+A separate native Chrome probe reproduced the file-type issue in the offline test: identical HTML without a filename extension opens as plain text, while a `.html` file renders its heading. The test had opened Playwright's extensionless temporary download path. It now saves the download as `evidence-report.html`, verifies the suggested download name and exact bytes, and opens that saved file offline. Its heading wait and download wait have explicit bounds so a missing event cannot consume the entire runner budget. The report's production download name and renderer are unchanged.
+
 ## Still required
 
-- Publish the follow-up commits and observe the full browser and macOS reruns for their exact commit.
+- Publish the offline-file navigation correction and observe the full browser rerun for its exact commit.
 - Preserve the required macOS and other checks; no infrastructure cancellation is counted as a passing test.
 - Authenticated Codex hook acceptance and native telemetry payload/correlation remain separate, unverified client-level checks.
