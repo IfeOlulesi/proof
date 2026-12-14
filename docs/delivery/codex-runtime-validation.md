@@ -50,3 +50,11 @@ The output directory must not already exist. The runner creates an isolated proj
 The runner exits 0 only when the scripted protocol assertions pass, 1 on a protocol failure, and 2 when prerequisites are unavailable. Its receipt always identifies `source` as `scripted Codex hook protocol` and `liveClient` as `false`. An unavailable preflight produces no fabricated check outcomes or failure-to-pass evidence.
 
 This runner is not an authenticated Codex model session. Complete live validation separately in a trusted disposable project using the normal client hook review flow, preserve sanitized observed inputs, and exercise pass, block, recovery, install, and uninstall. Preserve a failing result before any adapter correction.
+
+## Follow-up automation
+
+The dedicated Linux/macOS CI job now runs the isolated protocol and then `node tests/codex-protocol-report.mjs <output-directory>`. Report publication requires a successful receipt plus complete scoped check failure, changed-content recovery, and blocked/allowed commit-gate records. It uses the existing shared projection and static renderer. Five tests verify exact snapshot/report output, unavailable/failed receipt rejection, missing/incompatible evidence rejection, overwrite protection, and physical project scope through a temporary-directory symlink.
+
+Only the diagnostic receipt and filtered snapshot/report are uploaded. A prerequisite failure is a job failure, not a successful skip. This job has not run remotely in this environment. A fresh local attempt still exits unavailable with synchronous-capture `EPERM`; the browser runner still fails on loopback `listen EPERM`.
+
+Fresh `gh run list` and `gh api` attempts cannot reach `api.github.com`. `gh auth status` also reports invalid authentication for the configured account. Remote authentication and connectivity must be restored before inspecting or triggering the real pipeline. No token was printed or modified.
