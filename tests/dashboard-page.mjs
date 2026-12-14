@@ -499,8 +499,11 @@ console.log('== source-backed evidence and offline export');
   const entries = readFileSync(new URL('fixtures/evidence/ledger.jsonl', import.meta.url), 'utf8').trim().split('\n').map(JSON.parse);
   const now = 1797206411000;
   const data = board([s], { now, live: false, machine: exampleMachine(now), evidenceLedger: { entries, fixture: true } });
-  await page.route('**/evidence-sample.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
-  await page.goto(`${PAGE}?data=/evidence-sample.json#s=${s.id}&d=evidence`);
+  // Match the request path only: the dashboard document also contains this path in its ?data= query.
+  const evidenceFeed = url => url.pathname === '/evidence-sample.json';
+  await page.route(evidenceFeed, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+  const response = await page.goto(`${PAGE}?data=/evidence-sample.json#s=${s.id}&d=evidence`);
+  await expect('Evidence navigation loads dashboard HTML rather than intercepting its query as fixture JSON', async () => response.headers()['content-type'].includes('text/html'));
   await id('evidence-pane').waitFor();
   await expect('a frozen capture does not claim an epoch-sized live-update age', async () => (await page.locator('.rfoot').innerText()).includes('Captured snapshot'));
   await expect('Evidence renders shared nodes and declares the scripted fixture', async () => await count('evidence-node-1') === 1 && (await text('evidence-origin')).includes('Scripted fixture') && await page.locator('[data-testid="evidence-table"] tbody tr').count() === data.sessions[0].evidence.nodes.length);
@@ -538,7 +541,7 @@ console.log('== source-backed evidence and offline export');
     await expect(`Evidence at ${width}px has no horizontal page overflow`, async () => await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (width === 390) await page.screenshot({ path: join(artifacts, 'evidence-mobile.png'), fullPage: true });
   }
-  await page.unroute('**/evidence-sample.json*');
+  await page.unroute(evidenceFeed);
 }
 
 await expect('no page errors', async () => errors.length === 0);
