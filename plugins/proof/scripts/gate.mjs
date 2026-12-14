@@ -311,7 +311,7 @@ function logRun(outcome, results, round) {
   record({
     session: ev.session || null, prompt: ev.turn || null, mode: MODE, outcome, root: base,
     branch: root ? git(['rev-parse', '--abbrev-ref', 'HEAD'], root) : null, head: root ? git(['rev-parse', 'HEAD'], root) : null,
-    tree: runTree, ...(round ? { round } : {}), ms: Date.now() - START, checks: results.map(checkOf),
+    tree: runTree, treeMeta: { kind: 'content', algorithm: 'git-write-tree-v1', scope: base }, ...(round ? { round } : {}), ms: Date.now() - START, checks: results.map(checkOf),
   });
   // The dashboard's view of the same run, for agents that keep an event log (not Claude Code).
   const agent = process.env.PROOF_AGENT;
@@ -666,7 +666,8 @@ async function bgRun(f) {
   if (now && now.started !== spec.started) return;     // a newer run replaced this one
   writeFileSync(f, JSON.stringify({ ...spec, pid: process.pid, status: 'done', finished: Date.now(),
     result: { name: r.name, run: r.run, kind: 'background', ok: r.ok, code: r.code, ms: r.ms, timedOut: r.timedOut, killed: r.killed, killReason: r.killReason, out: tail(r.out, 120), weight: r.weight } }));
-  record({ session: spec.session, prompt: null, mode: 'background', outcome: r.ok ? 'pass' : 'fail', root: spec.root, tree: spec.tree, ms: r.ms, checks: [checkOf(r)] });
+  record({ session: spec.session, prompt: null, mode: 'background', outcome: r.ok ? 'pass' : 'fail', root: spec.root, tree: spec.tree,
+    treeMeta: { kind: 'content', algorithm: 'git-write-tree-v1', scope: spec.root }, ms: r.ms, checks: [checkOf(r)] });
 }
 
 // This session's background runs that have finished and not been reported yet; marks them reported.
