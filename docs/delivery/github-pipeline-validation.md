@@ -16,9 +16,26 @@ The owner fork is [Y4NN777/mishkan-proof-layer-base](https://github.com/Y4NN777/
 
 For the earlier dashboard commit `f2a728b`, the [fork test run](https://github.com/Y4NN777/mishkan-proof-layer-base/actions/runs/41939530777) passed while the [upstream pull-request run](https://github.com/IfeOlulesi/proof/actions/runs/41939540085) reports failure. The historical upstream jobs response contains no retained jobs, so its precise failure cause remains unavailable. The fork's passing result does not prove that the separate upstream failure had the same cause as the current baseline's capacity issue.
 
+## First contribution run
+
+The [first contribution run](https://github.com/Y4NN777/mishkan-proof-layer-base/actions/runs/49194654227) tested published commit `cb179816fcd736b5a14f2d3167ca0e30ed908f1e` on `feat/codex-workflow-dashboard-evidence-reports`.
+
+| Job | Result |
+|---|---|
+| Ubuntu, Node 20/22/24 | All three full suites passed |
+| Plugin manifests | Passed |
+| Codex hook protocol, Ubuntu/macOS | Both passed, including verified offline report generation and artifact upload |
+| Dashboard browser | 166 assertions passed, then Evidence navigation timed out |
+| Full macOS suite, Node 24 | Failed one memory-learning assertion: `peaks.json` did not exist when read |
+
+The owner downloaded failed-job logs and browser artifacts through authenticated `gh`. The original receipts are kept locally in `.proof/ci-failures-49194654227.log`, `.proof/ci-browser-49194654227.log`, and `.proof/ci-browser-49194654227/`. The 390 px dashboard/title layouts passed and have actual CI screenshots; the Evidence-specific checks had not executed when navigation failed.
+
+The browser's failure screenshot shows a JSON document in place of the dashboard. The test's glob route matched the dashboard document's `?data=/evidence-sample.json` query. Commit `d8d5450` matches only the feed request's pathname and adds an assertion that dashboard navigation returns HTML. It retains the existing evidence/export assertions and their timeout.
+
+For macOS, the foreground guard exits separately from its detached watcher, whose footprint sampling can still be running. The absent peak file was observed; the precise scheduling delay is inferred from that lifecycle, not measured in the remote log. Commit `feb6526` replaces fixed sleeps with a bounded wait for complete JSON and the specific worker record before retaining the original assertions. The memory thresholds, worker count, guard timeouts, and gate decisions remain unchanged. Four helper tests pass locally. A fresh macOS run must confirm the correction.
+
 ## Still required
 
-- Publish the contribution branch to the owner fork and observe the runs for its exact commit.
-- Inspect failures and preserve their evidence before changes. New browser/protocol jobs have not run remotely yet.
+- Publish the follow-up commits and observe the full browser and macOS reruns for their exact commit.
 - Preserve the required macOS and other checks; no infrastructure cancellation is counted as a passing test.
 - Authenticated Codex hook acceptance and native telemetry payload/correlation remain separate, unverified client-level checks.
