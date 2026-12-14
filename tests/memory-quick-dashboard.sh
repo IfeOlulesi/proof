@@ -2,6 +2,8 @@
 # Which commands run under the guard, memory turn-taking, quick mode, the gate's live status, the log parser and the
 # live monitor.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+echo "== waiting for detached JSON results"
+node "$TESTS/wait-for-json.test.mjs" || exit 1
 mkdir -p src .claude
 echo 'export const a = 1' > src/a.ts
 echo '{"checks":[{"name":"t","run":"true"}]}' > .claude/proof.json
@@ -145,15 +147,17 @@ expect "then A is stopped too, after B ($(( tA - tB ))ms later)" "grep -q 'machi
 expect "memory stops are logged for the monitor and Claude" "[ \$(grep -c '\"guarded\":true' $T/data/memory-events.jsonl) -ge 2 ]"
 fake_mem 9000
 node "$S/guard.mjs" --timeout 30 --kind test -- "node -e \"const b=Buffer.alloc(300*2**20,1);setTimeout(()=>console.log(b.length),2500)\"" >/dev/null 2>&1
-sleep 0.5
-expect "the guard learns how much memory a command needed" "node -e 'const p=require(\"$T/data/peaks.json\"); process.exit(Object.values(p).some(e=>e.kind===\"test\"&&e.mb>250)?0:1)'"
+# The detached watcher can still be in macOS top sampling when the command exits.
+# Wait for its actual result, then keep the original memory-value assertion.
+expect "the guard learns how much memory a command needed" "node \"$TESTS/wait-for-json.mjs\" \"$T/data/peaks.json\" && node -e 'const p=require(\"$T/data/peaks.json\"); process.exit(Object.values(p).some(e=>e.kind===\"test\"&&e.mb>250)?0:1)'"
 mkdir -p bin && cat > bin/jest <<'EOF2'
 #!/bin/sh
 node -e "const {spawn}=require('child_process');for(let i=0;i<3;i++)spawn(process.execPath,['-e','const b=Buffer.alloc(100*2**20,1);setTimeout(()=>{},2500)'],{stdio:'inherit'});const b=Buffer.alloc(60*2**20,1);setTimeout(()=>{},2700)"
 EOF2
 chmod +x bin/jest
-PROOF_CPUS=14 node "$S/guard.mjs" --timeout 30 --kind test -- './bin/jest --maxWorkers=3 --ci' >/dev/null 2>&1; sleep 1.5; rm -r bin
-expect "and how many workers it had, so the need scales with them" "node -e 'const e=require(\"$T/data/peaks.json\")[process.argv[1]+\"|jest --ci\"]; process.exit(e&&e.v===2&&e.runs.at(-1).w===3&&e.runs.at(-1).mb>150?0:1)' \"$R\""
+PROOF_CPUS=14 node "$S/guard.mjs" --timeout 30 --kind test -- './bin/jest --maxWorkers=3 --ci' >/dev/null 2>&1
+expect "and how many workers it had, so the need scales with them" "node \"$TESTS/wait-for-json.mjs\" \"$T/data/peaks.json\" \"$R|jest --ci\" && node -e 'const e=require(\"$T/data/peaks.json\")[process.argv[1]+\"|jest --ci\"]; process.exit(e&&e.v===2&&e.runs.at(-1).w===3&&e.runs.at(-1).mb>150?0:1)' \"$R\""
+rm -r bin
 
 echo "== quick mode"
 stop() { node -e 'process.stdout.write(JSON.stringify({session_id:process.argv[1],cwd:process.argv[2],prompt_id:process.argv[3],stop_hook_active:false,last_assistant_message:"Done."}))' "$1" "$R" "$2" | node "$S/gate.mjs"; }
