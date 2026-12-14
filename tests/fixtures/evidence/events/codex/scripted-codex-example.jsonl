@@ -1,0 +1,11 @@
+{"v":1,"t":1797206400000,"agent":"codex","session":"scripted-codex-example","kind":"sessionStart","cwd":"/fixture/project","source":"scripted-fixture"}
+{"v":1,"t":1797206401000,"agent":"codex","session":"scripted-codex-example","kind":"userPrompt","cwd":"/fixture/project","prompt":"Scripted fixture: validate an example check"}
+{"v":1,"t":1797206402000,"agent":"codex","session":"scripted-codex-example","kind":"toolStart","cwd":"/fixture/project","tool":{"id":"test-1","name":"shell","raw":"Bash","summary":"npm test"}}
+{"v":1,"t":1797206403000,"agent":"codex","session":"scripted-codex-example","kind":"toolEnd","cwd":"/fixture/project","tool":{"id":"test-1","name":"shell","raw":"Bash"},"ok":false}
+{"v":1,"t":1797206404000,"agent":"codex","session":"scripted-codex-example","kind":"gate","cwd":"/fixture/project","mode":"stop","outcome":"block","ms":1000,"checks":[{"name":"unit","ok":false}]}
+{"v":1,"t":1797206405000,"agent":"codex","session":"scripted-codex-example","kind":"toolStart","cwd":"/fixture/project","tool":{"id":"edit-1","name":"edit","raw":"Edit","summary":"src/example.js"}}
+{"v":1,"t":1797206406000,"agent":"codex","session":"scripted-codex-example","kind":"toolEnd","cwd":"/fixture/project","tool":{"id":"edit-1","name":"edit","raw":"Edit"},"ok":true}
+{"v":1,"t":1797206407000,"agent":"codex","session":"scripted-codex-example","kind":"toolStart","cwd":"/fixture/project","tool":{"id":"test-2","name":"shell","raw":"Bash","summary":"npm test"}}
+{"v":1,"t":1797206408000,"agent":"codex","session":"scripted-codex-example","kind":"toolEnd","cwd":"/fixture/project","tool":{"id":"test-2","name":"shell","raw":"Bash"},"ok":true}
+{"v":1,"t":1797206409000,"agent":"codex","session":"scripted-codex-example","kind":"gate","cwd":"/fixture/project","mode":"stop","outcome":"pass","ms":1000,"checks":[{"name":"unit","ok":true}]}
+{"v":1,"t":1797206410000,"agent":"codex","session":"scripted-codex-example","kind":"turnEnd","cwd":"/fixture/project"}

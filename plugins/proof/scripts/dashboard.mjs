@@ -8,6 +8,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { backfillDone, markerPath, progressPath } from './backfill.mjs';
 import { ledgerPath, readLedger, tally } from './ledger.mjs';
+import { buildEvidence, readEvidenceLedger } from './evidence.mjs';
 import { ABANDON_MIN_MS, mailRoot, tasks as mailTasks } from './mail.mjs';
 import { CATEGORIES, intervals, loadSessions, normCmd, sessionEnd, simplify, sweep } from './timeline.mjs';
 
@@ -178,8 +179,12 @@ export function sessionView(s, now, windowMs) {
 
 // ---- the whole page ---------------------------------------------------------------------------------------------------
 
-export function board(sessions, { now = Date.now(), windowMs = 6 * 3600e3, machine = null, replay = null, live = true } = {}) {
-  const views = sessions.map(s => sessionView(s, now, windowMs)).sort((a, b) => rank(b, now) - rank(a, now));
+export function board(sessions, { now = Date.now(), windowMs = 6 * 3600e3, machine = null, replay = null, live = true, evidenceLedger = null } = {}) {
+  // One bounded ledger read per refresh, shared across sessions. The safe snapshot is also the export input.
+  const evidence = evidenceLedger || readEvidenceLedger();
+  const views = sessions.map(s => ({ ...sessionView(s, now, windowMs), evidence: buildEvidence(s, {
+    now, ledger: evidence.entries, input: evidence,
+  }) })).sort((a, b) => rank(b, now) - rank(a, now));
   const rc = recapOf(now);
   for (const v of views) { v.recap = rc.session(v.id); v.mail = mailbox(v.cwd, { now }); }
   return {
@@ -308,7 +313,8 @@ function rank(v, now) {
 export function renderPage(data) {
   const html = readFileSync(process.env.PROOF_DASHBOARD_HTML || join(here, 'dashboard.html'), 'utf8');
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
-  return html.replace('/*__PROOF_DATA__*/', () => `window.__PROOF_DATA__ = ${json};`);
+  return html.replace('<script src="evidence-report.cjs"></script>', () => `<script>${readFileSync(join(here, 'evidence-report.cjs'), 'utf8')}</script>`)
+    .replace('/*__PROOF_DATA__*/', () => `window.__PROOF_DATA__ = ${json};`);
 }
 
 // ---- example data for the memory panel when replaying old logs (logs carry no memory readings) ------------------------

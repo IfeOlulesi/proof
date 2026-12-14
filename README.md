@@ -238,7 +238,12 @@ Walk away for an hour. See what happened at a glance. `/proof:watch` shows every
 - **A Mailbox for supervised builds.** Each unit's messages, its time against its budget, and whether it merged, as lanes or as a conversation.
 - **Local only.** Listens on 127.0.0.1.
 
+## Evidence and offline reports
+
+Open a session's **Evidence** tab to inspect check results and their source facts, then prepare and download the exact preview as a standalone HTML report. The same scoped evidence model powers the live graph and CLI exporter. Optional screenshots are included only when selected; missing provenance and telemetry remain unavailable. See the [evidence guide](plugins/proof/docs/evidence.md) for usage, limits, and reproducible examples.
+
 ## Running several sessions at once
+
 
 Run three agents at once. Your laptop keeps up. proof keeps an eye on memory and makes the heavy jobs take turns, so your computer never freezes. It keeps the machine under a ceiling (90% by default):
 
