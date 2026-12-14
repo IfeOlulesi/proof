@@ -63,6 +63,10 @@ node plugins/proof/scripts/report.mjs \
 
 For a real hook-protocol execution in an isolated project, run `node tests/codex-session.mjs --out /tmp/proof-protocol-new`. It records its own availability and outcomes and always distinguishes scripted hook inputs from a model session. An unavailable prerequisite yields exit 2 instead of fabricated check results. See the [runtime validation record](../../../docs/delivery/codex-runtime-validation.md).
 
+After that execution passes, run `node tests/codex-protocol-report.mjs /tmp/proof-protocol-new`. It requires observed failing and passing checks on comparable changed code, blocked and allowed commit gates, and complete evidence. It writes `report.html` and the exact filtered `snapshot.json` without overwriting existing files. Failed or unavailable executions cannot publish a successful report. The report remains explicitly marked as a scripted hook protocol, without an authenticated model turn.
+
+The dedicated Codex protocol CI job runs this sequence on Linux and macOS. Its artifacts include only `validation.json`, `snapshot.json`, and `report.html`. Raw hook inputs, command captures, project files, and the original ledger are not uploaded. A failed prerequisite fails the job and preserves its diagnostic receipt.
+
 ## Checks
 
 ```sh

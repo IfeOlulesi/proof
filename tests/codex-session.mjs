@@ -3,7 +3,7 @@
 // node tests/codex-session.mjs --out <new-directory>
 // Leaves the fixture, ledger and sanitized validation receipt for report generation.
 import { spawnSync } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { install, uninstall } from '../plugins/proof/scripts/install.mjs';
@@ -15,9 +15,11 @@ if (at < 0 || !process.argv[at + 1] || process.argv.length !== 4) {
   console.error('usage: node tests/codex-session.mjs --out <new-directory>');
   process.exit(2);
 }
-const out = resolve(process.argv[at + 1]);
-if (existsSync(out)) { console.error('output directory already exists; choose a new directory'); process.exit(2); }
-mkdirSync(out, { recursive: true });
+const requested = resolve(process.argv[at + 1]);
+if (existsSync(requested)) { console.error('output directory already exists; choose a new directory'); process.exit(2); }
+mkdirSync(requested, { recursive: true });
+// Git returns physical paths; macOS temporary directories may be symlinked.
+const out = realpathSync(requested);
 const repo = join(out, 'project'), data = join(out, 'data');
 mkdirSync(repo);
 writeFileSync(join(out, 'memory.json'), JSON.stringify({ totalMB: 24576, usedMB: 9000 }));

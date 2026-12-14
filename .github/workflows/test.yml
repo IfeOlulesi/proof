@@ -50,6 +50,42 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  codex-protocol:
+    name: Codex hook protocol, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Execute isolated failure-to-pass protocol
+        shell: bash
+        run: |
+          # Use the checked-out commit's owner identity for the disposable fixture commit.
+          export GIT_AUTHOR_NAME="$(git log -1 --format=%an)"
+          export GIT_AUTHOR_EMAIL="$(git log -1 --format=%ae)"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
+          export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          node tests/codex-session.mjs --out "$RUNNER_TEMP/proof-codex-protocol"
+      - name: Verify and export observed protocol evidence
+        run: node tests/codex-protocol-report.mjs "$RUNNER_TEMP/proof-codex-protocol"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: codex-protocol-evidence-${{ matrix.os }}
+          # Raw stdin/stdout captures, project files and ledger stay on the runner.
+          path: |
+            ${{ runner.temp }}/proof-codex-protocol/validation.json
+            ${{ runner.temp }}/proof-codex-protocol/snapshot.json
+            ${{ runner.temp }}/proof-codex-protocol/report.html
+          if-no-files-found: warn
+          retention-days: 7
+
   manifests:
     name: plugin manifests
     runs-on: ubuntu-latest

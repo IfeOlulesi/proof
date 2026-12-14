@@ -8,7 +8,7 @@ The dashboard also wraps long titles and narrow navigation tabs instead of creat
 
 Validation:
 
-- 23 evidence/report cases and 60 adapter fixtures pass locally.
+- 28 evidence/report/protocol-export cases and 60 adapter fixtures pass locally.
 - The existing ledger suite passes all 46 checks.
 - Direct Chrome checks at 500, 768, 1024, and 1280 px show no horizontal overflow or page errors. The prepared browser report exactly matches the CLI output.
 - Regression cases were observed failing before the ordering, screenshot-budget, project-scope, commit-scope, and title-overflow fixes.
@@ -21,3 +21,5 @@ Remaining verification:
 - The originally reported remote pipeline remains unverified. Native telemetry was assessed separately; no exporter or collector was enabled without actual payload/correlation evidence.
 
 See `plugins/proof/docs/evidence.md` for usage and `docs/delivery/codex-evidence.md` for validation receipts and limitations. Commit groups preserve responsibility history without squash. No deployment or upstream merge is included.
+
+A dedicated Linux/macOS job executes a scripted failure-to-pass session through the real Codex hook scripts, verifies the retained evidence, and uploads only the diagnostic receipt and filtered offline snapshot/report. Missing prerequisites fail the job. It has not run remotely here; it does not claim authenticated model execution.

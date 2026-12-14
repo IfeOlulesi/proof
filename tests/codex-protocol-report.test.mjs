@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { exportProtocolReport } from './codex-protocol-report.mjs';
 
 const fixture = () => {
-  const out = mkdtempSync(join(tmpdir(), 'proof-protocol-report-')), root = join(out, 'project');
+  const out = realpathSync(mkdtempSync(join(tmpdir(), 'proof-protocol-report-'))), root = join(out, 'project');
   mkdirSync(join(root, '.git'), { recursive: true });
   const events = join(out, 'data', 'events', 'codex'); mkdirSync(events, { recursive: true });
   const session = 'codex-protocol', at = 1797206411000;
@@ -48,7 +48,7 @@ test('unavailable, failed, or live-client receipts cannot publish protocol evide
   } finally { f.clean(); }
 });
 
-test('a claimed success with missing, incompatible or truncated evidence produces no report', () => {
+test('a claimed success with missing or incompatible evidence produces no report', () => {
   for (const variant of ['missing-failure', 'incompatible', 'missing-ledger']) {
     const f = fixture();
     try {
@@ -73,4 +73,14 @@ test('protocol export never overwrites an existing report or snapshot', () => {
       if (filename === 'snapshot.json') assert.equal(existsSync(join(f.out, 'report.html')), false);
     } finally { f.clean(); }
   }
+});
+
+test('a temporary-directory symlink preserves the physical project scope', () => {
+  const f = fixture(), alias = `${f.out}-alias`;
+  try {
+    symlinkSync(f.out, alias, 'dir');
+    const result = exportProtocolReport(alias, { now: f.at });
+    assert.ok(result.snapshot.links.some(l => l.relationship === 'changed-code'));
+    assert.equal(result.snapshot.completeness.partial, false);
+  } finally { rmSync(alias, { force: true }); f.clean(); }
 });

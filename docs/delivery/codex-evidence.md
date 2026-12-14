@@ -17,6 +17,7 @@ Baseline: upstream main at f77a318. Delivery branch: `feat/codex-evidence`. No u
 |---|---|
 | `node tests/evidence.mjs` | 16 passed |
 | `node tests/report.mjs` | 7 passed |
+| `node tests/codex-protocol-report.test.mjs` | 5 passed |
 | `node tests/agents.mjs` | 60 adapter fixtures passed |
 | Existing ledger suite | 46 passed, zero failed |
 | Syntax checks | Updated ESM/CommonJS/browser-runner scripts valid |
@@ -66,3 +67,5 @@ These artifacts are intentionally outside tracked source and contain only the co
 Responsibilities have separate branches and atomic behavior/test commits. Their merge commits on `feat/codex-evidence` preserve the groups without squash. The next validation is an unrestricted run of the existing suites and browser CI, followed by a trusted disposable Codex session. Promotion to another branch or release remains separate.
 
 The PR description is prepared in [PR_DESCRIPTION.md](PR_DESCRIPTION.md). It reports the implementation and verification limits without claiming a green remote pipeline.
+
+Follow-up: the CI protocol job now executes the real hook scripts in an isolated project on Linux/macOS and publishes only its receipt and verified filtered snapshot/report. The export validator requires actual retained failure/recovery and blocked/allowed gate records, with no incomplete evidence. Its five local tests pass, bringing `bash tests/evidence.sh` to 28 passing cases. The symlinked temporary-directory regression was observed failing with `No records match the selected session, agent and project scope` before canonicalizing the protocol output directory. Remote job execution remains unverified because GitHub connectivity and authentication are unavailable here.
