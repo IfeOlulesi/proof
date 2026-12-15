@@ -135,6 +135,10 @@ section.band-blend + section.band-green { border-top: 0; }
 
 /* problem cards */
 .pains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
+.film { margin: 0 auto 96px; max-width: 960px; }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 20px; border: 1px solid var(--line-2); background: var(--bg-2); box-shadow: var(--shadow); }
+.film figcaption { margin-top: 14px; text-align: center; font: 13px var(--mono); color: var(--muted); }
+@media (max-width: 640px) { .film { margin-bottom: 64px; } .film video { border-radius: 14px; } }
 .pain { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; transition: border-color .2s var(--ease), transform .2s var(--ease); }
 .pain:hover { border-color: var(--line-2); transform: translateY(-2px); }
 .pain .vis { height: 200px; background: var(--bg-2); border-bottom: 1px solid var(--line); position: relative; display: grid; place-items: center; overflow: hidden; }
@@ -559,6 +563,12 @@ footer .r a:hover { color: var(--ink); }
 
 <!-- HOW -->
 <section class="s" id="how"><div class="wrap">
+  <figure class="film" id="film">
+    <video controls preload="none" playsinline poster="assets/proof-film-poster.jpg" width="1280" height="720" aria-label="proof in 97 seconds: why it exists and what it checks">
+      <source src="assets/proof-film.mp4" type="video/mp4">
+    </video>
+    <figcaption>proof in 97 seconds</figcaption>
+  </figure>
   <div class="loopwrap">
     <div>
       <span class="eyebrow">How it works</span>
