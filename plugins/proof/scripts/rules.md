@@ -4,6 +4,7 @@ Name the phase before you start, and load its skill:
 - discover — ideas, problems, options, scoping, specs → {{skill:discover}}
 - design — UX, flows, mockups, copy, design tokens → {{skill:design}}
 - build — any code change, including implementing a design → {{skill:build}}
+- cite — papers, theses, reports or BibTeX with references to other work → {{skill:cite}}
 A request that spans phases: finish and check each phase before starting the next.
 
 In every phase:
