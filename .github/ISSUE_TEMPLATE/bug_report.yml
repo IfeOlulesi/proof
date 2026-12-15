@@ -1,0 +1,59 @@
+name: Bug report
+description: Something in proof doesn't work as described
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Coding agent
+      options:
+        - Claude Code
+        - opencode
+        - Codex
+        - Cursor
+        - Gemini CLI
+        - Grok Build
+        - Antigravity
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: proof version
+      description: From `claude plugin list`, or `plugins/proof/.claude-plugin/plugin.json`.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and Node.js version
+      placeholder: macOS 15.2, Node 22.11
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: .claude/proof.json
+      description: Your project's checks, if the bug involves the gate. Remove anything private.
+      render: json
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      description: The gate's message, an error, or a screenshot of the dashboard.

@@ -6,21 +6,31 @@
 
 [![tests](https://github.com/IfeOlulesi/proof/actions/workflows/test.yml/badge.svg)](https://github.com/IfeOlulesi/proof/actions/workflows/test.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Website](https://ifeolulesi.github.io/proof/) · [Install](#install) · [How it works](#how-it-works) · [Phases](#from-idea-to-working-app) · [Config](#configuration)
+[Website](https://ifeolulesi.github.io/proof/) · [Install](#install) · [How it works](#how-it-works) · [What it catches](#what-it-catches) · [Phases](#from-idea-to-working-app) · [Dashboard](#the-dashboard) · [Config](#configuration)
 
 </div>
 
 <br>
 
-A free plugin for Claude Code. Coding agents move fast. proof double-checks their work before it reaches you: pages load, buttons do what they should, screens match the design. If something's off, your agent fixes it first.
+A free plugin for Claude Code that also runs in opencode, Codex, Cursor, Gemini CLI, Grok Build and Antigravity. Coding agents move fast. proof double-checks their work before it reaches you: pages load, buttons do what they should, screens match the design. If something's off, your agent fixes it first.
+
+<p align="center"><a href="https://ifeolulesi.github.io/proof/#film"><img src="assets/proof-film-readme.jpg" alt="Watch the proof film (97 seconds) on the website" width="720"></a><br><sub>proof in 97 seconds. Plays on the website.</sub></p>
+
+## Works with the agent you already use
+
+Same checks, same dashboard, whichever agent writes the code: Claude Code, opencode, Codex, Cursor, Gemini CLI, Grok Build and Antigravity. Claude Code installs it as a plugin ([Install](#install)); the others use one installer ([Other coding agents](#other-coding-agents)). Only Claude Code and opencode have been tested live so far.
 
 ## The problem
 
-Fast work still needs checking. Usually by you. A button that doesn't respond. A page that never loads. A screen that's almost, but not quite, the design. Small things slip through, and you're the one who finds them.
+**Fast work still needs checking. Usually by you.**
+
+A button that doesn't respond. A page that never loads. A screen that's almost, but not quite, the design. Small things slip through, and you're the one who finds them.
 
 ## How it works
 
-Your agent checks its own work, before you ever see it. Each time your agent finishes, proof checks the app still works. If something's off, the agent sees exactly what and fixes it before handing back.
+**Your agent checks its own work. Before you ever see it.**
+
+Each time your agent finishes, proof checks the app still works. If something's off, the agent sees exactly what and fixes it before handing back.
 
 - **Fails go back to your agent.** Your agent gets the error and keeps working. You see the reply once the checks pass.
 - **Commits are gated.** Before every git commit the full checks run. A failure blocks the commit.
@@ -34,7 +44,7 @@ Your agent checks its own work, before you ever see it. Each time your agent fin
 
 ## What it catches
 
-Seven ways "done" can slip. proof catches all seven.
+**Seven ways "done" can slip. proof catches all seven.**
 
 | ❌ Without proof | ✅ With proof |
 |---|---|
@@ -212,7 +222,7 @@ Run the checks yourself any time with `node <plugin>/scripts/gate.mjs --run` (`<
 
 ## From idea to working app
 
-Checked at every step. Your agent plans it, designs it, then builds it. Each step has to pass before the next one starts, and a second agent double-checks the work before it's saved. Your agent picks the right phase on its own, or you can call one:
+**Checked at every step.** Your agent plans it, designs it, then builds it. Each step has to pass before the next one starts, and a second agent double-checks the work before it's saved. Your agent picks the right phase on its own, or you can call one:
 
 | Command | For | Checks that |
 |---|---|---|
@@ -227,7 +237,9 @@ The second agent is `proof:verifier`: before each unit of work is called done, i
 
 ## The dashboard
 
-Walk away for an hour. See what happened at a glance. `/proof:watch` shows every session live: what your agents are working on, how far they've got, and whether everything still works.
+**Walk away for an hour. See what happened at a glance.**
+
+The live dashboard shows every session, whichever agent runs it: what each one is working on, how far it's got, and whether everything still works. Open it with `/proof:watch`.
 
 <img src="assets/dashboard-site.png" alt="The proof dashboard: a build with three agents running, its tasks, features, gate checks and memory, and where the time went">
 
@@ -240,7 +252,9 @@ Walk away for an hour. See what happened at a glance. `/proof:watch` shows every
 
 ## Running several sessions at once
 
-Run three agents at once. Your laptop keeps up. proof keeps an eye on memory and makes the heavy jobs take turns, so your computer never freezes. It keeps the machine under a ceiling (90% by default):
+**Run three agents at once. Your laptop keeps up.**
+
+proof keeps an eye on memory and makes the heavy jobs take turns, so your computer never freezes. It keeps the machine under a ceiling (90% by default):
 
 - **Heavy runs and new agents wait** until there's room.
 - **If the machine goes over anyway**, the newest run your agent started is stopped.
@@ -258,6 +272,8 @@ Give the chat a big build and it supervises instead of building. It splits the w
 - **Agents started together take turns for memory**, so a burst of them can't freeze the machine.
 
 It's on by default. Small fixes stay in the chat. Turn it off with `"supervisor": false` in `.claude/proof.json`.
+
+<p align="center"><b>Let your agent build. proof makes sure it works.</b><br><sub>MIT licensed · macOS and Linux</sub></p>
 
 ## Roadmap
 
@@ -382,6 +398,8 @@ bash tests/run.sh
 ```
 
 Edits take effect at the next session or after `/reload-plugins`. The tests run in throwaway repos and a throwaway home folder, take about three minutes, and run in CI on Linux and macOS. If you change the dashboard, update [`docs/dashboard-spec.md`](plugins/proof/docs/dashboard-spec.md).
+
+What's accepted, and how to propose a bigger change: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
