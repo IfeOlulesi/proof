@@ -31,7 +31,8 @@ fake_mem 19200; out=$(wrap s3 'npx jest --ci')
 expect "78%: runs, with a memory note for Claude" "grep -q -- '--kind test' <<<\"\$out\" && grep -q 'proof memory: the [A-Za-z]* is at 78%' <<<\"\$out\""
 out=$(wrap s3 'npx jest --ci'); expect "the note isn't repeated within 10 minutes" "! grep -q 'proof memory' <<<\"\$out\""
 fake_mem 23000
-perl -e 'setpgrp(0, 0); exec @ARGV' sleep 6 & SP=$!; sleep 0.3   # a guarded run in its own process group
+perl -e 'setpgrp(0, 0); exec @ARGV' sleep 6 & SP=$!   # a guarded run in its own process group
+for _ in $(seq 50); do kill -0 -- -$SP 2>/dev/null && break; sleep 0.1; done   # until its group exists (setpgrp can lag on a busy runner)
 mkdir -p "$T/data/runs"; printf '{"pgid":%s,"start":%s,"cmd":"sleep 6","kind":"test"}' $SP "$(date +%s)000" > "$T/data/runs/$SP.json"
 t0=$(now_ms); out=$(PROOF_ADMIT_WAIT=30 wrap s4 'npx playwright test'); ms=$(( $(now_ms) - t0 ))
 expect "over the ceiling with a guarded run in flight: waits for it (${ms}ms), then refuses" "[ $ms -ge 4500 ] && grep -q 'exit=2' <<<\"\$out\" && grep -q 'Waited' $T/err"
