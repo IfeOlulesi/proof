@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a change to proof
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        proof's core takes bug fixes, agent adapters, check presets and docs. New phases or skills are better shipped as their own plugin, which we can link from the README. See [CONTRIBUTING.md](https://github.com/IfeOlulesi/proof/blob/main/CONTRIBUTING.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What slips through, or what's slow or confusing today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like
+      description: How you'd like proof to handle it.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - Bug fix
+        - Agent adapter
+        - Check preset
+        - Docs
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
